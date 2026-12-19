@@ -1,37 +1,1241 @@
-// owner-tools.js: CHẠY TRÊN MÁY CỦA BẠN (cần Node 18+), KHÔNG đưa file này hay private.jwk.json lên web.
-//
-//   node owner-tools.js keygen             tạo private.jwk.json (GIỮ BÍ MẬT) và in khóa công khai để dán vào CONFIG.publicKey
-//   node owner-tools.js decrypt '<json>'   giải mã trường "credentials" của một đơn (dán nguyên JSON của đơn hoặc chỉ phần credentials)
-//
-// Ai có private.jwk.json là đọc được mật khẩu của khách. Mất file này thì không giải mã được các đơn cũ.
-const { webcrypto: { subtle } } = require('crypto');
-const fs = require('fs');
-const fromB64 = s => Buffer.from(s, 'base64');
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cày Thuê Blox Fruit – Uy tín, nhanh chóng, giá tốt</title>
+<meta name="description" content="Dịch vụ cày thuê Blox Fruit: cày Beli, cày Level, kéo Raid, Race V4. Uy tín, nhanh chóng, giá tốt nhất thị trường.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="vi_VN">
+<meta property="og:title" content="Cày Thuê Blox Fruit – Uy tín, nhanh chóng, giá tốt">
+<meta property="og:description" content="Cày Beli, cày Level, kéo Raid, Race V4. Giá rõ ràng, có ảnh chứng minh tiến độ.">
+<!-- og:image cần URL tuyệt đối tới ảnh 1200x630 mà bạn đã host, ví dụ:
+<meta property="og:image" content="https://tenmiencuaban.com/og.jpg"> -->
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Cày Thuê Blox Fruit">
+<meta name="twitter:description" content="Uy tín – Nhanh chóng – Giá tốt nhất thị trường.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Orbitron:wght@700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ========== 0. BIẾN MÀU & RESET ========== */
+:root{
+  --bg:#0a0a0f; --bg2:#12121a; --glass:rgba(255,255,255,.05); --line:rgba(255,255,255,.1);
+  --text:#e9e9f2; --muted:#9a9ab0;
+  --green:#00ff88; --purple:#a855f7; --fire:#ff3d00;
+  --r:20px; --h:'Orbitron','Chakra Petch',sans-serif; --b:'Inter',system-ui,sans-serif; --c:'Chakra Petch',sans-serif;
+}
+[data-theme="light"]{--bg:#f3f2fa;--bg2:#e6e4f4;--glass:rgba(255,255,255,.7);--line:rgba(40,20,90,.15);--text:#16142a;--muted:#55527a}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+body{background:var(--bg);color:var(--text);font-family:var(--b);line-height:1.6;overflow-x:hidden;transition:background .3s}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--green);outline-offset:3px}
+.wrap{max-width:1160px;margin:0 auto;padding:0 20px}
+section{padding:90px 0;position:relative}
+h2.title{font-family:var(--h);font-size:clamp(1.6rem,4vw,2.5rem);text-align:center;margin-bottom:10px}
+p.sub{text-align:center;color:var(--muted);margin-bottom:48px}
+.grad{background:linear-gradient(90deg,var(--green),var(--purple),var(--fire),var(--green));background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:flow 6s linear infinite}
+@keyframes flow{to{background-position:300% 0}}
+.glass{background:var(--glass);border:1px solid var(--line);border-radius:var(--r);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
 
-async function keygen() {
-  const k = await subtle.generateKey(
-    { name: 'RSA-OAEP', modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256' },
-    true, ['wrapKey', 'unwrapKey']);
-  const pub = await subtle.exportKey('jwk', k.publicKey);
-  const prv = await subtle.exportKey('jwk', k.privateKey);
-  delete pub.key_ops; // để trình duyệt tự gán quyền khi import
-  fs.writeFileSync('private.jwk.json', JSON.stringify(prv), { mode: 0o600 });
-  console.log('Đã tạo private.jwk.json (giữ bí mật, nên sao lưu ở nơi an toàn).');
-  console.log('Dán dòng sau vào CONFIG.publicKey trong file HTML:\n');
-  console.log('publicKey:' + JSON.stringify(pub) + ',');
+/* ========== 1. NỀN STARFIELD ========== */
+#stars{position:fixed;inset:0;z-index:-1;width:100%;height:100%;background:radial-gradient(ellipse at 50% 0,#1b1233 0,var(--bg) 60%)}
+[data-theme="light"] #stars{opacity:.35}
+
+/* ========== 2. NAVBAR ========== */
+nav{position:fixed;top:0;left:0;right:0;z-index:50;background:rgba(10,10,15,.65);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+[data-theme="light"] nav{background:rgba(243,242,250,.8)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;height:64px}
+.logo{font-family:var(--h);font-weight:900;letter-spacing:1px;text-shadow:0 0 14px var(--green);color:var(--green)}
+.links{display:flex;gap:26px;font-family:var(--c);font-weight:500}
+.links a{color:var(--muted);transition:.2s}.links a:hover{color:var(--green);text-shadow:0 0 10px var(--green)}
+.nav-r{display:flex;gap:10px;align-items:center}
+.icon-btn{width:40px;height:40px;border-radius:12px;background:var(--glass);border:1px solid var(--line)}
+@media(max-width:760px){.links{display:none}}
+
+/* ========== 3. NÚT ========== */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:14px 30px;border-radius:14px;font-family:var(--c);font-weight:700;font-size:1.05rem;border:2px solid transparent;transition:transform .25s,box-shadow .25s,background .25s}
+.btn-g{background:var(--green);color:#04120b;box-shadow:0 0 22px rgba(0,255,136,.55)}
+.btn-g:hover{transform:translateY(-3px);box-shadow:0 0 40px rgba(0,255,136,.85)}
+.view-top{padding-top:130px}
+.btn-o{background:transparent;border-color:var(--purple);color:var(--text);box-shadow:0 0 16px rgba(168,85,247,.4),inset 0 0 16px rgba(168,85,247,.15)}
+.btn-o:hover{transform:translateY(-3px);background:rgba(168,85,247,.2);box-shadow:0 0 32px rgba(168,85,247,.8)}
+
+/* ========== 4. HERO ========== */
+#hero{min-height:100vh;display:flex;align-items:center;text-align:center;padding-top:110px;overflow:hidden}
+.fruit{position:absolute;width:min(360px,70vw);aspect-ratio:1;left:50%;top:50%;transform:translate(-50%,-50%);z-index:-1;opacity:.55;animation:float 6s ease-in-out infinite;filter:drop-shadow(0 0 40px var(--purple))}
+@keyframes float{50%{transform:translate(-50%,-56%) rotate(4deg)}}
+#hero h1{font-family:var(--h);font-weight:900;font-size:clamp(2.2rem,8vw,5.4rem);line-height:1.05;letter-spacing:2px;filter:drop-shadow(0 0 24px rgba(168,85,247,.55))}
+#hero p.lead{font-size:clamp(1rem,2.4vw,1.35rem);color:var(--muted);margin:22px 0 36px}
+.cta{display:flex;gap:16px;justify-content:center;flex-wrap:wrap}
+.badges{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-top:48px}
+.badge{padding:12px 24px;font-family:var(--c);font-weight:600}
+.badge b{color:var(--green);font-size:1.4rem;text-shadow:0 0 12px var(--green);margin-right:6px}
+
+/* ========== 5. PRICING CARDS ========== */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:24px}
+.card{padding:30px 24px;position:relative;transition:transform .3s,box-shadow .3s,border-color .3s;display:flex;flex-direction:column}
+.card:hover{transform:perspective(800px) translateY(-10px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));border-color:var(--c1,var(--green));box-shadow:0 14px 44px -8px var(--c1,var(--green))}
+.card .ic{font-size:2.6rem;margin-bottom:12px;filter:drop-shadow(0 0 12px var(--c1,var(--green)))}
+.card h3{font-family:var(--c);font-size:1.4rem}
+.card p{color:var(--muted);font-size:.93rem;margin:8px 0 18px;flex:1}
+.price{font-family:var(--h);font-size:1.7rem;font-weight:900;color:var(--c1,var(--green));text-shadow:0 0 14px var(--c1,var(--green))}
+.price small{font-family:var(--b);font-size:.8rem;color:var(--muted);text-shadow:none;font-weight:400}
+.time{color:var(--muted);font-size:.85rem;margin:4px 0 18px}
+.card.hot{--c1:var(--fire);border:2px solid var(--fire);box-shadow:0 0 30px rgba(255,61,0,.35)}
+.tag{position:absolute;top:-14px;left:50%;transform:translateX(-50%);background:linear-gradient(90deg,var(--fire),#ff9100);color:#fff;font-family:var(--c);font-weight:700;font-size:.78rem;padding:5px 16px;border-radius:99px;white-space:nowrap;box-shadow:0 0 18px var(--fire)}
+
+/* ========== 6. QUY TRÌNH ========== */
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;position:relative}
+.steps::before{content:"";position:absolute;top:36px;left:12%;right:12%;height:2px;background:linear-gradient(90deg,var(--green),var(--purple),var(--fire));box-shadow:0 0 12px var(--purple)}
+.step{text-align:center;position:relative}
+.step .dot{width:72px;height:72px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;font-size:1.8rem;background:var(--bg2);border:2px solid var(--green);box-shadow:0 0 22px var(--green);transition:transform .3s}
+.step:nth-child(2) .dot{border-color:var(--purple);box-shadow:0 0 22px var(--purple)}
+.step:nth-child(3) .dot{border-color:#ff9100;box-shadow:0 0 22px #ff9100}
+.step:nth-child(4) .dot{border-color:var(--fire);box-shadow:0 0 22px var(--fire)}
+.step:hover .dot{transform:scale(1.12)}
+.step h3{font-family:var(--c)}.step p{color:var(--muted);font-size:.88rem}
+@media(max-width:760px){.steps{grid-template-columns:1fr 1fr;row-gap:34px}.steps::before{display:none}}
+
+/* ========== 8. ĐÁNH GIÁ (MARQUEE) ========== */
+.marquee{overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.track{display:flex;gap:20px;width:max-content;animation:scroll 40s linear infinite}
+.marquee:hover .track{animation-play-state:paused}
+@keyframes scroll{to{transform:translateX(-50%)}}
+.rv{width:320px;padding:22px;flex:none}
+.rv .who{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.av{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-family:var(--c);font-weight:700;color:#04120b;background:linear-gradient(135deg,var(--green),var(--purple))}
+.stars{color:#ffc400;letter-spacing:2px;font-size:.9rem}
+.rv p{color:var(--muted);font-size:.92rem}
+
+/* ========== 9. FAQ ========== */
+.faq{max-width:780px;margin:0 auto;display:grid;gap:14px}
+.qa{overflow:hidden}
+.qa button{width:100%;background:none;border:0;text-align:left;padding:20px 24px;font-family:var(--c);font-size:1.08rem;font-weight:600;display:flex;justify-content:space-between;gap:12px}
+.qa button span{color:var(--green);transition:transform .3s;font-size:1.4rem;line-height:1}
+.ans{display:grid;grid-template-rows:0fr;transition:grid-template-rows .35s}
+.ans>div{overflow:hidden;color:var(--muted);padding:0 24px}
+.qa.open{border-color:var(--green);box-shadow:0 0 22px rgba(0,255,136,.25)}
+.qa.open .ans{grid-template-rows:1fr}
+.qa.open .ans>div{padding-bottom:20px}
+.qa.open button span{transform:rotate(45deg)}
+
+/* ========== 10. FOOTER ========== */
+footer{border-top:1px solid var(--line);background:var(--bg2);padding:56px 0 30px}
+.fgrid{display:grid;grid-template-columns:2fr 1fr 1.3fr;gap:36px}
+footer h4{font-family:var(--c);margin-bottom:12px}
+footer li{list-style:none;margin:6px 0;color:var(--muted)}
+footer li a:hover{color:var(--green)}
+@media(max-width:760px){.fgrid{grid-template-columns:1fr}}
+
+/* ========== 11. FLOATING CHAT ========== */
+.fab{position:fixed;right:20px;bottom:20px;z-index:60;display:flex;flex-direction:column;gap:10px;align-items:flex-end}
+.fab-menu{display:none;flex-direction:column;gap:8px}
+.fab.open .fab-menu{display:flex}
+.fab-menu a{padding:10px 18px;border-radius:12px;font-family:var(--c);font-weight:600;background:var(--bg2);border:1px solid var(--purple);box-shadow:0 0 14px rgba(168,85,247,.5)}
+.fab-main{width:60px;height:60px;border-radius:50%;border:0;font-size:1.6rem;background:var(--green);color:#04120b;box-shadow:0 0 0 0 rgba(0,255,136,.7);animation:pulse 2.2s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 18px rgba(0,255,136,0)}100%{box-shadow:0 0 0 0 rgba(0,255,136,0)}}
+
+/* ========== 12. MODAL ĐẶT HÀNG ========== */
+.modal{position:fixed;inset:0;z-index:100;display:none;place-items:center;padding:16px;background:rgba(5,5,10,.78);backdrop-filter:blur(6px)}
+.modal.show{display:grid}
+.box{width:100%;max-width:480px;max-height:92vh;overflow:auto;padding:30px;background:var(--bg2);border:1px solid var(--purple);box-shadow:0 0 50px rgba(168,85,247,.45);animation:pop .3s}
+@keyframes pop{from{transform:scale(.92);opacity:0}}
+.box h3{font-family:var(--h);margin-bottom:18px;color:var(--green)}
+label{display:block;font-family:var(--c);font-weight:600;margin:14px 0 6px;font-size:.92rem}
+input,select,textarea{width:100%;padding:12px 14px;border-radius:12px;background:var(--bg);border:1px solid var(--line);color:var(--text);font:inherit}
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--green);box-shadow:0 0 14px rgba(0,255,136,.35)}
+.err{color:#ff6b6b;font-size:.8rem;min-height:1em}
+.row{display:flex;gap:10px;margin-top:22px}.row .btn{flex:1;padding:12px}
+.total{margin-top:14px;font-family:var(--c);color:var(--muted)}.total b{color:var(--green);font-size:1.2rem}
+.notice{margin-top:14px;padding:10px 12px;border-radius:12px;border:1px dashed var(--purple);color:var(--muted);font-size:.82rem}
+.ok{text-align:center;display:none}.ok .big{font-size:3.4rem;filter:drop-shadow(0 0 16px var(--green))}
+
+.card{cursor:pointer}
+.price.range{font-size:1.45rem}
+.tiers{display:grid;gap:10px}
+.tier{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;padding:14px 16px;border-radius:14px;background:var(--glass);border:1px solid var(--line);text-align:left;transition:transform .2s,border-color .2s,box-shadow .2s}
+.tier span{display:grid}.tier small{color:var(--muted)}
+.tier em{font-style:normal;font-family:var(--c);font-weight:700;color:var(--green);white-space:nowrap}
+.tier:hover{transform:translateX(4px);border-color:var(--green);box-shadow:0 0 18px rgba(0,255,136,.3)}
+/* ---- Bảng giá dạng poster ---- */
+.poster{columns:3 300px;column-gap:20px}
+.panel{break-inside:avoid;margin-bottom:20px;padding:18px 18px 10px;border-radius:var(--r);border:2px solid var(--c1);background:linear-gradient(160deg,color-mix(in srgb,var(--c1) 18%,transparent),rgba(10,10,15,.55));box-shadow:0 0 24px color-mix(in srgb,var(--c1) 45%,transparent),inset 0 0 24px color-mix(in srgb,var(--c1) 12%,transparent)}
+.ph{display:flex;align-items:center;gap:10px;font-family:var(--h);font-size:1.02rem;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;color:var(--text);text-shadow:0 0 14px var(--c1)}
+.ph span{font-size:1.5rem;filter:drop-shadow(0 0 10px var(--c1))}
+.pcols{display:flex;justify-content:flex-end;gap:6px;color:var(--c1);font-family:var(--c);font-size:.8rem}.pcols b{min-width:58px;text-align:center}
+.pr{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line)}
+.pr:last-child{border-bottom:0}
+.pn{flex:1;position:relative;padding-left:16px}
+.pn::before{content:"";position:absolute;left:0;top:.55em;width:8px;height:8px;border-radius:50%;background:var(--c1);box-shadow:0 0 8px var(--c1)}
+.pps{display:flex;gap:6px}
+.pp{min-width:58px;padding:3px 10px;border-radius:99px;font-family:var(--c);font-weight:700;color:var(--c1);background:rgba(0,0,0,.35);border:1px solid var(--c1);transition:background .2s,color .2s,box-shadow .2s,transform .2s}
+.pp:hover{background:var(--c1);color:#05050a;box-shadow:0 0 16px var(--c1);transform:scale(1.06)}
+/* ---- MỚI: tab, preset, khung tính giá, đăng nhập ---- */
+.tabs{display:flex;gap:6px;border-bottom:1px solid var(--line);margin-bottom:14px}
+.tab{background:none;border:0;padding:10px 18px;font-family:var(--c);font-weight:700;font-size:1.05rem;color:var(--muted);position:relative;transition:color .2s}
+.tab:hover{color:var(--text)}
+.tab.on{color:#00ff88;text-shadow:0 0 10px rgba(0,255,136,.6)}
+.tab::after{content:"";position:absolute;left:10px;right:10px;bottom:-1px;height:3px;border-radius:3px;background:linear-gradient(90deg,var(--green),var(--purple),var(--fire));box-shadow:0 0 10px var(--purple);transform:scaleX(0);transition:transform .3s}
+.tab.on::after{transform:scaleX(1)}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.pill{padding:6px 16px;border-radius:99px;font-family:var(--c);font-weight:700;background:var(--glass);border:1px solid var(--line);transition:border-color .2s,color .2s,box-shadow .2s}
+.pill:hover,.pill.on{border-color:var(--green);color:var(--green);box-shadow:0 0 14px rgba(0,255,136,.35)}
+.cc-sum{margin-top:18px;padding:14px 16px;border-radius:14px;border:1px solid var(--line);background:var(--glass)}
+.cc-sum strong{display:block;font-family:var(--h);font-size:1.8rem;font-weight:900;color:#00ff88;text-shadow:0 0 14px rgba(0,255,136,.6)}
+.cline{margin-top:14px;padding:10px 12px;border-radius:12px;border:1px solid var(--green);display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.link-btn{background:none;border:0;color:var(--green);text-decoration:underline;font-family:var(--c);font-weight:600}
+.pshort{display:flex;gap:8px;margin:12px 0 8px}
+.pshort .btn{flex:1;padding:8px 10px;font-size:.88rem;border-color:var(--c1);box-shadow:none}
+.usermenu{position:relative;display:flex;gap:10px;align-items:center}
+.wallet{padding:7px 14px;border-radius:12px;border:2px solid var(--purple);background:rgba(168,85,247,.12);color:#d8b4fe;font-family:var(--c);font-weight:700;white-space:nowrap;box-shadow:0 0 14px rgba(168,85,247,.35);transition:box-shadow .2s,transform .2s}
+.wallet:hover{box-shadow:0 0 26px rgba(168,85,247,.7);transform:translateY(-2px)}
+.chip{font-family:var(--c);font-weight:600;color:var(--green);padding:8px 14px;white-space:nowrap;background:var(--glass);border:1px solid var(--line);border-radius:12px;transition:border-color .2s,box-shadow .2s}
+.chip:hover,.chip[aria-expanded="true"]{border-color:var(--green);box-shadow:0 0 14px rgba(0,255,136,.35)}
+.dropdown{position:absolute;right:0;top:calc(100% + 12px);width:230px;padding:8px;border-radius:18px;background:var(--bg2);border:1px solid var(--line);box-shadow:0 12px 40px rgba(0,0,0,.55),0 0 24px rgba(168,85,247,.25);transform-origin:top right;animation:pop .2s}
+.dd-item{display:flex;align-items:center;gap:12px;width:100%;padding:10px;border:0;border-radius:12px;background:none;font-family:var(--c);font-weight:600;font-size:1.02rem;text-align:left;transition:background .2s}
+.dd-item:hover,.dd-item:focus-visible{background:rgba(255,255,255,.07)}
+.dd-ic{width:38px;height:38px;flex:none;border-radius:11px;display:grid;place-items:center;background:rgba(168,85,247,.2);color:#c9a2ff}
+.dd-ic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.dd-item.danger{color:#ff6b6b}.dd-item.danger .dd-ic{background:rgba(255,61,0,.18);color:#ff6b6b}
+.dd-sep{height:1px;background:var(--line);margin:6px 8px}
+.dd-bal{margin:8px 0 2px;color:var(--muted)}.dd-bal b{color:#d8b4fe}
+.dd-head{display:flex;gap:12px;align-items:center;margin-bottom:6px}
+.dd-head b{display:block;font-family:var(--c);font-size:1.1rem}.dd-head small{color:var(--muted);word-break:break-all}
+.dd-av{width:44px;height:44px;flex:none;border-radius:50%;display:grid;place-items:center;font-family:var(--c);font-weight:700;color:#04120b;background:linear-gradient(135deg,var(--green),var(--purple))}
+.dd-h{font-family:var(--c);margin:16px 0 8px}
+.dd-o{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line)}
+.dd-o small{display:block;color:var(--muted)}.dd-o em{font-style:normal;font-family:var(--c);font-weight:700;color:var(--green);white-space:nowrap}
+.dd-empty{color:var(--muted);font-size:.85rem}
+.dd-out{width:100%;margin-top:14px;padding:10px}
+.pwrow{display:flex;gap:10px;align-items:center}.pwrow input{flex:1}
+.chk{display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:.85rem;color:var(--muted)}
+.chk input{width:auto;margin-top:4px;accent-color:var(--green)}
+.cpmsg{font-size:.82rem;min-height:1.2em;margin-top:6px;color:var(--muted)}.cpmsg.ok{color:var(--green)}.cpmsg.bad{color:#ff6b6b}
+@media(max-width:520px){nav .btn-g,.wallet{display:none}.chip{max-width:120px;overflow:hidden;text-overflow:ellipsis}}
+.btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none;transform:none}
+.link-btn:disabled{opacity:.4;cursor:not-allowed;text-decoration:none}
+/* ---- MỚI: trang Nạp thẻ cào ---- */
+.btn-p{background:linear-gradient(90deg,#a855f7,#c084fc);color:#12061f;width:100%;margin-top:16px;box-shadow:0 0 22px rgba(168,85,247,.55)}
+.btn-p:not(:disabled):hover{transform:translateY(-3px);box-shadow:0 0 38px rgba(168,85,247,.85)}
+.eyebrow{font-family:var(--c);font-weight:700;letter-spacing:2px;font-size:.8rem;color:#d8b4fe}
+.cd-title{font-family:var(--h);font-size:clamp(1.8rem,5vw,2.8rem);margin:4px 0 6px}
+.cd-top{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;margin-bottom:24px}
+.cd-bal{padding:18px 22px;min-width:240px;border-color:var(--purple);box-shadow:0 0 24px rgba(168,85,247,.25)}
+.cd-bal small{display:block;color:var(--muted)}.cd-bal strong{display:block;font-family:var(--h);font-size:1.9rem;margin:2px 0 6px}
+.cd-grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start}
+.cd-step{padding:20px;margin-bottom:16px}
+.cd-step h3,.cd-side h3,.cd-history h3{display:flex;align-items:center;gap:10px;font-family:var(--c);margin-bottom:14px}
+.num{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:rgba(168,85,247,.25);color:#d8b4fe;font-size:.8rem}
+.cd-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.cd-tile{position:relative;padding:16px 12px;border-radius:14px;border:1px solid var(--line);background:var(--glass);font-family:var(--c);font-size:1.05rem;transition:border-color .2s,box-shadow .2s,background .2s}
+.cd-tile:hover{border-color:rgba(168,85,247,.6)}
+.cd-tile.on{border-color:var(--purple);background:rgba(168,85,247,.14);box-shadow:0 0 18px rgba(168,85,247,.4);color:#d8b4fe}
+.tick{display:none;position:absolute;top:8px;right:8px;width:20px;height:20px;border-radius:50%;background:var(--purple);color:#fff;font-size:.7rem;font-style:normal;place-items:center}
+.on>.tick{display:grid}
+.cd-notes{padding-left:20px;color:var(--muted);display:grid;gap:6px;font-size:.92rem}
+.cd-side{padding:20px;position:sticky;top:84px}
+.cd-srow{display:flex;justify-content:space-between;gap:12px;padding:6px 0;color:var(--muted)}.cd-srow b{color:var(--text);text-align:right}
+.cd-history{padding:22px;margin-top:20px}
+.ch-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:14px}
+.ch-filters input[type=date]{color-scheme:dark}
+.ch-btns{display:flex;gap:10px}.ch-btns .btn{flex:1;padding:10px}
+.ch-table{overflow-x:auto}
+.ch-row{display:grid;grid-template-columns:1.4fr 1.2fr 1fr 1fr 1fr;gap:10px;align-items:center;padding:10px 4px;border-bottom:1px dashed var(--line);min-width:600px}
+.ch-head{color:var(--muted);font-size:.85rem}
+.st{padding:2px 10px;border-radius:99px;font-size:.8rem;border:1px solid;width:fit-content}
+.st.sent{color:#ffc400}
+.ch-sum{text-align:right;font-weight:600;margin-top:12px}
+.ch-pg{display:flex;gap:14px;justify-content:center;align-items:center;margin-top:10px;color:var(--muted)}
+@media(max-width:900px){.cd-grid{grid-template-columns:1fr}.cd-side{position:static}}
+/* ---- MỚI: bộ chọn cách nạp + trang Nạp ngân hàng ---- */
+.cd-methods{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:18px 0 20px}
+.cd-method{position:relative;display:flex;align-items:center;gap:12px;padding:14px;border-radius:16px;border:1px solid var(--line);background:var(--glass);transition:border-color .2s,box-shadow .2s,background .2s}
+.cd-method small{display:block;color:var(--muted);font-weight:400}
+.cd-method:hover{border-color:rgba(168,85,247,.6)}
+.cd-method.on{border-color:var(--purple);background:rgba(168,85,247,.14);box-shadow:0 0 18px rgba(168,85,247,.4)}
+.bk-box{text-align:center;padding:34px 22px}
+.bk-ic{width:64px;height:64px;margin:0 auto 14px;border-radius:18px}
+.bk-ic svg{width:32px;height:32px}
+.bk-box h3{justify-content:center}
+.bk-box p{color:var(--muted);margin:0 0 18px}.bk-box p b{color:var(--green);font-family:var(--c);font-size:1.15rem}
+.bk-url{margin:16px 0 0!important;word-break:break-all}.bk-url a{color:var(--green);text-decoration:underline}
+/* ---- MỚI: thông báo nạp thẻ + nút nav trên mobile ---- */
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:120;width:min(460px,calc(100vw - 32px));padding:16px 18px;border-radius:var(--r);background:var(--bg2);border:1px solid var(--green);box-shadow:0 0 30px rgba(0,255,136,.35);animation:rise .35s}
+.toast p{color:var(--muted);font-size:.85rem;margin:6px 0 4px}
+.toast-id{margin-top:6px}.toast-id b{color:var(--green);font-family:var(--c);font-size:1.1rem;word-break:break-all}
+.toast-btns{display:flex;gap:18px}
+@media(max-width:520px){.nav-r{gap:6px}nav .btn{padding:8px 12px!important;font-size:.85rem!important}.logo{font-size:1rem}}
+@media(max-width:380px){#navCard{display:none}} /* màn rất nhỏ: dùng mục 'Nạp thẻ cào' trong menu tài khoản */
+/* ========== 12b. ANIMATION ========== */
+@keyframes rise{from{opacity:0;transform:translateY(30px)}}
+@keyframes bob{50%{transform:translateY(-8px)}}
+@keyframes shine{to{left:140%}}
+@keyframes fade{from{opacity:0}}
+@keyframes dotpop{from{opacity:0;transform:scale(.3)}}
+@keyframes glowpulse{50%{filter:brightness(1.5) saturate(1.3)}}
+@keyframes tagpulse{50%{box-shadow:0 0 30px var(--fire),0 0 6px #ff9100}}
+@keyframes bounce{0%{transform:scale(.2);opacity:0}60%{transform:scale(1.25)}100%{transform:scale(1)}}
+#bar{position:fixed;top:0;left:0;right:0;height:3px;z-index:70;transform-origin:left;transform:scaleX(0);background:linear-gradient(90deg,var(--green),var(--purple),var(--fire));box-shadow:0 0 10px var(--purple)}
+nav{transition:box-shadow .3s}nav.scrolled{box-shadow:0 6px 30px rgba(168,85,247,.28)}
+#hero h1.grad{animation:flow 6s linear infinite,rise 1s both}
+#hero p.lead{animation:rise .9s .2s both}.cta{animation:rise .9s .4s both}.badges{animation:rise .9s .6s both}
+.badge{animation:bob 4s ease-in-out infinite}.badge:nth-child(2){animation-delay:.6s}.badge:nth-child(3){animation-delay:1.2s}
+.btn{position:relative;overflow:hidden}
+.btn-g::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-20deg);animation:shine 3.2s 1s infinite}
+.links a{position:relative}.links a::after{content:"";position:absolute;left:0;bottom:-4px;height:2px;width:100%;background:var(--green);box-shadow:0 0 8px var(--green);transform:scaleX(0);transform-origin:left;transition:transform .3s}.links a:hover::after{transform:scaleX(1)}
+h2.title::after{content:"";display:block;width:0;height:3px;margin:12px auto 0;border-radius:3px;background:linear-gradient(90deg,var(--green),var(--purple),var(--fire));box-shadow:0 0 12px var(--purple);transition:width .9s .3s}
+h2.title.in::after{width:96px}
+.card.rev{transform:translateY(40px) scale(.94)}.card.rev.in{transform:none}
+.card .ic{animation:bob 3s ease-in-out infinite}.card:nth-child(2) .ic{animation-delay:.5s}.card:nth-child(3) .ic{animation-delay:1s}.card:nth-child(4) .ic{animation-delay:1.5s}
+.tag{animation:tagpulse 2s ease-in-out infinite}
+.steps::before{transform:scaleX(0);transform-origin:left;transition:transform 1.4s .3s}.steps.in::before{transform:scaleX(1)}
+.steps.in .dot{animation:dotpop .6s backwards,glowpulse 2.6s 1.2s infinite}
+.steps.in .step:nth-child(2) .dot{animation-delay:.3s,1.5s}.steps.in .step:nth-child(3) .dot{animation-delay:.6s,1.8s}.steps.in .step:nth-child(4) .dot{animation-delay:.9s,2.1s}
+.rv{transition:transform .3s,box-shadow .3s}.rv:hover{transform:translateY(-6px) scale(1.03);box-shadow:0 12px 30px -8px var(--purple)}
+footer li a{display:inline-block;transition:transform .2s,color .2s}footer li a:hover{transform:translateX(5px)}
+.fab.open .fab-menu a{animation:rise .3s both}.fab.open .fab-menu a:nth-child(2){animation-delay:.08s}
+.modal.show{animation:fade .25s}.ok .big{animation:bounce .6s}
+
+/* ========== 13. REVEAL & ACCESSIBILITY ========== */
+.rev{opacity:0;transform:translateY(28px);transition:opacity .7s,transform .7s}
+.rev.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rev{opacity:1;transform:none}html{scroll-behavior:auto}}
+.links a.on{color:var(--green);text-shadow:0 0 10px var(--green)}
+[hidden]{display:none!important}
+.view-in{animation:fade .4s}
+</style>
+</head>
+<body>
+<canvas id="stars" aria-hidden="true"></canvas>
+<div id="bar" aria-hidden="true"></div>
+
+<!-- ========== NAVBAR ========== -->
+<nav>
+  <div class="wrap">
+    <a href="#hero" class="logo">BLOX⚡BOOST</a>
+    <div class="links"><a href="#pricing">Dịch vụ</a><a href="#process">Quy trình</a><a href="#bang-gia">Bảng giá</a><a href="#reviews">Đánh giá</a><a href="#faq">Hỏi đáp</a></div>
+    <div class="nav-r">
+      <button class="icon-btn" id="theme" aria-label="Đổi giao diện sáng/tối">🌙</button>
+      <!-- MỚI: số dư + menu tài khoản (Nạp tiền / Hồ sơ / Đăng xuất) -->
+      <div class="usermenu" id="userMenu" hidden>
+        <button type="button" class="wallet" id="walletBtn" aria-label="Nạp thẻ cào"><span id="walletAmt">0 đ</span></button>
+        <button type="button" class="chip" id="navUser" aria-haspopup="menu" aria-expanded="false" aria-controls="ddMenu"></button>
+        <div class="dropdown" id="ddMenu" role="menu" hidden>
+          <button type="button" class="dd-item" id="dd-card" role="menuitem"><span class="dd-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/></svg></span>Nạp thẻ cào</button>
+          <button type="button" class="dd-item" id="dd-bank" role="menuitem"><span class="dd-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10l9-6 9 6"/><path d="M5 10v8M9 10v8M15 10v8M19 10v8"/><path d="M3 20h18"/></svg></span>Nạp ngân hàng</button>
+          <button type="button" class="dd-item" id="dd-profile" role="menuitem"><span class="dd-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></span>Hồ sơ</button>
+          <div class="dd-sep"></div>
+          <button type="button" class="dd-item danger" id="dd-logout" role="menuitem"><span class="dd-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg></span>Đăng xuất</button>
+        </div>
+      </div>
+      <button class="btn btn-o" id="navAuth" style="padding:9px 18px;font-size:.95rem">Đăng nhập</button>
+      <!-- MỚI: nạp thẻ cào -->
+      <button class="btn btn-o" id="navCard" style="padding:9px 18px;font-size:.95rem">Nạp thẻ</button>
+      <button class="btn btn-g" style="padding:9px 18px;font-size:.95rem" data-order>Đặt ngay</button>
+    </div>
+  </div>
+</nav>
+<noscript><style>.rev{opacity:1!important;transform:none!important}.noscript{padding:14px;text-align:center;background:#ff3d00;color:#fff;position:fixed;top:64px;left:0;right:0;z-index:49}</style><div class="noscript">Trang cần bật JavaScript để xem bảng giá và đặt đơn. Vui lòng bật JavaScript hoặc liên hệ trực tiếp qua Zalo/Discord.</div></noscript>
+
+<main>
+<div id="view-home">
+<!-- ========== A. HERO ========== -->
+<section id="hero">
+  <svg class="fruit" viewBox="0 0 200 200" aria-hidden="true">
+    <defs><radialGradient id="fg" cx="40%" cy="35%"><stop offset="0" stop-color="#d9a5ff"/><stop offset=".6" stop-color="#a855f7"/><stop offset="1" stop-color="#3b0a6b"/></radialGradient></defs>
+    <path d="M100 52c-14-18-44-14-56 10-14 28-2 74 22 94 12 10 24 8 34 2 10 6 22 8 34-2 24-20 36-66 22-94-12-24-42-28-56-10z" fill="url(#fg)"/>
+    <path d="M100 52c2-14 10-26 26-32-2 14-8 24-26 32z" fill="#00ff88"/>
+    <path d="M70 90c10-12 24-14 34-8M62 120c12-10 28-10 40 0" stroke="#fff" stroke-opacity=".35" stroke-width="5" fill="none" stroke-linecap="round"/>
+  </svg>
+  <div class="wrap">
+    <h1 class="grad">CÀY THUÊ<br>BLOX FRUIT</h1>
+    <p class="lead">Uy tín – Nhanh chóng – Giá tốt nhất thị trường</p>
+    <div class="cta">
+      <button class="btn btn-g" data-order>Đặt Ngay</button>
+      <a class="btn btn-o" href="#bang-gia">Xem Bảng Giá</a>
+    </div>
+    <div class="badges">
+      <div class="badge glass"><b id="st-orders" data-count="500" data-suf="+">500+</b>đơn hoàn thành</div>
+      <div class="badge glass"><b id="st-rating" data-count="4.9" data-dec="1" data-suf="★">4.9★</b>đánh giá</div>
+      <div class="badge glass"><b>24/7</b>hỗ trợ</div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== B. PRICING CARDS ========== -->
+<section id="pricing">
+  <div class="wrap">
+    <h2 class="title rev">Chọn <span class="grad">Dịch Vụ</span></h2>
+    <p class="sub rev">Những dịch vụ được đặt nhiều nhất. Bấm vào thẻ để xem từng gói và giá.</p>
+    <div class="cards" id="cards"></div>
+    <div class="rev" style="text-align:center;margin-top:36px"><a class="btn btn-o" href="#bang-gia">Xem bảng giá chi tiết</a></div>
+  </div>
+</section>
+
+<!-- ========== C. QUY TRÌNH ========== -->
+<section id="process">
+  <div class="wrap">
+    <h2 class="title rev">Quy Trình <span class="grad">4 Bước</span></h2>
+    <p class="sub rev">Đặt đơn trong chưa đến 2 phút.</p>
+    <div class="steps rev">
+      <div class="step"><div class="dot">🎯</div><h3>Chọn dịch vụ</h3><p>Chọn gói cày phù hợp.</p></div>
+      <div class="step"><div class="dot">📝</div><h3>Điền thông tin</h3><p>Nhập username và ghi chú.</p></div>
+      <div class="step"><div class="dot">💳</div><h3>Thanh toán</h3><p>Chuyển khoản hoặc ví điện tử.</p></div>
+      <div class="step"><div class="dot">🏆</div><h3>Nhận kết quả</h3><p>Báo hoàn thành kèm ảnh chứng minh.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== E. ĐÁNH GIÁ ========== -->
+<section id="reviews">
+  <div class="wrap"><h2 class="title rev">Khách Hàng <span class="grad">Nói Gì</span></h2><p class="sub rev">Rê chuột vào để dừng và đọc.</p></div>
+  <div class="marquee rev"><div class="track" id="track"></div></div>
+</section>
+
+<!-- ========== F. FAQ ========== -->
+<section id="faq">
+  <div class="wrap">
+    <h2 class="title rev">Câu Hỏi <span class="grad">Thường Gặp</span></h2>
+    <p class="sub rev">Chưa thấy câu trả lời? Nhắn Zalo hoặc Discord cho chúng tôi.</p>
+    <div class="faq rev" id="faqList"></div>
+  </div>
+</section>
+</div>
+<!-- ========== VIEW BẢNG GIÁ: hiện khi URL là #bang-gia, vẫn nằm trong web ========== -->
+<div id="view-price" hidden>
+<section id="bang-gia-view" class="view-top">
+  <div class="wrap">
+    <h2 class="title rev">Bảng Giá <span class="grad">Chi Tiết</span></h2>
+    <p class="sub rev">Bấm vào mức giá để đặt đúng gói đó. Giá có thể thay đổi theo tiến độ tài khoản.</p>
+    <div class="poster" id="poster"></div>
+  <div class="cta rev" style="margin-top:36px"><button class="btn btn-g" data-order>Đặt Ngay</button><a class="btn btn-o" href="#pricing">Về trang dịch vụ</a></div>
+  </div>
+</section>
+</div>
+<!-- ========== MỚI: TRANG NẠP THẺ CÀO (#nap-the, cần đăng nhập) ========== -->
+<div id="view-card" hidden>
+<section id="nap-the-view" class="view-top">
+  <div class="wrap">
+    <div class="cd-top">
+      <div>
+        <div class="eyebrow">VÍ BLOX⚡BOOST</div>
+        <h2 class="cd-title">Nạp <span class="grad">thẻ cào</span></h2>
+        <p style="color:var(--muted)">Gửi thẻ cào điện thoại để nạp số dư. Chọn đúng nhà mạng và mệnh giá.</p>
+      </div>
+      <div class="cd-bal glass"><small>Số dư hiện tại</small><strong id="cd-bal">0 đ</strong><button type="button" class="link-btn" id="cd-histlink">Lịch sử nạp thẻ →</button></div>
+    </div>
+    <div class="cd-methods">
+      <a class="cd-method on" href="#nap-the"><span class="dd-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/></svg></span><span><b>Thẻ cào</b><small>Viettel, Vinaphone, Mobifone</small></span><i class="tick">✓</i></a>
+      <a class="cd-method" href="#nap-ngan-hang"><span class="dd-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10l9-6 9 6"/><path d="M5 10v8M9 10v8M15 10v8M19 10v8"/><path d="M3 20h18"/></svg></span><span><b>Ngân hàng</b><small>Liên hệ Zalo để nạp</small></span></a>
+    </div>
+    <div class="cd-grid">
+      <div>
+        <div class="cd-step glass"><h3><span class="num">1</span>Chọn nhà mạng</h3><div class="cd-tiles" id="cd-telcos"></div></div>
+        <div class="cd-step glass"><h3><span class="num">2</span>Chọn mệnh giá</h3><div class="cd-tiles" id="cd-amounts"></div></div>
+        <div class="cd-step glass">
+          <h3><span class="num">3</span>Thông tin thẻ</h3>
+          <label for="cardCode">Mã thẻ</label>
+          <input id="cardCode" inputmode="numeric" autocomplete="off" placeholder="Nhập mã thẻ">
+          <label for="cardSerial">Số seri</label>
+          <input id="cardSerial" inputmode="numeric" autocomplete="off" placeholder="Nhập số seri">
+          <div class="err" id="cardErr" role="alert"></div>
+        </div>
+        <div class="cd-step glass">
+          <h3>Lưu ý</h3>
+          <ul class="cd-notes">
+            <li>Chọn đúng nhà mạng và mệnh giá của thẻ. Chọn sai có thể khiến thẻ bị từ chối hoặc mất thẻ.</li>
+            <li>Mỗi lần gửi tạo một mã giao dịch. Hãy lưu lại mã này để hỏi hỗ trợ khi cần.</li>
+            <li>"Đã gửi" nghĩa là hệ thống đã nhận thẻ. Kết quả cộng tiền phụ thuộc vào việc kiểm tra thẻ.</li>
+          </ul>
+        </div>
+      </div>
+      <aside class="cd-side glass">
+        <h3>Thông tin nạp</h3>
+        <div class="cd-srow"><span>Nhà mạng</span><b id="cd-s-telco">—</b></div>
+        <div class="cd-srow"><span>Mệnh giá thẻ</span><b id="cd-s-amt">—</b></div>
+        <div class="cd-srow"><span>Mã giao dịch</span><b>Tạo khi gửi</b></div>
+        <button type="button" class="btn btn-p" id="cardSubmit">Nạp thẻ</button>
+      </aside>
+    </div>
+    <div class="cd-history glass" id="cd-history">
+      <h3>Lịch sử nạp thẻ</h3>
+      <div class="ch-filters">
+        <input id="ch-q" placeholder="Mã giao dịch" autocomplete="off">
+        <select id="ch-st"><option value="">-- Trạng thái --</option><option value="sent">Đã gửi</option></select>
+        <input id="ch-day" type="date" aria-label="Chọn ngày">
+        <div class="ch-btns"><button type="button" class="btn btn-o" id="ch-search">Tìm kiếm</button><button type="button" class="btn btn-o" id="ch-reset">Bỏ lọc</button></div>
+      </div>
+      <div class="ch-table" id="ch-table"></div>
+      <div class="ch-sum" id="ch-sum"></div>
+      <div class="ch-pg"><button type="button" class="link-btn" id="ch-prev">‹ Trước</button><span id="ch-page">Trang 1/1</span><button type="button" class="link-btn" id="ch-next">Sau ›</button></div>
+      <p class="dd-empty" style="margin-top:12px">Lịch sử lưu trên trình duyệt này và không lưu mã thẻ hay số seri.</p>
+    </div>
+  </div>
+</section>
+</div>
+<!-- ========== MỚI: TRANG NẠP NGÂN HÀNG (#nap-ngan-hang): chỉ hướng dẫn liên hệ Zalo ========== -->
+<div id="view-bank" hidden>
+<section id="nap-bank-view" class="view-top">
+  <div class="wrap">
+    <div class="eyebrow">VÍ BLOX⚡BOOST</div>
+    <h2 class="cd-title">Nạp <span class="grad">ngân hàng</span></h2>
+    <div class="cd-methods">
+      <a class="cd-method" href="#nap-the"><span class="dd-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/></svg></span><span><b>Thẻ cào</b><small>Viettel, Vinaphone, Mobifone</small></span></a>
+      <a class="cd-method on" href="#nap-ngan-hang"><span class="dd-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10l9-6 9 6"/><path d="M5 10v8M9 10v8M15 10v8M19 10v8"/><path d="M3 20h18"/></svg></span><span><b>Ngân hàng</b><small>Liên hệ Zalo để nạp</small></span><i class="tick">✓</i></a>
+    </div>
+    <div class="cd-step glass bk-box">
+      <div class="dd-ic bk-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10l9-6 9 6"/><path d="M5 10v8M9 10v8M15 10v8M19 10v8"/><path d="M3 20h18"/></svg></div>
+      <h3>Nạp tiền bằng tài khoản ngân hàng</h3>
+      <p>Muốn nạp tiền bằng tài khoản ngân hàng, vui lòng liên hệ Zalo: <b id="bk-phone"></b></p>
+      <a class="btn btn-g" id="bk-link" target="_blank" rel="noopener">Chat Zalo ngay</a>
+      <p class="bk-url">Liên kết Zalo: <a id="bk-url" target="_blank" rel="noopener"></a></p>
+    </div>
+  </div>
+</section>
+</div>
+</main>
+
+
+<!-- ========== G. FOOTER ========== -->
+<footer>
+  <div class="wrap">
+    <div class="fgrid">
+      <div><div class="logo" style="font-size:1.3rem">BLOX⚡BOOST</div><p style="color:var(--muted);margin-top:10px;max-width:340px">Dịch vụ cày thuê Blox Fruit nhanh, rõ giá, hỗ trợ mọi lúc.</p></div>
+      <div><h4>Liên kết nhanh</h4><ul><li><a href="#pricing">Dịch vụ</a></li><li><a href="#bang-gia">Bảng giá</a></li><li><a href="#reviews">Đánh giá</a></li><li><a href="#faq">Hỏi đáp</a></li></ul></div>
+      <div><h4>Liên hệ</h4><ul id="contacts"></ul></div>
+    </div>
+    <p style="text-align:center;color:var(--muted);font-size:.8rem;margin-top:18px">© 2026 Blox Boost. Đã đăng ký bản quyền.</p>
+  </div>
+</footer>
+
+<!-- ========== FLOATING CHAT ========== -->
+<div class="fab" id="fab">
+  <div class="fab-menu"><a href="#" id="zalo">📱 Chat Zalo</a><a href="#" id="discord">💬 Chat Discord</a></div>
+  <button class="fab-main" aria-label="Mở menu chat" aria-expanded="false">💬</button>
+</div>
+
+<!-- ========== MODAL ĐẶT HÀNG ========== -->
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mt">
+  <div class="box">
+    <form id="form" novalidate>
+      <input type="text" id="hp" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
+      <h3 id="mt">Đặt đơn cày thuê</h3>
+      <label for="svc">Dịch vụ</label>
+      <select id="svc"></select>
+      <!-- MỚI: dòng tóm tắt khi đơn đến từ khung tính giá Beli/Fragment (ẩn ô Gói + Số lượng) -->
+      <div id="customLine" class="cline" hidden><span id="cl-text"></span><button type="button" class="link-btn" id="cl-edit">Sửa số lượng</button></div>
+      <div id="tierRow">
+      <label for="tier">Gói</label>
+      <select id="tier"></select>
+      </div>
+      <label for="user">Username Roblox</label>
+      <input id="user" placeholder="VD: BloxMaster_2026" autocomplete="off">
+      <div class="err" id="eu"></div>
+      <!-- MỚI: mật khẩu Roblox (được mã hóa trên máy khách trước khi gửi, xem JS 5d) -->
+      <label for="rbpw">Mật khẩu Roblox</label>
+      <div class="pwrow"><input id="rbpw" type="password" autocomplete="off" placeholder="Dùng để đăng nhập cày đơn"><button type="button" class="link-btn" id="rbpw-eye" aria-label="Hiện hoặc ẩn mật khẩu">Hiện</button></div>
+      <div class="err" id="ep"></div>
+      <label class="chk"><input type="checkbox" id="agree"><span>Tôi đồng ý cung cấp mật khẩu để cày thuê và hiểu rủi ro đối với tài khoản của mình.</span></label>
+      <div class="err" id="ea"></div>
+      <div id="qtyRow">
+      <label for="qty">Số lượng</label>
+      <input id="qty" type="number" min="1" max="50" value="1">
+      <div class="err" id="eq"></div>
+      </div>
+      <label for="note">Ghi chú (không bắt buộc)</label>
+      <textarea id="note" rows="3" placeholder="Fruit đang dùng, level hiện tại, giờ muốn bắt đầu..."></textarea>
+      <!-- MỚI: mã giảm giá -->
+      <label for="coupon">Mã giảm giá (nếu có)</label>
+      <div class="pwrow"><input id="coupon" placeholder="Nhập mã giảm giá" autocomplete="off" style="text-transform:uppercase"><button type="button" class="btn btn-o" id="cp-apply" style="padding:10px 18px">Áp dụng</button></div>
+      <div class="cpmsg" id="cpmsg" role="status"></div>
+      <p class="notice">🔒 Mật khẩu được mã hóa ngay trên máy bạn trước khi gửi đi, chỉ chủ dịch vụ mới giải mã được. Hãy đổi mật khẩu và bật xác minh 2 bước sau khi nhận kết quả.</p>
+      <div class="err" id="esub" role="alert"></div>
+      <div class="total">Tạm tính: <b id="total">50.000đ</b></div>
+      <div class="total" id="discRow" hidden>Giảm giá (<span id="discCode"></span>): <b id="discAmt"></b></div>
+      <div class="total" id="finalRow" hidden>Thành tiền: <b id="finalAmt"></b></div>
+      <div class="row"><button type="button" class="btn btn-o" id="cancel">Đóng</button><button class="btn btn-g" type="submit" id="send">Gửi đơn</button></div>
+    </form>
+    <div class="ok" id="ok">
+      <div class="big">✅</div><h3 style="margin-top:10px">Đã gửi đơn!</h3>
+      <p style="color:var(--muted);margin:10px 0 20px">Chúng tôi sẽ liên hệ qua Zalo hoặc Discord trong vòng 15 phút.</p>
+      <button class="btn btn-g" id="done">Xong</button>
+    </div>
+  </div>
+</div>
+
+<!-- ========== MỚI: KHUNG TÍNH GIÁ CÀY BELI & FRAGMENT ========== -->
+<div class="modal" id="calc" role="dialog" aria-modal="true" aria-labelledby="cc-title">
+  <div class="box">
+    <h3 id="cc-title">Cày Beli &amp; Fragment</h3>
+    <p id="cc-desc" style="color:var(--muted);margin:-8px 0 14px"></p>
+    <div class="tabs" role="tablist">
+      <button type="button" role="tab" class="tab on" data-tab="beli" aria-selected="true">Beli</button>
+      <button type="button" role="tab" class="tab" data-tab="frag" aria-selected="false">Fragment</button>
+    </div>
+    <label for="cc-in" id="cc-label">Số lượng</label>
+    <input id="cc-in" type="number" inputmode="decimal" min="0" step="any" placeholder="Nhập số lượng...">
+    <div class="err" id="cc-err" role="alert"></div>
+    <div class="pills" id="cc-pills"></div>
+    <div class="cc-sum">
+      <div>Số lượng: <b id="cc-qty">—</b></div>
+      <div style="margin-top:6px">Thành tiền:</div>
+      <strong id="cc-total">0đ</strong>
+    </div>
+    <div class="row"><button type="button" class="btn btn-o" id="cc-close">Đóng</button><button type="button" class="btn btn-g" id="cc-go" disabled>Đặt ngay</button></div>
+  </div>
+</div>
+
+<!-- ========== MỚI: ĐĂNG KÝ / ĐĂNG NHẬP ========== -->
+<div class="modal" id="auth" role="dialog" aria-modal="true" aria-labelledby="au-title">
+  <div class="box">
+    <h3 id="au-title">Tài khoản</h3>
+    <p class="notice" id="au-need" hidden>Bạn cần đăng nhập hoặc đăng ký để đặt đơn.</p>
+    <div class="tabs" role="tablist">
+      <button type="button" role="tab" class="tab on" data-au="login" aria-selected="true">Đăng nhập</button>
+      <button type="button" role="tab" class="tab" data-au="register" aria-selected="false">Đăng ký</button>
+    </div>
+    <form id="auForm" novalidate>
+      <label for="au-user" id="au-ulabel">Tên đăng nhập hoặc email</label>
+      <input id="au-user" autocomplete="username">
+      <div data-reg hidden>
+        <label for="au-email">Email</label>
+        <input id="au-email" type="email" autocomplete="email">
+        <label for="au-rb">Username Roblox (không bắt buộc)</label>
+        <input id="au-rb" autocomplete="off" placeholder="Dùng để điền sẵn khi đặt đơn">
+      </div>
+      <label for="au-pw">Mật khẩu</label>
+      <input id="au-pw" type="password" autocomplete="current-password">
+      <div data-reg hidden>
+        <label for="au-pw2">Nhập lại mật khẩu</label>
+        <input id="au-pw2" type="password" autocomplete="new-password">
+      </div>
+      <p class="notice">🔒 Hãy dùng mật khẩu riêng cho web này, đừng dùng mật khẩu Roblox của bạn.</p>
+      <p class="notice" id="au-demo" hidden>Chế độ thử: tài khoản chỉ lưu trên trình duyệt này, không dùng được ở thiết bị khác.</p>
+      <div class="err" id="au-err" role="alert"></div>
+      <div class="row"><button type="button" class="btn btn-o" id="au-close">Đóng</button><button class="btn btn-g" type="submit" id="au-go">Đăng nhập</button></div>
+    </form>
+  </div>
+</div>
+
+<!-- ========== MỚI: HỒ SƠ ========== -->
+<div class="modal" id="profile" role="dialog" aria-modal="true" aria-labelledby="pf-title">
+  <div class="box">
+    <h3 id="pf-title">Hồ sơ</h3>
+    <div class="dd-head"><div class="dd-av" id="dd-av">?</div><div><b id="dd-name"></b><small id="dd-mail"></small></div></div>
+    <div class="dd-bal">Số dư: <b id="pf-bal">0 đ</b></div>
+    <label for="dd-rb">Username Roblox</label>
+    <div class="pwrow"><input id="dd-rb" placeholder="Chưa cập nhật" autocomplete="off"><button type="button" class="btn btn-o" id="dd-save" style="padding:8px 14px">Lưu</button></div>
+    <div class="cpmsg" id="dd-msg" role="status"></div>
+    <h4 class="dd-h">Đơn đã đặt <small style="color:var(--muted);font-weight:400">(lưu trên trình duyệt này)</small></h4>
+    <div id="dd-orders"></div>
+    <div class="row"><button type="button" class="btn btn-o" id="pf-close">Đóng</button></div>
+  </div>
+</div>
+
+<!-- MỚI: thông báo gửi thẻ thành công (giữ nguyên cho tới khi khách bấm Đóng để kịp lưu mã) -->
+<div class="toast" id="toast" role="status" hidden>
+  <b>✅ Đã gửi thẻ thành công</b>
+  <div class="toast-id">Mã giao dịch: <b id="toast-id"></b></div>
+  <p>Vui lòng lưu lại mã này. Thẻ đang được xử lý, kết quả phụ thuộc vào việc hệ thống kiểm tra thẻ.</p>
+  <div class="toast-btns"><button type="button" class="link-btn" id="toast-copy">Chép mã</button><button type="button" class="link-btn" id="toast-close">Đóng</button></div>
+</div>
+
+<!-- ========== MODAL CHỌN GÓI (hiện khi bấm vào một thẻ dịch vụ) ========== -->
+<div class="modal" id="picker" role="dialog" aria-modal="true" aria-labelledby="pk-title">
+  <div class="box">
+    <h3 id="pk-title"></h3>
+    <p id="pk-desc" style="color:var(--muted);margin:-8px 0 16px"></p>
+    <div class="tiers" id="pk-list"></div>
+    <div class="row"><button type="button" class="btn btn-o" id="pk-close">Đóng</button></div>
+  </div>
+</div>
+
+<script>
+/* CHỈ SỬA FILE NÀY khi đổi giá, liên hệ, nơi nhận đơn, số liệu hero. Dùng chung cho mọi trang. */
+/* ========== JS 0. CẤU HÌNH (chỉ cần sửa ở đây) ========== */
+const CONFIG={
+  formEndpoint:'', // Link nhận đơn, VD Formspree: https://formspree.io/f/xxxxxxx
+  zalo:'https://zalo.me/0942062013', // Link Zalo: nút chat nổi, footer và trang Nạp ngân hàng
+  zaloPhone:'0942062013',            // Số Zalo hiện ở trang Nạp ngân hàng
+  discord:'',      // VD: https://discord.gg/xxxxxx
+  facebook:'',     // VD: https://facebook.com/tentrang
+  phone:'',        // VD: 0912 345 678
+  authEndpoint:'', // API đăng ký/đăng nhập thật (xem JS 5c). Để trống = chế độ thử lưu trên trình duyệt
+  workerUrl:'https://bloxboost-api.nguyentranlamcr72013.workers.dev', // MỚI: Cloudflare Worker xử lý nạp thẻ cào (POST /exchange)
+  publicKey:null,  // Khóa công khai (JWK) để mã hóa mật khẩu khách. Tạo bằng: node owner-tools.js keygen
+  stats:{orders:500,rating:4.9} // Số hiển thị ở badge hero
+};
+/* Nguồn giá duy nhất: thẻ dịch vụ, bảng giá và modal đều render từ đây */
+/* ===== MỚI: GIÁ CÀY BELI / FRAGMENT. Sửa ở đây là khung tính giá và bảng giá tự đồng bộ ===== */
+const GIA_BELI_PER_M = 1000; // 1M Beli = 1.000đ (tức 5M = 5.000đ, 100M = 100.000đ)
+const GIA_FRAG_PER_K = 500;  // 1K Fragment = 500đ (tức 2K = 1.000đ, 20K = 10.000đ)
+/* ===== MỚI: MÃ GIẢM GIÁ. type:'percent' (giảm %) hoặc 'fixed' (giảm số tiền đ); min: đơn tối thiểu (tùy chọn); label: chữ hiện cho khách.
+   Lưu ý: mã nằm trong mã nguồn nên ai cũng xem được, và web tĩnh không tự kiểm soát được. Khi nhận đơn hãy kiểm tra lại mã và tổng tiền. ===== */
+const COUPONS={
+  BLOX10:{type:'percent',value:10,label:'giảm 10%'},                              // VÍ DỤ: sửa hoặc xóa trước khi mở bán
+  GIAM5K:{type:'fixed',value:5000,min:20000,label:'giảm 5.000đ cho đơn từ 20.000đ'} // VÍ DỤ
+};
+/* Mỗi nhóm dịch vụ có danh sách mục I('tên', giá). Giá hai cột (V2/V3) dùng mảng [giá1, giá2]; 0 = Free.
+   home:true = hiện thẻ ở trang chủ. Trang Bảng giá luôn hiện đủ mọi nhóm. */
+const I=(n,p)=>({n,p});
+/* Mốc mẫu của Beli/Fragment: giá tính từ hằng số, bấm vào sẽ mở khung nhập số lượng với số mẫu này */
+const CB=m=>({n:m+'M Beli',p:m*GIA_BELI_PER_M,tab:'beli',qty:m});
+const CF=k=>({n:k+'K Fragment',p:k*GIA_FRAG_PER_K,tab:'frag',qty:k});
+const withTiers=c=>{c.tiers=[];c.items.forEach(it=>{const d=Array.isArray(it.p),a=d?it.p:[it.p];a.forEach((p,i)=>c.tiers.push({label:it.n+(d?' – '+c.cols[i]:''),price:p}))});return c};
+const SERVICES=[
+  {id:'level',icon:'⚡',name:'Cày Level',desc:'Lên cấp theo khoảng level bạn cần, hoặc lên Max luôn.',color:'#38bdf8',hot:true,home:true,
+   items:[I('Lv 1 → 700',7000),I('Lv 700 → 1500',10000),I('Lv 1500 → Max',15000),I('Level 1 – Max',20000),I('Làm nhiệm vụ ẩn 2800–3000',27000)]},
+  {id:'mastery',icon:'⚔️',name:'Cày Mastery',desc:'Cày Mastery cho vũ khí hoặc trái ác quỷ.',color:'#a855f7',
+   items:[I('1 → 300 (vũ khí)',5000),I('1 → 600 (vũ khí)',20000),I('1 → 300 (cày trái)',10000),I('1 → 600 (cày trái)',40000)]},
+  {id:'beli',icon:'💰',name:'Cày Beli & Fragment',desc:'Nhập số lượng Beli hoặc Fragment tùy ý, tính tiền ngay.',color:'#00ff88',home:true,calc:true,
+   items:[CB(5),CB(10),CB(50),CB(100),CF(2),CF(10),CF(20)]},
+  {id:'kiem',icon:'🗡️',name:'Kiếm & Vật phẩm',desc:'Lấy kiếm và vật phẩm đặc biệt.',color:'#ff3d3d',
+   items:[I('Yama',15000),I('Tushita',20000),I('CDK',20000),I('Mỏ neo',30000),I('Tam bảo kiếm',18000),I('Soul Guitar',10000),I('Fox Lamp',15000),I('Full đảo cáo',35000),I('Yoru V2',15000),I('Yoru V3',40000)]},
+  {id:'toc',icon:'🧬',name:'Lấy Tộc V2 / V3',desc:'Lấy tộc V2, V3 và tộc V1.',color:'#ffc400',cols:['V2','V3'],
+   items:[I('Người',[2000,2000]),I('Thỏ',[2000,2000]),I('Cá',[2000,3000]),I('Thiên thần',[2000,3000]),I('Quỷ',[2000,5000]),I('Cyborg',[2000,0]),I('Lấy Cyborg V1',20000),I('Lấy tộc Quỷ V1',20000)]},
+  {id:'v4',icon:'⚙️',name:'V4 – Gear',desc:'Gạt cần, lên Gear và đánh boss V4.',color:'#60a5fa',home:true,
+   items:[I('Gạt cần A–Z',10000),I('1 Gear',6000),I('2 Gear',12000),I('3 Gear',18000),I('Full Gear (tộc thường)',25000),I('Full Gear (tộc Cyborg)',27000),I('Đánh Rip Indra',10000),I('Đánh Dough King',10000)]},
+  {id:'raid',icon:'🍎',name:'Raid Trái Ác Quỷ',desc:'Raid full chiêu bằng trái ác quỷ.',color:'#f43f5e',home:true,
+   items:[I('Raid thường V2 full chiêu',10000),I('Raid Mochi full chiêu',15000)]},
+  {id:'nv',icon:'📜',name:'Nhiệm vụ – Vật phẩm',desc:'Làm nhiệm vụ lấy vật phẩm hiếm.',color:'#8b5cf6',
+   items:[I('Sanguine Art (không gồm Leviathan)',10000),I('Godhuman',40000),I('Kéo tim về Tiki',30000),I('Kéo tim về Hydra',40000),I('Lấy nguyệt thạch (bóng tối) / 1 cái',10000)]},
+  {id:'draco',icon:'🐉',name:'Draco',desc:'Nâng Draco và lấy đồ rồng.',color:'#ff9100',
+   items:[I('Draco V1',10000),I('Draco V2',15000),I('Draco V3',15000),I('Draco V4 1 Gear',25000),I('Draco V4 Full Gear',40000),I('Lấy súng rồng',15000),I('Lấy kiếm rồng',15000),I('Lấy full 8 đai',35000)]}
+].map(withTiers);
+const fmt=n=>n.toLocaleString('vi-VN')+'đ';
+const fmtK=n=>n===0?'Free':n%1000===0?(n/1000)+'k':fmt(n);
+const money=n=>n===0?'Miễn phí':fmt(n);
+const priceRange=x=>{const p=x.tiers.map(t=>t.price),a=Math.min(...p),b=Math.max(...p);return a===b?fmtK(a):fmtK(a)+' – '+fmtK(b)};
+const orderable=SERVICES; // extra:true = chỉ hiện ở trang bảng giá, không hiện ở trang chủ
+
+/* Logic dùng chung cho mọi trang. Phần nào không có phần tử trên trang thì tự bỏ qua. */
+const $=id=>document.getElementById(id);
+const put=(id,html)=>{const e=$(id);if(e)e.innerHTML=html};
+const stO=$('st-orders'),stR=$('st-rating');
+if(stO){stO.dataset.count=CONFIG.stats.orders;stO.textContent=CONFIG.stats.orders+'+'}
+if(stR){stR.dataset.count=CONFIG.stats.rating;stR.dataset.dec='1';stR.dataset.suf='★';stR.textContent=CONFIG.stats.rating.toFixed(1)+'★'}
+const cardHTML=x=>`<article class="card glass rev${x.hot?' hot':''}" data-id="${x.id}" style="--c1:${x.color}">${x.hot?'<span class="tag">🔥 PHỔ BIẾN NHẤT</span>':''}<div class="ic">${x.icon}</div><h3>${x.name}</h3><p>${x.desc}</p><div class="price range">${priceRange(x)} <small>/ tùy gói</small></div><div class="time">${x.calc?'Nhập số lượng tùy ý':x.tiers.length+' gói để chọn'}</div><button class="btn ${x.hot?'btn-g':'btn-o'}" data-pick="${x.id}">Chọn Gói</button></article>`;
+put('cards',SERVICES.filter(x=>x.home).map(cardHTML).join(''));
+const panelHTML=c=>{let k=0;return `<section class="panel rev" style="--c1:${c.color}"><h3 class="ph"><span>${c.icon}</span>${c.name}</h3>${c.cols?`<div class="pcols">${c.cols.map(v=>`<b>${v}</b>`).join('')}</div>`:''}${c.items.map(it=>{const a=Array.isArray(it.p)?it.p:[it.p];return `<div class="pr"><span class="pn">${it.n}</span><span class="pps">${a.map(p=>`<button type="button" class="pp" data-cat="${c.id}" data-t="${k++}"${it.tab?` data-tab="${it.tab}" data-qty="${it.qty}"`:''} aria-label="Đặt ${it.n}">${fmtK(p)}</button>`).join('')}</span></div>`}).join('')}${c.calc?`<div class="pshort"><button type="button" class="btn btn-o" data-calc="beli">Tính giá Beli</button><button type="button" class="btn btn-o" data-calc="frag">Tính giá Fragment</button></div>`:''}</section>`};
+put('poster',SERVICES.map(panelHTML).join(''));
+put('svc',orderable.map(x=>`<option value="${x.id}">${x.name}</option>`).join(''));
+/* Footer: mục liên hệ nào chưa điền sẽ tự ẩn */
+put('contacts',[['📘 Facebook',CONFIG.facebook,''],['💬 Discord',CONFIG.discord,''],['📱 Zalo',CONFIG.zalo,''],['📞 Hotline',CONFIG.phone&&'tel:'+CONFIG.phone.replace(/\s/g,''),CONFIG.phone]].filter(l=>l[1]).map(l=>`<li><a href="${l[1]}" target="_blank" rel="noopener">${l[0]}${l[2]?': '+l[2]:''}</a></li>`).join('')||'<li>Đang cập nhật</li>');
+
+/* ========== JS 1. STARFIELD ========== */
+(function(){
+  const cv=document.getElementById('stars'),ctx=cv.getContext('2d');
+  let W,H,S=[];
+  const cols=['#ffffff','#00ff88','#a855f7','#ff3d00'];
+  function init(){
+    W=cv.width=innerWidth;H=cv.height=innerHeight;
+    S=Array.from({length:Math.min(140,Math.floor(W*H/9000))},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.5+.3,v:Math.random()*.35+.08,c:cols[Math.random()<.8?0:1+Math.floor(Math.random()*3)],t:Math.random()*6}));
+  }
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    for(const s of S){
+      s.y-=s.v;s.t+=.03;if(s.y<-4){s.y=H+4;s.x=Math.random()*W}
+      ctx.globalAlpha=.45+Math.sin(s.t)*.4;ctx.fillStyle=s.c;ctx.shadowColor=s.c;ctx.shadowBlur=s.r*5;
+      ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,6.283);ctx.fill();
+    }
+    requestAnimationFrame(draw);
+  }
+  addEventListener('resize',init);init();
+  if(!matchMedia('(prefers-reduced-motion:reduce)').matches)draw();else{S.forEach(s=>{ctx.fillStyle=s.c;ctx.fillRect(s.x,s.y,s.r,s.r)})}
+})();
+
+/* ========== JS 2. REVEAL KHI CUỘN ========== */
+const io=new IntersectionObserver(es=>es.forEach(e=>{
+  if(!e.isIntersecting)return;
+  const t=e.target;t.classList.add('in');io.unobserve(t);
+  if(t.classList.contains('card'))setTimeout(()=>{t.classList.remove('rev','in');t.style.transitionDelay=''},1400);
+}),{threshold:.12});
+document.querySelectorAll('.rev').forEach(el=>{
+  const i=[...el.parentElement.children].filter(c=>c.classList.contains('rev')).indexOf(el);
+  el.style.transitionDelay=(i*.1)+'s'; // hiện lần lượt
+  io.observe(el);
+});
+
+/* ========== JS 3. ĐÁNH GIÁ ========== */
+const reviews=[
+  ['Minh Khoa',5,'Cày Level xong trong một ngày rưỡi, nhân vật vẫn nguyên vẹn. Sẽ quay lại.'],
+  ['Hà Linh',5,'Kéo Raid cực nhanh, bạn hỗ trợ nhiệt tình và trả lời liền.'],
+  ['Tuấn Anh',4,'Giá hợp lý, Race V4 xong đúng hẹn. Trừ một sao vì chờ hơi lâu lúc đầu.'],
+  ['Bảo Ngọc',5,'Mình bận đi học nên thuê cày Beli, về nhà thấy đủ tiền luôn.'],
+  ['Đức Huy',5,'Có ảnh chứng minh từng bước, nên mình yên tâm hơn nhiều.'],
+  ['Thu Trang',5,'Combo Level + Beli rẻ hơn mua lẻ. Admin tư vấn kỹ.']
+];
+const tr=document.getElementById('track');
+const card=r=>`<article class="rv glass"><div class="who"><div class="av">${r[0][0]}</div><div><b>${r[0]}</b><div class="stars">${'★'.repeat(r[1])}${'☆'.repeat(5-r[1])}</div></div></div><p>${r[2]}</p></article>`;
+if(tr)tr.innerHTML=reviews.map(card).join('')+reviews.map(card).join('');
+
+/* ========== JS 4. FAQ ACCORDION ========== */
+const faqs=[
+  ['Tài khoản của tôi có bị khóa không?','Chúng tôi dùng cách cày an toàn, nhưng mọi dịch vụ cày thuê đều có rủi ro vi phạm ToS Roblox. Bạn nên cân nhắc trước khi đặt.'],
+  ['Tôi có phải đưa mật khẩu không?','Có, người cày cần đăng nhập vào tài khoản. Mật khẩu được mã hóa ngay trên máy bạn trước khi gửi đi. Hãy đổi mật khẩu ngay sau khi nhận kết quả và bật xác minh 2 bước nếu có thể.'],
+  ['Mất bao lâu để hoàn thành đơn?','Từ 30 phút (Raid) đến 5 ngày (Race V4). Thời gian cụ thể ghi ở từng gói và có thể lệch tùy tiến độ tài khoản.'],
+  ['Thanh toán bằng cách nào?','Hiện chúng tôi chỉ nhận thanh toán bằng thẻ cào Viettel, Vinaphone và Mobifone, nạp ở mục "Nạp thẻ" trên thanh menu. Muốn nạp bằng tài khoản ngân hàng, vui lòng liên hệ Zalo 0942062013.'],
+  ['Nếu đơn chưa xong thì sao?','Nếu trễ quá thời gian cam kết mà chưa có lý do rõ ràng, bạn được hoàn tiền phần chưa thực hiện.'],
+  ['Tôi có thể theo dõi tiến độ không?','Có. Bạn nhận ảnh chụp tiến độ qua Zalo hoặc Discord, và có thể hỏi bất kỳ lúc nào.']
+];
+const fl=document.getElementById('faqList');
+if(fl)fl.innerHTML=faqs.map((f,i)=>`<div class="qa glass"><button aria-expanded="false" aria-controls="a${i}">${f[0]}<span>+</span></button><div class="ans" id="a${i}"><div>${f[1]}</div></div></div>`).join('');
+if(fl)fl.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const q=b.parentElement,open=!q.classList.contains('open');
+  q.classList.toggle('open',open);b.setAttribute('aria-expanded',open);
+});
+
+/* ========== JS 5. MODAL ĐẶT HÀNG ========== */
+const modal=$('modal'),form=$('form'),svc=$('svc'),qty=$('qty'),tierSel=$('tier');
+let customOrder=null,appliedCoupon=null; // MỚI: đơn tùy số lượng (Beli/Fragment) đến từ khung tính giá
+const curSvc=()=>SERVICES.find(x=>x.id===svc.value);
+const fillTiers=()=>{tierSel.innerHTML=curSvc().tiers.map((t,i)=>`<option value="${i}">${t.label} – ${money(t.price)}</option>`).join('')};
+const baseTotal=()=>customOrder?customOrder.total:curSvc().tiers[+tierSel.value||0].price*Math.max(1,+qty.value||1);
+const calc=()=>{
+  const base=baseTotal();
+  if(appliedCoupon&&appliedCoupon.min&&base<appliedCoupon.min){appliedCoupon=null;setCpMsg('Mã giảm giá đã được gỡ vì đơn chưa đủ mức tối thiểu.',false)}
+  const d=appliedCoupon?couponDiscount(appliedCoupon,base):0;
+  $('total').textContent=fmt(base);
+  $('discRow').hidden=$('finalRow').hidden=!appliedCoupon;
+  if(appliedCoupon){$('discCode').textContent=appliedCoupon.code;$('discAmt').textContent='-'+fmt(d);$('finalAmt').textContent=fmt(base-d)}
+};
+function openModal(id,tierIdx){
+  if(!session){needLogin(()=>openModal(id,tierIdx));return} // MỚI: phải đăng nhập mới đặt được
+  form.style.display='';$('ok').style.display='none';$('esub').textContent='';
+  setCustom(null);prefillUser();appliedCoupon=null;$('coupon').value='';setCpMsg('');$('rbpw').type='password';$('rbpw-eye').textContent='Hiện';$('ep').textContent='';$('ea').textContent='';if(!id&&svc.value==='beli')svc.value=orderable[0].id; // Beli dùng khung tính giá riêng
+  if(id&&orderable.some(x=>x.id===id))svc.value=id; // không có id thì giữ dịch vụ khách chọn lần trước
+  fillTiers();if(tierIdx!=null)tierSel.value=tierIdx;
+  calc();modal.classList.add('show');document.body.style.overflow='hidden';setTimeout(()=>$('user').focus(),50);
+}
+const closeModal=()=>{customOrder=null;modal.classList.remove('show');document.body.style.overflow=''};
+document.querySelectorAll('[data-order]').forEach(b=>b.addEventListener('click',()=>openModal(b.dataset.order)));
+$('cancel').onclick=closeModal;$('done').onclick=closeModal;
+modal.addEventListener('click',e=>{if(e.target===modal)closeModal()});
+addEventListener('keydown',e=>{if(e.key==='Escape'){closeModal();closePicker();closeCalc();closeAuth();closeMenu();closeProfile()}});
+svc.onchange=()=>{
+  if(svc.value==='beli'){{const alt=orderable.find(x=>x.id!=='beli');if(alt)svc.value=alt.id}closeModal();openCalc('beli');return} // Beli -> khung nhập số lượng
+  setCustom(null);fillTiers();calc()};tierSel.onchange=calc;qty.oninput=calc;
+form.addEventListener('submit',async e=>{
+  e.preventDefault();let ok=true;
+  const u=$('user').value.trim();
+  $('eu').textContent='';$('eq').textContent='';$('ep').textContent='';$('ea').textContent='';
+  if(!/^[A-Za-z0-9_]{3,20}$/.test(u)){$('eu').textContent='Username gồm 3–20 ký tự: chữ, số hoặc dấu gạch dưới.';ok=false}
+  const pw=$('rbpw').value; // MỚI: bắt buộc nhập mật khẩu Roblox + đồng ý
+  if(!pw){$('ep').textContent='Vui lòng nhập mật khẩu Roblox để chúng tôi đăng nhập cày đơn.';ok=false}
+  else if(pw.length>200){$('ep').textContent='Mật khẩu quá dài.';ok=false}
+  if(!$('agree').checked){$('ea').textContent='Bạn cần đồng ý để tiếp tục.';ok=false}
+  const q=+qty.value;
+  if(!customOrder&&(!Number.isInteger(q)||q<1||q>50)){$('eq').textContent='Số lượng phải từ 1 đến 50.';ok=false}
+  if(!ok)return;
+  if(!session){$('esub').textContent='Bạn cần đăng nhập để đặt đơn.';return}
+  if($('hp').value){form.style.display='none';$('ok').style.display='block';return} // Honeypot: chặn ngay ở client nên đúng với mọi endpoint (Formspree, Apps Script, webhook). Bot điền ô ẩn thì giả vờ thành công và không gửi gì
+  const sv=curSvc(),tg=sv.tiers[+tierSel.value||0],btn=$('send'),es=$('esub');
+  es.textContent='';
+  if(!CONFIG.formEndpoint){es.textContent='Form chưa kết nối nơi nhận đơn. Vui lòng nhắn trực tiếp qua Zalo hoặc Discord để đặt.';return}
+  let creds; // MỚI: mã hóa mật khẩu trước khi gửi, KHÔNG bao giờ gửi mật khẩu thô
+  try{creds=await encryptCreds(u,pw)}catch(ex){es.textContent=ex.message;return}
+  btn.disabled=true;btn.textContent='Đang gửi...';
+  try{
+    const note=$('note').value.trim(),acct={type:'order',account:session.username,...(session.token?{token:session.token}:{})};
+    const baseAmt=baseTotal(),disc=appliedCoupon?couponDiscount(appliedCoupon,baseAmt):0,payTotal=baseAmt-disc; // MỚI: tổng sau giảm giá
+    const pricing={subtotal:baseAmt,discount:disc,coupon:appliedCoupon?appliedCoupon.code:''};
+    const payload=customOrder
+      ?{service:'Cày Beli & Fragment',package:customOrder.package,amount:customOrder.amount,unit:customOrder.unit,username:u,...pricing,total:payTotal,note,credentials:creds,...acct}
+      :{service:sv.name,package:tg.label,username:u,quantity:q,...pricing,total:payTotal,note,credentials:creds,...acct};
+    const r=await fetch(CONFIG.formEndpoint,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(payload)});
+    if(!r.ok)throw new Error(r.status);
+    saveOrder({service:payload.service,package:payload.package,total:payTotal}); // lưu vào lịch sử đơn của tài khoản
+    const keep=svc.value,keepT=tierSel.value;form.style.display='none';$('ok').style.display='block';appliedCoupon=null;setCpMsg('');form.reset();svc.value=keep;fillTiers();tierSel.value=keepT;calc();
+  }catch(err){es.textContent='Gửi đơn không thành công. Vui lòng thử lại hoặc nhắn trực tiếp qua Zalo/Discord.'}
+  btn.disabled=false;btn.textContent='Gửi đơn';
+});
+
+/* ---- Chọn gói: bấm vào thẻ dịch vụ -> danh sách gói -> form đặt đơn ---- */
+const picker=$('picker');
+function openPicker(id){
+  const x=SERVICES.find(v=>v.id===id);if(!x)return;
+  if(x.calc){openCalc('beli');return} // MỚI: Beli & Fragment dùng khung nhập số lượng
+  $('pk-title').textContent=x.name;$('pk-desc').textContent=x.desc;
+  $('pk-list').innerHTML=x.tiers.map((t,i)=>`<button type="button" class="tier" data-tier="${i}"><span><b>${t.label}</b></span><em>${money(t.price)}</em></button>`).join('');
+  picker.dataset.id=id;picker.classList.add('show');document.body.style.overflow='hidden';
+}
+function closePicker(){picker.classList.remove('show');document.body.style.overflow=''}
+document.addEventListener('click',e=>{const c=e.target.closest('.card');if(c&&c.dataset.id)openPicker(c.dataset.id)});
+$('pk-list').addEventListener('click',e=>{const b=e.target.closest('.tier');if(!b)return;const id=picker.dataset.id;closePicker();openModal(id,+b.dataset.tier)});
+document.addEventListener('click',e=>{const b=e.target.closest('.pp');if(!b)return;if(b.dataset.tab){openCalc(b.dataset.tab,+b.dataset.qty);return}openModal(b.dataset.cat,+b.dataset.t)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-calc]');if(b)openCalc(b.dataset.calc)}); // nút 'Tính giá Beli/Fragment' ở bảng giá // bấm giá trên bảng giá -> đặt đúng gói đó
+$('pk-close').onclick=closePicker;
+picker.addEventListener('click',e=>{if(e.target===picker)closePicker()});
+
+/* ========== JS 5a. MỚI: CHUYỂN GIỮA KHUNG TÍNH GIÁ VÀ FORM ĐẶT ĐƠN ========== */
+const prefillUser=()=>{if(session&&session.roblox&&!$('user').value)$('user').value=session.roblox};
+function setCustom(o){
+  customOrder=o;
+  $('tierRow').hidden=!!o;$('qtyRow').hidden=!!o;$('customLine').hidden=!o;
+  if(o)$('cl-text').textContent='Gói: '+o.package+' ('+o.detail+')';
+}
+function openOrderCustom(o){if(!session){needLogin(()=>openOrderCustom(o));return}openModal('beli');setCustom(o);calc()}
+$('rbpw-eye').onclick=()=>{const i=$('rbpw'),h=i.type==='password';i.type=h?'text':'password';$('rbpw-eye').textContent=h?'Ẩn':'Hiện'};
+$('cl-edit').onclick=()=>{const o=customOrder;closeModal();if(o)openCalc(o.tab,o.input)};
+
+/* ---- MỚI: áp dụng mã giảm giá ---- */
+const couponDiscount=(c,base)=>c.type==='percent'?Math.round(base*c.value/100):Math.min(c.value,base);
+function setCpMsg(t,ok){const m=$('cpmsg');m.textContent=t||'';m.className='cpmsg'+(t?(ok?' ok':' bad'):'')}
+function applyCoupon(){
+  const code=$('coupon').value.trim().toUpperCase();
+  appliedCoupon=null;
+  if(!code){setCpMsg('');calc();return}
+  const c=COUPONS[code];
+  if(!c)setCpMsg('Mã giảm giá không hợp lệ.',false);
+  else if(c.min&&baseTotal()<c.min)setCpMsg('Mã này áp dụng cho đơn từ '+fmt(c.min)+'.',false);
+  else{appliedCoupon={code,...c};setCpMsg('Đã áp dụng: '+c.label+'.',true)}
+  calc();
+}
+$('cp-apply').onclick=applyCoupon;
+$('coupon').addEventListener('input',()=>{appliedCoupon=null;setCpMsg('');calc()}); // sửa mã thì phải bấm Áp dụng lại
+$('coupon').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();applyCoupon()}});
+
+/* ========== JS 5b. MỚI: KHUNG TÍNH GIÁ BELI / FRAGMENT (số lượng tùy ý) ========== */
+const fmtNum=n=>(+n.toFixed(3)).toLocaleString('vi-VN');
+const CC={
+  beli:{name:'Beli',unitLabel:'triệu',presets:[['5M',5],['10M',10],['50M',50],['100M',100]],
+    desc:'Nhập số Beli muốn cày. Mặc định tính theo triệu (VD: 5 = 5M); số từ 1.000.000 trở lên được hiểu là số thô.',
+    norm:v=>v>=1e6?v/1e6:v,                       // quy về đơn vị triệu
+    price:m=>m*GIA_BELI_PER_M,raw:m=>Math.round(m*1e6),
+    pkg:m=>fmtNum(m)+' triệu Beli',detail:m=>fmtNum(m*1e6)+' Beli'},
+  frag:{name:'Fragment',unitLabel:'K',presets:[['2K',2],['10K',10],['20K',20]],
+    desc:'Nhập số Fragment muốn cày. Mặc định tính theo K (VD: 2 = 2K); số từ 1.000 trở lên được hiểu là số thô.',
+    norm:v=>v>=1000?v/1000:v,                     // quy về đơn vị K
+    price:k=>k*GIA_FRAG_PER_K,raw:k=>Math.round(k*1000),
+    pkg:k=>fmtNum(k)+'K Fragment',detail:k=>fmtNum(k*1000)+' Fragment'}
+};
+const calcBox=$('calc'),ccIn=$('cc-in'),ccGo=$('cc-go');
+let ccTab='beli';
+function ccState(){ // trả về {ok, u (đã quy đổi), total, t} hoặc {ok:false, err}
+  const t=CC[ccTab],raw=ccIn.value.trim();
+  if(ccIn.validity.badInput)return{ok:false,err:'Vui lòng nhập một số hợp lệ.'};
+  if(raw==='')return{ok:false,err:''};            // chưa nhập thì chưa báo lỗi, chỉ khóa nút
+  const v=Number(raw);
+  if(!Number.isFinite(v)||v<=0)return{ok:false,err:'Số lượng phải là số lớn hơn 0.'};
+  const u=t.norm(v),total=Math.round(t.price(u));
+  if(total<1)return{ok:false,err:'Số lượng quá nhỏ.'};
+  return{ok:true,u,total,t};
+}
+function ccRender(){
+  const st=ccState();
+  $('cc-err').textContent=st.err||'';
+  $('cc-qty').textContent=st.ok?st.t.pkg(st.u)+' ('+st.t.detail(st.u)+')':'—';
+  $('cc-total').textContent=st.ok?fmt(st.total):'0đ';
+  ccGo.disabled=!st.ok;
+  document.querySelectorAll('#cc-pills .pill').forEach(b=>b.classList.toggle('on',ccIn.value!==''&&Number(ccIn.value)===+b.dataset.v));
+}
+function ccSetTab(tab,presetQty){ // đổi tab: reset ô nhập, thành tiền, mô tả và preset
+  ccTab=tab;const t=CC[tab];
+  calcBox.querySelectorAll('.tab').forEach(b=>{const on=b.dataset.tab===tab;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});
+  $('cc-desc').textContent=t.desc;
+  $('cc-label').textContent='Số lượng '+t.name+' (đơn vị: '+t.unitLabel+')';
+  $('cc-pills').innerHTML=t.presets.map(p=>`<button type="button" class="pill" data-v="${p[1]}">${p[0]}</button>`).join('');
+  ccIn.value=presetQty!=null&&!isNaN(presetQty)?presetQty:'';
+  ccRender();
+}
+function openCalc(tab,presetQty){ccSetTab(tab||'beli',presetQty);calcBox.classList.add('show');document.body.style.overflow='hidden';setTimeout(()=>ccIn.focus(),50)}
+function closeCalc(){calcBox.classList.remove('show');document.body.style.overflow=''}
+calcBox.querySelectorAll('.tab').forEach(b=>b.onclick=()=>ccSetTab(b.dataset.tab));
+ccIn.addEventListener('input',ccRender);
+$('cc-pills').addEventListener('click',e=>{const b=e.target.closest('.pill');if(!b)return;ccIn.value=b.dataset.v;ccRender()});
+$('cc-close').onclick=closeCalc;
+calcBox.addEventListener('click',e=>{if(e.target===calcBox)closeCalc()});
+ccGo.onclick=()=>{ // 'Đặt ngay': chuyển sang form đặt đơn, điền sẵn dịch vụ, gói, thành tiền
+  const st=ccState();if(!st.ok)return;const t=st.t;
+  const o={tab:ccTab,input:Number(ccIn.value),package:t.pkg(st.u),detail:t.detail(st.u),amount:t.raw(st.u),unit:t.name,total:st.total};
+  closeCalc();openOrderCustom(o);
+};
+
+/* ========== JS 5c. MỚI: ĐĂNG KÝ / ĐĂNG NHẬP ========== */
+/* CONFIG.authEndpoint ĐÃ ĐIỀN -> gọi backend của bạn (chỉ nên dùng https). Gửi POST JSON:
+     { action:'register'|'login', username, password, email?, roblox? }
+   và cần nhận lại { ok:true, user:{username, roblox}, token? } hoặc { ok:false, error:'thông báo lỗi' }.
+   CHƯA ĐIỀN -> CHẾ ĐỘ THỬ: tài khoản lưu ngay trong localStorage của trình duyệt (mật khẩu băm PBKDF2, không lưu thô).
+   Chế độ thử chỉ để demo giao diện: không an toàn thật và không dùng được ở thiết bị khác. */
+const LS={
+  get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},
+  set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}},
+  del(k){try{localStorage.removeItem(k)}catch(e){}}
+};
+let session=LS.get('bb_session',null);
+const toHex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+async function pbkdf2(pw,salt){
+  const enc=new TextEncoder(),key=await crypto.subtle.importKey('raw',enc.encode(pw),'PBKDF2',false,['deriveBits']);
+  return toHex(await crypto.subtle.deriveBits({name:'PBKDF2',salt:enc.encode(salt),iterations:150000,hash:'SHA-256'},key,256));
+}
+async function localAuth(action,d){
+  if(!(window.crypto&&crypto.subtle))throw new Error('Trình duyệt không hỗ trợ mã hóa. Hãy mở trang qua https hoặc localhost.');
+  const users=LS.get('bb_users',{}),key=d.username.toLowerCase();
+  if(action==='register'){
+    if(users[key])throw new Error('Tên đăng nhập đã được dùng.');
+    if(Object.values(users).some(u=>u.email===d.email.toLowerCase()))throw new Error('Email đã được dùng.');
+    const salt=toHex(crypto.getRandomValues(new Uint8Array(16)));
+    users[key]={username:d.username,email:d.email.toLowerCase(),roblox:d.roblox,salt,hash:await pbkdf2(d.password,salt)};
+    if(!LS.set('bb_users',users))throw new Error('Không lưu được tài khoản (trình duyệt đang chặn lưu trữ).');
+    return{username:d.username,roblox:d.roblox,email:d.email.toLowerCase()};
+  }
+  const u=users[key]||Object.values(users).find(x=>x.email===key);
+  if(!u||await pbkdf2(d.password,u.salt)!==u.hash)throw new Error('Sai tên đăng nhập hoặc mật khẩu.');
+  return{username:u.username,roblox:u.roblox,email:u.email};
+}
+async function remoteAuth(action,d){
+  const r=await fetch(CONFIG.authEndpoint,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({action,...d})});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok||!j.ok)throw new Error(j.error||'Không thực hiện được. Vui lòng thử lại.');
+  return{username:j.user.username,roblox:j.user.roblox||'',email:j.user.email||'',balance:Number(j.user.balance)||0,token:j.token};
+}
+const authBox=$('auth'),auForm=$('auForm');let auMode='login';
+function auSetMode(m){
+  auMode=m;
+  authBox.querySelectorAll('.tab').forEach(b=>{const on=b.dataset.au===m;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});
+  authBox.querySelectorAll('[data-reg]').forEach(e=>e.hidden=m!=='register');
+  $('au-ulabel').textContent=m==='register'?'Tên đăng nhập':'Tên đăng nhập hoặc email';
+  $('au-go').textContent=m==='register'?'Tạo tài khoản':'Đăng nhập';
+  $('au-pw').autocomplete=m==='register'?'new-password':'current-password';
+  $('au-err').textContent='';$('au-demo').hidden=!!CONFIG.authEndpoint;
+}
+let pendingAfterAuth=null; // hành động đặt đơn đang chờ đăng nhập
+function needLogin(fn,msg){pendingAfterAuth=fn;openAuth('login',true);$('au-need').textContent=msg||'Bạn cần đăng nhập hoặc đăng ký để đặt đơn.'}
+function openAuth(m,need){if(!need)pendingAfterAuth=null;auSetMode(m||'login');$('au-need').hidden=!need;authBox.classList.add('show');document.body.style.overflow='hidden';setTimeout(()=>$('au-user').focus(),50)}
+function closeAuth(){pendingAfterAuth=null;authBox.classList.remove('show');document.body.style.overflow=''}
+function authUI(){ // đăng nhập rồi: hiện menu tài khoản, ẩn nút Đăng nhập
+  $('userMenu').hidden=!session;$('navAuth').hidden=!!session;
+  if(session){$('navUser').textContent='👤 '+session.username;$('walletAmt').textContent=$('cd-bal').textContent=fmtBal(session.balance)}else closeMenu();
+}
+$('navAuth').onclick=()=>{if(session){session=null;LS.del('bb_session');authUI()}else openAuth('login')};
+authBox.querySelectorAll('.tab').forEach(b=>b.onclick=()=>auSetMode(b.dataset.au));
+$('au-close').onclick=closeAuth;
+authBox.addEventListener('click',e=>{if(e.target===authBox)closeAuth()});
+auForm.addEventListener('submit',async e=>{
+  e.preventDefault();
+  const d={username:$('au-user').value.trim(),password:$('au-pw').value},err=$('au-err'),btn=$('au-go');
+  err.textContent='';
+  if(auMode==='register'){
+    d.email=$('au-email').value.trim();d.roblox=$('au-rb').value.trim();
+    if(!/^[A-Za-z0-9_]{3,20}$/.test(d.username)){err.textContent='Tên đăng nhập gồm 3–20 ký tự: chữ, số hoặc dấu gạch dưới.';return}
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email)){err.textContent='Email không hợp lệ.';return}
+    if(d.roblox&&!/^[A-Za-z0-9_]{3,20}$/.test(d.roblox)){err.textContent='Username Roblox không hợp lệ.';return}
+    if(d.password.length<8){err.textContent='Mật khẩu tối thiểu 8 ký tự.';return}
+    if(d.password!==$('au-pw2').value){err.textContent='Hai mật khẩu không khớp.';return}
+  }else if(!d.username||!d.password){err.textContent='Vui lòng nhập tên đăng nhập và mật khẩu.';return}
+  btn.disabled=true;const label=btn.textContent;btn.textContent='Đang xử lý...';
+  try{
+    const u=await (CONFIG.authEndpoint?remoteAuth:localAuth)(auMode,d);
+    session=u;LS.set('bb_session',u); // lưu ý: không bao giờ lưu mật khẩu vào session
+    const next=pendingAfterAuth;auForm.reset();closeAuth();authUI();
+    if(next)next(); // đăng nhập xong thì mở lại đúng đơn khách vừa bấm
+  }catch(ex){err.textContent=ex.message||'Có lỗi xảy ra. Vui lòng thử lại.'}
+  btn.disabled=false;btn.textContent=label;
+});
+/* ========== JS 5c-2. MỚI: MENU TÀI KHOẢN (bấm vào tên ở thanh menu) ========== */
+/* Lịch sử đơn chỉ lưu trên trình duyệt này (localStorage), KHÔNG chứa mật khẩu, và không phản ánh trạng thái xử lý thật của đơn. */
+const fmtBal=n=>(Number(n)||0).toLocaleString('vi-VN')+' đ'; // định dạng số dư: 10.860 đ
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ordKey=()=>'bb_orders_'+session.username.toLowerCase();
+function saveOrder(o){if(!session)return;const a=LS.get(ordKey(),[]);a.unshift({...o,t:Date.now()});LS.set(ordKey(),a.slice(0,20))}
+const cardKey=()=>'bb_cards_'+session.username.toLowerCase();
+function saveCard(o){if(!session)return;const a=LS.get(cardKey(),[]);a.unshift({...o,t:Date.now()});LS.set(cardKey(),a.slice(0,20))} // chỉ lưu mã giao dịch, nhà mạng, mệnh giá
+function closeMenu(){$('ddMenu').hidden=true;$('navUser').setAttribute('aria-expanded','false')}
+function renderMenu(){ // nội dung khung Hồ sơ
+  $('pf-bal').textContent=fmtBal(session.balance);
+  $('dd-av').textContent=session.username[0].toUpperCase();
+  $('dd-name').textContent=session.username;$('dd-mail').textContent=session.email||'';
+  $('dd-rb').value=session.roblox||'';$('dd-msg').textContent='';$('dd-msg').className='cpmsg';
+  const a=LS.get(ordKey(),[]).slice(0,5);
+  $('dd-orders').innerHTML=a.length?a.map(o=>`<div class="dd-o"><div><b>${esc(o.service)}</b><small>${esc(o.package)} · ${new Date(o.t).toLocaleString('vi-VN',{dateStyle:'short',timeStyle:'short'})}</small></div><em>${fmt(Number(o.total)||0)}</em></div>`).join(''):'<div class="dd-empty">Chưa có đơn nào. Đơn bạn gửi từ trình duyệt này sẽ hiện ở đây.</div>';
+}
+$('navUser').onclick=()=>{const m=$('ddMenu'),open=m.hidden;m.hidden=!open;$('navUser').setAttribute('aria-expanded',open)};
+document.addEventListener('click',e=>{if(!$('ddMenu').hidden&&!e.target.closest('#userMenu'))closeMenu()}); // bấm ra ngoài thì đóng
+$('dd-save').onclick=()=>{ // lưu username Roblox, tự điền sẵn khi đặt đơn
+  const v=$('dd-rb').value.trim(),m=$('dd-msg');
+  if(v&&!/^[A-Za-z0-9_]{3,20}$/.test(v)){m.textContent='Username Roblox không hợp lệ.';m.className='cpmsg bad';return}
+  session.roblox=v;LS.set('bb_session',session);
+  if(!CONFIG.authEndpoint){const us=LS.get('bb_users',{}),u=us[session.username.toLowerCase()];if(u){u.roblox=v;LS.set('bb_users',us)}}
+  m.textContent='Đã lưu. Username này sẽ được điền sẵn khi đặt đơn.';m.className='cpmsg ok';
+};
+$('dd-logout').onclick=()=>{closeMenu();closeProfile();session=null;LS.del('bb_session');authUI();if(location.hash==='#nap-the')location.hash='#hero'};
+$('dd-profile').onclick=()=>{closeMenu();openProfile()};
+$('walletBtn').onclick=()=>goCardPage(); // bấm số dư -> trang nạp thẻ cào (cách nạp duy nhất)
+const pfBox=$('profile');
+function openProfile(){renderMenu();pfBox.classList.add('show');document.body.style.overflow='hidden'}
+function closeProfile(){pfBox.classList.remove('show');document.body.style.overflow=''}
+$('pf-close').onclick=closeProfile;pfBox.addEventListener('click',e=>{if(e.target===pfBox)closeProfile()});
+
+/* ========== JS 5c-3. SỐ DƯ ========== */
+/* Cách nạp duy nhất là thẻ cào (JS 5e). Số dư chỉ tự cập nhật khi có backend: CONFIG.authEndpoint trả user.balance cho action:'me'. */
+async function refreshBalance(){
+  if(!CONFIG.authEndpoint||!session||!session.token)return;
+  try{
+    const r=await fetch(CONFIG.authEndpoint,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({action:'me',token:session.token})});
+    const j=await r.json();
+    if(j.ok&&j.user){session.balance=Number(j.user.balance)||0;LS.set('bb_session',session);authUI()}
+  }catch(e){}
 }
 
-async function decrypt(text) {
-  const obj = JSON.parse(text);
-  const c = obj.credentials || obj;
-  const prv = await subtle.importKey('jwk', JSON.parse(fs.readFileSync('private.jwk.json', 'utf8')),
-    { name: 'RSA-OAEP', hash: 'SHA-256' }, false, ['unwrapKey']);
-  const aes = await subtle.unwrapKey('raw', fromB64(c.key), prv, { name: 'RSA-OAEP' }, { name: 'AES-GCM' }, false, ['decrypt']);
-  const plain = await subtle.decrypt({ name: 'AES-GCM', iv: fromB64(c.iv) }, aes, fromB64(c.data));
-  const { u, p } = JSON.parse(new TextDecoder().decode(plain));
-  console.log('Username: ' + u + '\nMật khẩu: ' + p);
+/* ========== JS 5e. MỚI: TRANG NẠP THẺ CÀO (#nap-the) - gọi Cloudflare Worker, POST /exchange ========== */
+/* Body gửi đi: { telco, code, serial, amount, request_id } (+ account, token nếu có để Worker biết cộng tiền cho ai).
+   LƯU Ý: data.ok === true nghĩa là Worker đã NHẬN thẻ để xử lý. Kết quả thẻ đúng/sai thường về sau (callback), nên thông báo
+   chỉ nói "đã gửi", không nói "đã cộng tiền". Worker cần bật CORS (kể cả cho OPTIONS) và tự kiểm tra lại token/mệnh giá. */
+const WORKER_URL=String(CONFIG.workerUrl||'').replace(/\/+$/,'');
+const CARD_TELCOS=[['VIETTEL','Viettel'],['VINAPHONE','Vinaphone'],['MOBIFONE','Mobifone']];
+const CARD_AMOUNTS=[10000,20000,50000,100000];
+const cd={telco:'VIETTEL',amount:10000};
+let cardBusy=false,chPage=1;
+function goCardPage(){ // chưa đăng nhập -> mở đăng nhập, xong tự vào trang nạp thẻ
+  if(!session){needLogin(()=>{location.hash='nap-the'},'Bạn cần đăng nhập để nạp thẻ cào.');return}
+  location.hash='nap-the';
+}
+function cdRender(){
+  $('cd-telcos').innerHTML=CARD_TELCOS.map(([v,n])=>`<button type="button" class="cd-tile${cd.telco===v?' on':''}" data-v="${v}"><b>${n}</b><i class="tick">✓</i></button>`).join('');
+  $('cd-amounts').innerHTML=CARD_AMOUNTS.map(v=>`<button type="button" class="cd-tile${cd.amount===v?' on':''}" data-v="${v}"><b>${fmt(v)}</b><i class="tick">✓</i></button>`).join('');
+  $('cd-s-telco').textContent=(CARD_TELCOS.find(t=>t[0]===cd.telco)||[])[1]||'—';
+  $('cd-s-amt').textContent=fmt(cd.amount);
+}
+$('cd-telcos').addEventListener('click',e=>{const b=e.target.closest('.cd-tile');if(!b)return;cd.telco=b.dataset.v;cdRender()});
+$('cd-amounts').addEventListener('click',e=>{const b=e.target.closest('.cd-tile');if(!b)return;cd.amount=+b.dataset.v;cdRender()});
+
+const toast=$('toast');
+function showToast(id){$('toast-id').textContent=id;toast.hidden=false}
+$('toast-close').onclick=()=>{toast.hidden=true};
+$('toast-copy').onclick=async()=>{const b=$('toast-copy');let ok=false;try{await navigator.clipboard.writeText($('toast-id').textContent);ok=true}catch(e){}b.textContent=ok?'Đã chép':'Hãy chép thủ công';setTimeout(()=>{b.textContent='Chép mã'},1500)};
+$('navCard').onclick=goCardPage;
+$('dd-card').onclick=()=>{closeMenu();goCardPage()};
+$('dd-bank').onclick=()=>{closeMenu();location.hash='nap-ngan-hang'};
+/* ---- Trang Nạp ngân hàng: chỉ hiện hướng dẫn liên hệ Zalo (lấy từ CONFIG.zalo, CONFIG.zaloPhone) ---- */
+{const link=CONFIG.zalo||'';
+ $('bk-phone').textContent=CONFIG.zaloPhone||'';
+ ['bk-link','bk-url'].forEach(id=>{const a=$(id);if(link)a.href=link;else a.hidden=true});
+ $('bk-url').textContent=link;}
+
+$('cardSubmit').onclick=async()=>{
+  const err=$('cardErr'),btn=$('cardSubmit');err.textContent='';
+  if(!session){goCardPage();return} // không cho nạp khi chưa đăng nhập
+  const code=$('cardCode').value.replace(/\s+/g,''),serial=$('cardSerial').value.replace(/\s+/g,'');
+  if(!code||!serial){err.textContent='Vui lòng nhập đầy đủ mã thẻ và số seri.';return}
+  if(!/^[0-9A-Za-z]{5,30}$/.test(code)||!/^[0-9A-Za-z]{5,30}$/.test(serial)){err.textContent='Mã thẻ hoặc số seri không hợp lệ. Vui lòng kiểm tra lại.';return}
+  if(!WORKER_URL){err.textContent='Chưa cấu hình máy chủ nạp thẻ (CONFIG.workerUrl).';return}
+  const request_id='BF'+Date.now()+String(Math.floor(Math.random()*1000)).padStart(3,'0'); // BF + thời gian + 3 số ngẫu nhiên
+  const body={telco:cd.telco,code,serial,amount:cd.amount,request_id,account:session.username,...(session.token?{token:session.token}:{})};
+  cardBusy=true;btn.disabled=true;btn.textContent='Đang gửi...';
+  const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),20000);
+  try{
+    const res=await fetch(WORKER_URL+'/exchange',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(body),signal:ctl.signal});
+    const data=await res.json().catch(()=>({}));
+    if(res.ok&&data.ok===true){
+      saveCard({id:request_id,telco:body.telco,amount:body.amount,status:'sent'}); // chỉ lưu mã giao dịch, nhà mạng, mệnh giá
+      $('cardCode').value='';$('cardSerial').value='';chPage=1;chHist();showToast(request_id);
+    }else err.textContent=String(data.message||data.error||(data.card2k&&data.card2k.message)||'Gửi thẻ không thành công. Vui lòng kiểm tra thông tin và thử lại.');
+  }catch(ex){err.textContent=ex.name==='AbortError'?'Máy chủ phản hồi quá lâu. Vui lòng thử lại sau.':'Không kết nối được máy chủ nạp thẻ. Vui lòng thử lại.'}
+  finally{clearTimeout(timer);cardBusy=false;btn.disabled=false;btn.textContent='Nạp thẻ'}
+};
+
+/* ---- Lịch sử nạp thẻ: lọc theo mã, trạng thái, ngày; phân trang 5 dòng ---- */
+const CH_ST={sent:'Đã gửi'};
+const dayOf=t=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+function chHist(){
+  const q=$('ch-q').value.trim().toLowerCase(),st=$('ch-st').value,day=$('ch-day').value;
+  const all=LS.get(cardKey(),[]).filter(o=>(!q||String(o.id).toLowerCase().includes(q))&&(!st||(o.status||'sent')===st)&&(!day||dayOf(o.t)===day));
+  const pages=Math.max(1,Math.ceil(all.length/5));chPage=Math.min(Math.max(1,chPage),pages);
+  const rows=all.slice((chPage-1)*5,chPage*5);
+  $('ch-table').innerHTML=rows.length
+    ?'<div class="ch-row ch-head"><span>Mã giao dịch</span><span>Thời gian</span><span>Nhà mạng</span><span>Mệnh giá</span><span>Trạng thái</span></div>'+rows.map(o=>`<div class="ch-row"><b>${esc(o.id)}</b><span>${new Date(o.t).toLocaleString('vi-VN',{dateStyle:'short',timeStyle:'short'})}</span><span>${esc(o.telco)}</span><span>${fmt(Number(o.amount)||0)}</span><span class="st ${esc(o.status||'sent')}">${esc(CH_ST[o.status||'sent']||o.status)}</span></div>`).join('')
+    :'<div class="dd-empty" style="padding:12px 0">Không tìm thấy kết quả.</div>';
+  $('ch-sum').textContent='Đã gửi: '+all.length+' thẻ | Tổng mệnh giá: '+fmt(all.reduce((n,o)=>n+(Number(o.amount)||0),0));
+  $('ch-page').textContent='Trang '+chPage+'/'+pages;
+  $('ch-prev').disabled=chPage<=1;$('ch-next').disabled=chPage>=pages;
+}
+$('ch-search').onclick=()=>{chPage=1;chHist()};
+$('ch-reset').onclick=()=>{$('ch-q').value='';$('ch-st').value='';$('ch-day').value='';chPage=1;chHist()};
+$('ch-prev').onclick=()=>{chPage--;chHist()};$('ch-next').onclick=()=>{chPage++;chHist()};
+$('ch-q').addEventListener('keydown',e=>{if(e.key==='Enter')$('ch-search').click()});
+$('cd-histlink').onclick=()=>$('cd-history').scrollIntoView({behavior:'smooth'});
+function cardEnter(){ // gọi mỗi lần vào trang #nap-the
+  $('cardCode').value='';$('cardSerial').value='';$('cardErr').textContent='';
+  $('cd-bal').textContent=fmtBal(session.balance);
+  cdRender();chPage=1;chHist();refreshBalance();
 }
 
-const [cmd, arg] = process.argv.slice(2);
-(cmd === 'keygen' ? keygen() : cmd === 'decrypt' && arg ? decrypt(arg) : Promise.resolve(console.log('Dùng: node owner-tools.js keygen | decrypt \'<json>\'')))
-  .catch(e => { console.error('Lỗi:', e.message); process.exit(1); });
+authUI();refreshBalance();
+
+/* ========== JS 5d. MỚI: MÃ HÓA MẬT KHẨU TRƯỚC KHI GỬI ========== */
+/* Mật khẩu KHÔNG BAO GIỜ gửi dạng thô. Mã hóa lai: AES-256-GCM mã hóa {u,p}, khóa AES được bọc bằng RSA-OAEP
+   (CONFIG.publicKey). Chỉ người giữ khóa riêng (private.jwk.json, dùng owner-tools.js decrypt) mới đọc được.
+   Chưa có CONFIG.publicKey thì từ chối nhận đơn thay vì gửi mật khẩu thô. */
+const b64=buf=>btoa(String.fromCharCode(...new Uint8Array(buf)));
+async function encryptCreds(user,pass){
+  if(!CONFIG.publicKey)throw new Error('Chưa cấu hình khóa mã hóa mật khẩu (CONFIG.publicKey) nên chưa thể nhận đơn. Vui lòng nhắn trực tiếp qua Zalo/Discord.');
+  if(!(window.crypto&&crypto.subtle))throw new Error('Trình duyệt không hỗ trợ mã hóa. Hãy mở trang qua https.');
+  const pub=await crypto.subtle.importKey('jwk',CONFIG.publicKey,{name:'RSA-OAEP',hash:'SHA-256'},false,['wrapKey']);
+  const aes=await crypto.subtle.generateKey({name:'AES-GCM',length:256},true,['encrypt']);
+  const iv=crypto.getRandomValues(new Uint8Array(12));
+  const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},aes,new TextEncoder().encode(JSON.stringify({u:user,p:pass})));
+  const wrapped=await crypto.subtle.wrapKey('raw',aes,pub,{name:'RSA-OAEP'});
+  return{alg:'RSA-OAEP-256+AES-256-GCM',key:b64(wrapped),iv:b64(iv),data:b64(ct)};
+}
+
+/* ========== JS 6. CHAT NỔI, ĐỔI GIAO DIỆN ========== */
+const fab=$('fab'),fm=fab.querySelector('.fab-main');
+fm.onclick=()=>{const o=fab.classList.toggle('open');fm.setAttribute('aria-expanded',o)};
+[['zalo',CONFIG.zalo],['discord',CONFIG.discord]].forEach(([id,u])=>{const a=$(id);if(u){a.href=u;a.target='_blank';a.rel='noopener'}else a.style.display='none'});
+if(!CONFIG.zalo&&!CONFIG.discord)fab.style.display='none';
+const th=$('theme');
+th.onclick=()=>{const l=document.documentElement.dataset.theme!=='light';document.documentElement.dataset.theme=l?'light':'';th.textContent=l?'☀️':'🌙'};
+
+/* ========== JS 7. ANIMATION: đếm số, thanh cuộn, nghiêng thẻ ========== */
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+if(!calm)document.querySelectorAll('[data-count]').forEach(b=>{
+  const end=+b.dataset.count,dec=+(b.dataset.dec||0),suf=b.dataset.suf||'',t0=performance.now();
+  const tick=t=>{const k=Math.min((t-t0)/1600,1),v=end*(1-Math.pow(1-k,3));b.textContent=v.toFixed(dec)+suf;if(k<1)requestAnimationFrame(tick)};
+  requestAnimationFrame(tick);
+});
+const bar=$('bar'),nv=document.querySelector('nav');
+addEventListener('scroll',()=>{const m=document.documentElement.scrollHeight-innerHeight;bar.style.transform='scaleX('+(m>0?scrollY/m:0)+')';nv.classList.toggle('scrolled',scrollY>20)},{passive:true});
+const cardsEl=document; // nghiêng 3D cho thẻ ở cả hai chế độ xem
+cardsEl.addEventListener('pointermove',e=>{
+  if(calm||e.pointerType!=='mouse')return;
+  const c=e.target.closest('.card');if(!c||c.classList.contains('rev'))return;
+  const r=c.getBoundingClientRect();
+  c.style.setProperty('--ry',((e.clientX-r.left)/r.width-.5)*10+'deg');
+  c.style.setProperty('--rx',(.5-(e.clientY-r.top)/r.height)*10+'deg');
+});
+cardsEl.addEventListener('mouseout',e=>{const c=e.target.closest('.card');if(c&&!c.contains(e.relatedTarget)){c.style.removeProperty('--rx');c.style.removeProperty('--ry')}});
+
+/* ========== JS 8. CHUYỂN TRANG TRONG WEB (không tải lại) ========== */
+/* #bang-gia: bảng giá | #nap-the: nạp thẻ cào (cần đăng nhập) | #nap-ngan-hang: hướng dẫn nạp ngân hàng qua Zalo | hash khác (#pricing, #faq...): trang chủ rồi cuộn tới mục đó. */
+const views={home:$('view-home'),price:$('view-price'),card:$('view-card'),bank:$('view-bank')};
+if(views.home&&views.price&&views.card&&views.bank){
+  const titles={home:document.title,price:'Bảng Giá Cày Thuê Blox Fruit – Cày Beli, Level, Raid, Race V4',card:'Nạp thẻ cào – Blox Boost',bank:'Nạp ngân hàng – Blox Boost'};
+  const kindOf=h=>h==='bang-gia'?'price':h==='nap-the'?'card':h==='nap-ngan-hang'?'bank':'home';
+  let cur=kindOf(location.hash.slice(1)),first=true; // khởi tạo theo URL để lần load đầu không fade
+  const route=()=>{
+    let h=decodeURIComponent(location.hash.slice(1));
+    if(h==='nap-the'&&!session){ // chưa đăng nhập: về trang chủ, đăng nhập xong mới vào lại trang nạp thẻ
+      history.replaceState(null,'',location.pathname+location.search);
+      needLogin(()=>{location.hash='nap-the'},'Bạn cần đăng nhập để nạp thẻ cào.');h='';
+    }
+    const next=kindOf(h),changed=cur!==next;cur=next;
+    for(const k in views)views[k].hidden=k!==next;
+    document.title=titles[next];
+    document.querySelectorAll('.links a').forEach(a=>a.classList.toggle('on',next==='price'&&a.getAttribute('href')==='#bang-gia'));
+    const v=views[next];
+    if(changed){v.classList.remove('view-in');void v.offsetWidth;v.classList.add('view-in')}
+    if(next==='card'&&(changed||first))cardEnter();
+    first=false;
+    const t=next==='home'&&h?document.getElementById(h):null;
+    if(t)requestAnimationFrame(()=>t.scrollIntoView());
+    else if(changed){const r=document.documentElement;r.style.scrollBehavior='auto';scrollTo({top:0,left:0});r.style.scrollBehavior=''}
+  };
+  addEventListener('hashchange',route);route();
+}
+</script>
+</body>
+</html>
