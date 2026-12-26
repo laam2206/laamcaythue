@@ -16,6 +16,27 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script>try{if(localStorage.getItem('bb_theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}</script>
+<!-- Firebase SDK (Google & Facebook Auth) -->
+<script type="module">
+  import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.0/firebase-app.js';
+  import { getAuth, GoogleAuthProvider, FacebookAuthProvider, signInWithPopup, signOut, onAuthStateChanged }
+    from 'https://www.gstatic.com/firebasejs/10.7.0/firebase-auth.js';
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyBn-zOLF7sSrmQtNhGtC1LcapiE6XxKEPY",
+    authDomain: "shoplaamcaythue.firebaseapp.com",
+    projectId: "shoplaamcaythue",
+    storageBucket: "shoplaamcaythue.firebasestorage.app",
+    messagingSenderId: "190688480047",
+    appId: "1:190688480047:web:541273b017a0ec66e3efda",
+    measurementId: "G-FLMGLJC0JN"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  window.firebaseAuth = { auth, GoogleAuthProvider, FacebookAuthProvider, signInWithPopup, signOut, onAuthStateChanged };
+  window.dispatchEvent(new Event('firebase-ready'));
+</script>
 <style>
 /* ========== 0. BIẾN MÀU (SÁNG / TỐI) & RESET ========== */
 :root{
@@ -44,7 +65,7 @@ h2.title{font-family:var(--h);font-weight:800;letter-spacing:-.01em;font-size:cl
 p.sub{text-align:left;color:var(--muted);margin-bottom:32px;padding-left:19px}
 .glass,.card,.panel,.qa,.od-row,.rule-sec{background:var(--card);border:1px solid var(--line);border-radius:var(--r)}
 
-/* ========== 1. NAVBAR & THANH CHẠY TOP NẠP ========== */
+/* ========== 1. NAVBAR & THANH CHẠY TOP NẠP THÁNG ========== */
 nav{position:fixed;top:0;left:0;right:0;z-index:50;background:var(--ink);border-bottom:1px solid rgba(255,255,255,.06);transition:box-shadow .3s}
 nav.scrolled{box-shadow:0 6px 22px rgba(0,0,0,.35)}
 nav .wrap{display:flex;align-items:center;justify-content:space-between;height:62px;gap:12px}
@@ -60,10 +81,12 @@ nav .wrap{display:flex;align-items:center;justify-content:space-between;height:6
 .theme-btn:hover{background:#302c40;border-color:#ff8a4c;transform:translateY(-1px)}
 @media(max-width:900px){.links{display:none}}
 
-/* Thanh chạy Top Nạp (giống ảnh 4 & 5) */
+/* Thanh chạy Top Nạp Của Tháng */
 .top-ticker{position:fixed;top:62px;left:0;right:0;z-index:45;height:40px;background:var(--bg2);border-bottom:2px solid #38bdf8;overflow:hidden;display:flex;align-items:center;box-shadow:0 4px 12px rgba(0,0,0,.06)}
 :root[data-theme="dark"] .top-ticker{background:#15131f;border-bottom-color:#0284c7}
-.ticker-track{display:flex;align-items:center;gap:34px;width:max-content;padding-left:20px;animation:tickerMove 28s linear infinite;white-space:nowrap}
+.ticker-label{flex:none;height:100%;display:inline-flex;align-items:center;gap:6px;padding:0 14px;background:linear-gradient(90deg,#c2410c,#ea580c);color:#fff;font-family:var(--c);font-weight:800;font-size:.82rem;letter-spacing:.3px;text-transform:uppercase;z-index:2;box-shadow:4px 0 12px rgba(0,0,0,.12);white-space:nowrap}
+.ticker-viewport{flex:1;overflow:hidden;display:flex;align-items:center}
+.ticker-track{display:flex;align-items:center;gap:34px;width:max-content;padding-left:20px;animation:tickerMove 30s linear infinite;white-space:nowrap}
 .top-ticker:hover .ticker-track{animation-play-state:paused}
 .tk-item{display:inline-flex;align-items:center;gap:8px;font-family:var(--c);font-size:.9rem;color:var(--text)}
 .tk-badge{padding:2px 9px;border-radius:4px;font-weight:700;font-size:.8rem}
@@ -90,16 +113,18 @@ nav .btn-o{border-color:#5b566a;color:#fff}nav .btn-o:hover{background:#2a2733}
 nav .btn-g{background:#ff6a2b;border-color:#ff6a2b;color:#17151f}
 nav .btn-g:hover{background:#ff8a4c;border-color:#ff8a4c;color:#17151f}
 .btn-o{background:transparent;color:var(--text);border-color:var(--input-line)}.btn-o:hover{background:var(--hover)}
+.btn-fb{background:#1877f2;border-color:#1877f2;color:#fff}
+.btn-fb:not(:disabled):hover{background:#1565d8;border-color:#1565d8;color:#fff}
 .btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
 .link-btn{background:none;border:0;color:var(--green);text-decoration:underline;font-family:var(--c);font-weight:600}
 .link-btn:disabled{opacity:.4;cursor:not-allowed;text-decoration:none}
 .view-top{padding-top:134px}
 
-/* ========== 3. HERO BANNER + SOCIAL BAR (GIỐNG ẢNH 1 & 2) ========== */
+/* ========== 3. HERO BANNER + SOCIAL BAR ========== */
 #hero{padding:118px 0 42px;background:linear-gradient(180deg,rgba(56,189,248,.12) 0%,var(--bg) 100%)}
 :root[data-theme="dark"] #hero{background:linear-gradient(180deg,rgba(14,116,144,.2) 0%,var(--bg) 100%)}
-.hero-banner{border-radius:18px;overflow:hidden;border:2px solid var(--line);box-shadow:var(--sh);background:#0c1428;position:relative;aspect-ratio:16/7.4;min-height:240px;display:grid;place-items:center}
-.hero-banner img{width:100%;height:100%;object-fit:cover;display:block}
+.hero-banner{border-radius:18px;overflow:hidden;border:2px solid var(--line);box-shadow:var(--sh);background:#0c1428;position:relative;min-height:240px;display:grid;place-items:center}
+.hero-banner img{width:100%;height:auto;max-height:480px;object-fit:cover;display:block;image-rendering:-webkit-optimize-contrast}
 .hero-banner.no-img img{display:none}
 .hero-fallback{display:none;text-align:center;padding:36px 24px;color:#fff;width:100%;height:100%;background:radial-gradient(circle at 20% 25%,rgba(56,189,248,.35),transparent 42%),radial-gradient(circle at 80% 70%,rgba(245,158,11,.28),transparent 45%),linear-gradient(135deg,#071324 0%,#122544 50%,#1f152e 100%);align-content:center;justify-items:center;gap:10px}
 .hero-banner.no-img .hero-fallback{display:grid}
@@ -246,6 +271,8 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--accent-line);bor
 .chk{display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:.85rem;color:var(--muted)}
 .chk input{width:auto;margin-top:4px;accent-color:var(--green)}
 .cpmsg{font-size:.84rem;min-height:1.2em;margin-top:6px;color:var(--muted)}.cpmsg.ok{color:var(--green)}.cpmsg.bad{color:var(--fire)}
+.auth-sep{display:flex;align-items:center;gap:10px;margin:14px 0 10px;color:var(--muted);font-size:.8rem}
+.auth-sep::before,.auth-sep::after{content:"";flex:1;height:1px;background:var(--line)}
 
 /* ========== 9. USER MENU, NẠP THẺ, TÀI KHOẢN, ADMIN ========== */
 .usermenu{position:relative;display:flex;gap:8px;align-items:center}
@@ -340,7 +367,7 @@ nav .chip{background:#23202e;border-color:#4a4658;color:#fff}
 .rev{opacity:0;transform:translateY(24px);transition:opacity .65s,transform .65s}.rev.in{opacity:1;transform:none}
 .view-in{animation:mView .45s var(--ease) both}
 [hidden]{display:none!important}
-@media(max-width:560px){nav .wrap{padding:0 12px}.logo{font-size:.82rem}.nav-r{gap:6px}.theme-btn{padding:6px 8px;font-size:.78rem}nav .btn{padding:7px 10px!important;font-size:.8rem!important;white-space:nowrap}nav .btn-g,.wallet{display:none}.chip{max-width:110px;overflow:hidden;text-overflow:ellipsis}section{padding:54px 0}}
+@media(max-width:560px){nav .wrap{padding:0 12px}.logo{font-size:.82rem}.nav-r{gap:6px}.theme-btn{padding:6px 8px;font-size:.78rem}nav .btn{padding:7px 10px!important;font-size:.8rem!important;white-space:nowrap}nav .btn-g,.wallet{display:none}.chip{max-width:110px;overflow:hidden;text-overflow:ellipsis}.ticker-label{padding:0 9px;font-size:.74rem}section{padding:54px 0}}
 @keyframes mFade{from{opacity:0}}
 @keyframes mPop{from{opacity:0;transform:translateY(12px) scale(.96)}}
 @keyframes mView{from{opacity:0;transform:translateY(16px)}}
@@ -376,20 +403,23 @@ nav .chip{background:#23202e;border-color:#4a4658;color:#fff}
   </div>
 </nav>
 
-<!-- ========== THANH CHẠY TOP NẠP (GIỐNG ẢNH 4 & 5) ========== -->
-<div class="top-ticker" aria-label="Bảng xếp hạng nạp thẻ">
-  <div class="ticker-track" id="tickerTrack"></div>
+<!-- ========== THANH CHẠY TOP NẠP CỦA THÁNG (TOP 5 NGƯỜI ĐỨNG ĐẦU) ========== -->
+<div class="top-ticker" aria-label="Bảng xếp hạng Top nạp của tháng">
+  <div class="ticker-label">🏆 Top nạp của tháng</div>
+  <div class="ticker-viewport">
+    <div class="ticker-track" id="tickerTrack"></div>
+  </div>
 </div>
 
 <noscript><style>.rev{opacity:1!important;transform:none!important}.noscript{padding:14px;text-align:center;background:#b91c1c;color:#fff;position:fixed;top:102px;left:0;right:0;z-index:49}</style><div class="noscript">Trang cần bật JavaScript để xem bảng giá và đặt đơn. Vui lòng bật JavaScript hoặc liên hệ trực tiếp qua Zalo/Discord.</div></noscript>
 
 <main>
 <div id="view-home">
-<!-- ========== HERO BANNER + SOCIAL BAR (GIỐNG ẢNH 1 & 2) ========== -->
+<!-- ========== HERO BANNER + SOCIAL BAR ========== -->
 <section id="hero">
   <div class="wrap">
     <div class="hero-banner" id="heroBanner">
-      <img id="heroBannerImg" alt="Shoplaamcaythue.cc.cd - Cày thuê Blox Fruits nhanh chóng, uy tín, chất lượng" onerror="this.parentElement.classList.add('no-img')">
+      <img id="heroBannerImg" alt="Shoplaamcaythue.cc.cd - Cày thuê Blox Fruits nhanh chóng, uy tín, chất lượng">
       <div class="hero-fallback">
         <div class="hf-brand">Shoplaamcaythue.cc.cd</div>
         <div class="hf-sub">CÀY THUÊ BLOX FRUITS</div>
@@ -621,7 +651,7 @@ nav .chip{background:#23202e;border-color:#4a4658;color:#fff}
       <p class="dd-empty" style="margin-top:10px">Danh sách lưu trên trình duyệt này. Trạng thái được cập nhật khi shop xử lý đơn.</p>
     </div></div>
 
-    <!-- MỚI: Lịch sử đặt đơn -->
+    <!-- Lịch sử đặt đơn -->
     <div id="ac-orderhist" class="ac-panel" hidden><div class="ac-card glass">
       <div class="ac-head"><h3>Lịch sử đặt đơn</h3><button type="button" class="link-btn ac-back">← Quay lại</button></div>
       <div class="ch-filters">
@@ -644,7 +674,7 @@ nav .chip{background:#23202e;border-color:#4a4658;color:#fff}
       <div class="ch-pg"><button type="button" class="link-btn" id="wl-prev">‹ Trước</button><span id="wl-page"></span><button type="button" class="link-btn" id="wl-next">Sau ›</button></div>
     </div></div>
 
-    <!-- MỚI: Lịch sử nạp thẻ -->
+    <!-- Lịch sử nạp thẻ -->
     <div id="ac-cards" class="ac-panel" hidden><div class="ac-card glass">
       <div class="ac-head"><h3>Lịch sử nạp thẻ</h3><button type="button" class="link-btn ac-back">← Quay lại</button></div>
       <div class="ch-filters">
@@ -691,6 +721,7 @@ nav .chip{background:#23202e;border-color:#4a4658;color:#fff}
     <button type="button" class="chip on" data-t="orders">Đơn nhận được <small id="ad-n1">0</small></button>
     <button type="button" class="chip" data-t="tickets">Hỗ trợ <small id="ad-n2">0</small></button>
     <button type="button" class="chip" data-t="coupons">Mã giảm giá <small id="ad-n3">0</small></button>
+    <button type="button" class="chip" data-t="users">Tài khoản <small id="ad-n4">0</small></button>
     <button type="button" class="chip" data-t="credit">Cộng tiền</button>
     <button type="button" class="chip" id="ad-reload">↻ Tải lại</button>
   </div>
@@ -700,6 +731,7 @@ nav .chip{background:#23202e;border-color:#4a4658;color:#fff}
     <div id="ad-olist"></div>
   </div>
   <div id="ad-tickets" hidden><div id="ad-tlist"></div></div>
+  <div id="ad-users" hidden><div id="ad-ulist"></div></div>
   <div id="ad-credit" hidden>
     <div class="ac-card glass"><h3>Cộng tiền cho khách sau khi nhận chuyển khoản</h3>
       <label for="cr-user">Tên đăng nhập của khách</label>
@@ -810,7 +842,7 @@ nav .chip{background:#23202e;border-color:#4a4658;color:#fff}
   </div>
 </div>
 
-<!-- ========== ĐĂNG KÝ / ĐĂNG NHẬP / ADMIN ========== -->
+<!-- ========== ĐĂNG KÝ / ĐĂNG NHẬP / GOOGLE / FACEBOOK / ADMIN ========== -->
 <div class="modal" id="auth" role="dialog" aria-modal="true" aria-labelledby="au-title">
   <div class="box">
     <h3 id="au-title">Tài khoản</h3>
@@ -823,6 +855,9 @@ nav .chip{background:#23202e;border-color:#4a4658;color:#fff}
       <div data-usr>
         <label for="au-user" id="au-ulabel">Tên đăng nhập</label>
         <input id="au-user" autocomplete="username" placeholder="VD: Laam123">
+      </div>
+      <!-- Email chỉ hiện khi Đăng ký -->
+      <div data-reg hidden>
         <label for="au-email">Email</label>
         <input id="au-email" type="email" autocomplete="email" placeholder="VD: tenban@gmail.com">
       </div>
@@ -840,15 +875,36 @@ nav .chip{background:#23202e;border-color:#4a4658;color:#fff}
         <label for="au-pw">Mật khẩu</label>
         <input id="au-pw" type="password" autocomplete="current-password">
       </div>
+      <!-- Ghi nhớ đăng nhập (chỉ hiện khi Đăng nhập) -->
+      <div id="au-remember-wrap">
+        <label class="chk" style="margin-top:10px">
+          <input type="checkbox" id="au-remember" checked>
+          <span>Ghi nhớ đăng nhập trên thiết bị này</span>
+        </label>
+      </div>
       <div data-reg hidden>
         <label for="au-pw2">Nhập lại mật khẩu</label>
         <input id="au-pw2" type="password" autocomplete="new-password">
       </div>
       <p class="notice">Hãy dùng mật khẩu riêng cho web này, đừng dùng mật khẩu Roblox của bạn.</p>
-      <p class="notice" id="au-demo" hidden>Chế độ thử: mật khẩu lưu trên trình duyệt này. Tên đăng nhập và email vẫn được gửi lên máy chủ để shop tìm tài khoản và cộng tiền.</p>
       <div class="err" id="au-err" role="alert"></div>
       <div class="row"><button type="button" class="btn btn-o" id="au-close">Đóng</button><button class="btn btn-g" type="submit" id="au-go">Đăng nhập</button></div>
     </form>
+
+<!-- Đăng nhập Google qua Firebase Auth -->
+    <div id="au-social-wrap">
+      <div class="auth-sep">hoặc tiếp tục với</div>
+      <button type="button" class="btn btn-o" id="au-google-btn" style="width:100%">
+        <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+          <path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.6l3.1-3.1C17.3 1.7 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z"/>
+          <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.7z"/>
+          <path fill="#FBBC05" d="M5.3 14.8c-.2-.8-.4-1.6-.4-2.5s.2-1.7.4-2.5L1.6 7C.6 9 0 11.2 0 13.5s.6 4.5 1.6 6.5l3.7-2.8z"/>
+          <path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.1-6.7-5l-3.7 2.8C3.5 21 7.4 24 12 24z"/>
+        </svg>
+        Đăng nhập bằng Google
+      </button>
+    </div>
+
     <button type="button" class="btn btn-o" id="au-admin-btn" style="width:100%;margin-top:10px">Đăng nhập Admin</button>
   </div>
 </div>
@@ -875,14 +931,18 @@ nav .chip{background:#23202e;border-color:#4a4658;color:#fff}
 /* ========== CẤU HÌNH ========== */
 const CONFIG={
   formEndpoint:'',
-  heroBanner:'./banner.jpg', // Đặt ảnh 1 tên banner.jpg cùng thư mục với index.html (hoặc dán link ảnh https://...)
+  heroBanner:'https://i.postimg.cc/rwR6r15y/laamcaythue.png',
+  heroBannerFallbacks:[
+    './laamcaythue.jpg',
+    './banner.jpg'
+  ],
   zalo:'https://zalo.me/0942062013',
   zaloPhone:'0942062013',
-  tiktok:'',   // Dán link TikTok của bạn vào đây nếu có
+  tiktok:'',
   discord:'https://discord.gg/dGcQQ7dwU',
-  facebook:'', // Dán link Fanpage Facebook của bạn vào đây nếu có
+  facebook:'',
   phone:'',
-  // Có thể điền danh sách Top Nạp thật tại đây, VD: [{name:'Chunnlynn',amount:4425300},{name:'phuc19',amount:1000000}]
+  // Top 5 người đứng đầu tháng (để rỗng [] nếu muốn tự động lấy Top 5 từ lịch sử nạp tháng này)
   topDeposits:[],
   rules:[
     {t:'1. Thời gian cày & yêu cầu giao acc',i:[
@@ -956,6 +1016,11 @@ const LS={
   set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}},
   del(k){try{localStorage.removeItem(k)}catch(e){}}
 };
+const SS={
+  get(k,d){try{const v=sessionStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},
+  set(k,v){try{sessionStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}},
+  del(k){try{sessionStorage.removeItem(k)}catch(e){}}
+};
 const WORKER_URL=String(CONFIG.workerUrl||'').replace(/\/+$/,'');
 const wk=p=>WORKER_URL?WORKER_URL+p:'';
 const endpointFor=p=>wk(p)||CONFIG.formEndpoint||'';
@@ -971,9 +1036,18 @@ function applyTheme(t){
 applyTheme(document.documentElement.dataset.theme==='dark'?'dark':'light');
 $('themeBtn').onclick=()=>applyTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');
 
-/* ========== BANNER & THANH MẠNG XÃ HỘI (ẢNH 1 & 2) ========== */
-if(CONFIG.heroBanner)$('heroBannerImg').src=CONFIG.heroBanner;
-else $('heroBanner').classList.add('no-img');
+/* ========== BANNER & THANH MẠNG XÃ HỘI ========== */
+{
+  const img=$('heroBannerImg'),wrap=$('heroBanner');
+  const queue=[CONFIG.heroBanner,...(CONFIG.heroBannerFallbacks||[])].filter(Boolean);
+  let idx=0;
+  const tryNext=()=>{
+    if(idx>=queue.length){wrap.classList.add('no-img');return}
+    img.src=queue[idx++];
+  };
+  img.onerror=tryNext;
+  tryNext();
+}
 
 const SOC_LIST=[
   {label:'Zalo chính thức',url:CONFIG.zalo,cls:'soc-zalo',svg:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3C6.5 3 2 6.8 2 11.4c0 2.5 1.3 4.8 3.5 6.4L4.7 21l3.6-1.9c1.1.3 2.4.5 3.7.5 5.5 0 10-3.8 10-8.4S17.5 3 12 3zm-3.2 10.6H6.2v-.9l1.8-2.3H6.3V9.5h2.5v.9L7 12.7h1.8v.9zm2.6 0H10.4V9.5h1v4.1zm3.4 0h-2.4V9.5h1v3.2h1.4v.9zm3.1-2c0 1.2-.8 2.1-2 2.1s-2-.9-2-2.1.8-2.1 2-2.1 2 .9 2 2.1z"/></svg>'},
@@ -983,9 +1057,10 @@ const SOC_LIST=[
 ];
 put('socialBar',SOC_LIST.map(s=>s.url?`<a class="soc-item" href="${esc(s.url)}" target="_blank" rel="noopener"><span class="soc-ic ${s.cls}">${s.svg}</span><span class="soc-lbl">${esc(s.label)}</span></a>`:`<button type="button" class="soc-item" style="background:none;border:0" onclick="alert('Shop đang cập nhật kênh ${esc(s.label)}.')"><span class="soc-ic ${s.cls}">${s.svg}</span><span class="soc-lbl">${esc(s.label)}</span></button>`).join(''));
 
-/* ========== THANH CHẠY TOP NẠP (ẢNH 4 & 5) ========== */
+/* ========== THANH CHẠY TOP NẠP CỦA THÁNG (5 NGƯỜI ĐỨNG ĐẦU) ========== */
 function renderTicker(){
-  let list=(CONFIG.topDeposits||[]).slice();
+  const now=new Date(),curM=now.getMonth(),curY=now.getFullYear();
+  let list=(CONFIG.topDeposits||[]).slice(0,5);
   if(!list.length){
     const totals={};
     try{
@@ -994,7 +1069,11 @@ function renderTicker(){
         if(k&&k.startsWith('bb_cards_')){
           const name=k.replace('bb_cards_','');
           const arr=LS.get(k,[]);
-          const sum=arr.reduce((n,o)=>n+(Number(o.amount)||0),0);
+          const sum=arr.reduce((n,o)=>{
+            const dt=o.t?new Date(o.t):null;
+            if(dt&&(dt.getMonth()!==curM||dt.getFullYear()!==curY))return n;
+            return n+(Number(o.amount)||0);
+          },0);
           if(sum>0)totals[name]=(totals[name]||0)+sum;
         }
       }
@@ -1003,12 +1082,12 @@ function renderTicker(){
   }
   const el=$('tickerTrack');if(!el)return;
   if(!list.length){
-    const msg='<span class="tk-item"><span class="tk-badge tk-1">Shoplaamcaythue.cc.cd</span><span>Cày thuê Blox Fruit uy tín · Nạp thẻ hoặc liên hệ Zalo 0942062013 để lên bảng Top Nạp!</span></span>';
+    const msg=`<span class="tk-item"><span class="tk-badge tk-1">Top nạp tháng ${curM+1}</span><span>Chưa có dữ liệu nạp tháng này · Nạp thẻ hoặc liên hệ Zalo 0942062013 để lọt Top 5 đứng đầu!</span></span>`;
     el.innerHTML=msg+msg+msg+msg;return;
   }
-  const html=list.map((it,idx)=>{
+  const html=list.slice(0,5).map((it,idx)=>{
     const r=idx+1,cls=r===1?'tk-1':r===2?'tk-2':r===3?'tk-3':'tk-other';
-    return `<span class="tk-item"><span class="tk-badge ${cls}">Top ${r}:</span><span class="tk-name">${esc(it.name)}</span><span>tổng nạp</span><span class="tk-amt">${fmt(Number(it.amount)||0)}</span></span>`;
+    return `<span class="tk-item"><span class="tk-badge ${cls}">Top ${r} tháng:</span><span class="tk-name">${esc(it.name)}</span><span>tổng nạp</span><span class="tk-amt">${fmt(Number(it.amount)||0)}</span></span>`;
   }).join('');
   el.innerHTML=html+html;
 }
@@ -1046,51 +1125,167 @@ const fl=$('faqList');
 if(fl)fl.innerHTML=faqs.map((f,i)=>`<div class="qa glass"><button aria-expanded="false" aria-controls="a${i}">${f[0]}<span>+</span></button><div class="ans" id="a${i}"><div>${f[1]}</div></div></div>`).join('');
 if(fl)fl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const q=b.parentElement,open=!q.classList.contains('open');q.classList.toggle('open',open);b.setAttribute('aria-expanded',open)});
 
-/* ========== ĐĂNG KÝ / ĐĂNG NHẬP / ADMIN ========== */
-let session=LS.get('bb_session',null);
+/* ========== ĐĂNG KÝ / ĐĂNG NHẬP / REMEMBER ME / FIREBASE / ADMIN ========== */
+// Không lưu balance hay isAdmin vào localStorage để tránh sửa F12
+function sanitizeSession(raw){
+  if(!raw||!raw.username)return null;
+  const s={
+    username:String(raw.username),
+    email:String(raw.email||''),
+    roblox:String(raw.roblox||''),
+    phone:String(raw.phone||''),
+    fullname:String(raw.fullname||''),
+    createdAt:Number(raw.createdAt)||0,
+    lastLogin:Number(raw.lastLogin)||0
+  };
+  if(raw.uid)s.uid=String(raw.uid);
+  if(raw.displayName)s.displayName=String(raw.displayName);
+  if(raw.photoURL)s.photoURL=String(raw.photoURL);
+  if(raw.isGoogle)s.isGoogle=true;
+  if(raw.isFacebook)s.isFacebook=true;
+  return s;
+}
+function persistSession(s,remember){
+  const clean=sanitizeSession(s);
+  if(!clean){
+    LS.del('bb_session');LS.del('bb_remember');SS.del('bb_session');
+    return;
+  }
+  if(remember){
+    LS.set('bb_session',clean);
+    LS.set('bb_remember',true);
+    SS.del('bb_session');
+  }else{
+    SS.set('bb_session',clean);
+    LS.del('bb_session');
+    LS.del('bb_remember');
+  }
+}
+
+let session=sanitizeSession(LS.get('bb_session',null))||sanitizeSession(SS.get('bb_session',null));
+// Dọn dẹp các trường cũ (nếu có) khỏi localStorage
+if(LS.get('bb_session',null))LS.set('bb_session',sanitizeSession(LS.get('bb_session',null)));
+
+// Admin chỉ lưu token trong sessionStorage
 let adminToken='';try{adminToken=sessionStorage.getItem('bb_admin')||''}catch(e){}
-if(!adminToken&&session&&session.isAdmin&&session.token)adminToken=session.token;
+let serverBalance=0; // Số dư chỉ giữ trong RAM, lấy trực tiếp từ Worker /balance
 
 const toHex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
-async function pbkdf2(pw,salt){
+// PBKDF2 600.000 vòng (hỗ trợ tham số iterations để tự nâng cấp tài khoản cũ 150.000 vòng)
+async function pbkdf2(pw,salt,iterations=600000){
   const enc=new TextEncoder(),key=await crypto.subtle.importKey('raw',enc.encode(pw),'PBKDF2',false,['deriveBits']);
-  return toHex(await crypto.subtle.deriveBits({name:'PBKDF2',salt:enc.encode(salt),iterations:150000,hash:'SHA-256'},key,256));
+  return toHex(await crypto.subtle.deriveBits({name:'PBKDF2',salt:enc.encode(salt),iterations,hash:'SHA-256'},key,256));
 }
 const pubUser=u=>({username:u.username,roblox:u.roblox||'',email:u.email||'',phone:u.phone||'',fullname:u.fullname||'',createdAt:u.createdAt||0,lastLogin:u.lastLogin||0});
-async function serverRegister(username,email,strict){
+
+async function serverRegister(username,email,salt,hash,extra={},strict=false){
   const url=wk('/account-register');if(!url)return false;
   try{
-    const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username,email})});
+    const r=await fetch(url,{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({username,email,salt:salt||'',hash:hash||'',...extra})
+    });
     const j=await r.json().catch(()=>({}));
-    if(!r.ok||!j.ok){if(strict)throw new Error(j.error||'Không đăng ký được tài khoản trên máy chủ.');return false}
+    if(!r.ok||!j.ok){
+      if(strict){
+        if(r.status===409)throw new Error(j.error||'Tên đăng nhập đã được dùng.');
+        throw new Error(j.error||'Không đăng ký được tài khoản trên máy chủ.');
+      }
+      return false;
+    }
     return true;
-  }catch(e){if(strict)throw(e instanceof TypeError?new Error('Không kết nối được máy chủ. Vui lòng thử lại.'):e);return false}
+  }catch(e){
+    if(strict)throw(e instanceof TypeError?new Error('Không kết nối được máy chủ. Vui lòng thử lại.'):e);
+    return false;
+  }
 }
+
 async function localAuth(action,d){
   if(!(window.crypto&&crypto.subtle))throw new Error('Trình duyệt không hỗ trợ mã hóa. Hãy mở trang qua https hoặc localhost.');
   const users=LS.get('bb_users',{}),key=d.username.toLowerCase();
+
   if(action==='register'){
     if(users[key])throw new Error('Tên đăng nhập đã được dùng.');
-    if(Object.values(users).some(u=>u.email===d.email.toLowerCase()))throw new Error('Email đã được dùng.');
-    await serverRegister(d.username,d.email.toLowerCase(),true);
+    if(Object.values(users).some(u=>u.email&&u.email===d.email.toLowerCase()))throw new Error('Email đã được dùng.');
     const salt=toHex(crypto.getRandomValues(new Uint8Array(16)));
-    users[key]={username:d.username,email:d.email.toLowerCase(),roblox:d.roblox,salt,hash:await pbkdf2(d.password,salt),createdAt:Date.now(),lastLogin:Date.now()};
-    if(!LS.set('bb_users',users))throw new Error('Không lưu được tài khoản (trình duyệt đang chặn lưu trữ).');
+    const hash=await pbkdf2(d.password,salt,600000);
+    await serverRegister(d.username,d.email.toLowerCase(),salt,hash,{},true);
+    users[key]={
+      username:d.username,
+      email:d.email.toLowerCase(),
+      roblox:d.roblox||'',
+      salt,
+      hash,
+      iterations:600000,
+      createdAt:Date.now(),
+      lastLogin:Date.now()
+    };
+    LS.set('bb_users',users);
     return pubUser(users[key]);
   }
+
+  // ĐĂNG NHẬP: Chỉ cần username + password, ưu tiên xác thực qua Worker /account-login
+  const loginUrl=wk('/account-login');
+  if(loginUrl){
+    try{
+      const r=await fetch(loginUrl,{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({username:d.username,password:d.password})
+      });
+      const j=await r.json().catch(()=>({}));
+      if(r.ok&&j.ok&&j.user){
+        // Đồng bộ cache localStorage để hỗ trợ offline fallback
+        const cached=users[key]||{};
+        users[key]={
+          ...cached,
+          username:j.user.username,
+          email:j.user.email||cached.email||'',
+          roblox:j.user.roblox||cached.roblox||'',
+          createdAt:j.user.createdAt||cached.createdAt||Date.now(),
+          lastLogin:Date.now()
+        };
+        LS.set('bb_users',users);
+        return pubUser(users[key]);
+      }
+      if(r.status===401)throw new Error('Sai tên đăng nhập hoặc mật khẩu.');
+      if(r.status===400)throw new Error(j.error||'Thông tin đăng nhập không hợp lệ.');
+      throw new Error(j.error||('Lỗi máy chủ ('+r.status+')'));
+    }catch(e){
+      // Nếu không phải lỗi mạng (VD: 401 sai mật khẩu), ném lỗi ngay
+      if(!(e instanceof TypeError))throw e;
+      // Lỗi mạng -> fallback localStorage nếu có trên máy này
+    }
+  }
+
+  // Fallback localStorage (chỉ kiểm tra username + password, tự nâng cấp 150k -> 600k vòng)
   const u=users[key];
-  if(!u||u.email!==d.email.toLowerCase()||await pbkdf2(d.password,u.salt)!==u.hash)throw new Error('Sai tên đăng nhập, email hoặc mật khẩu.');
-  u.lastLogin=Date.now();LS.set('bb_users',users);serverRegister(u.username,u.email,false);
+  if(!u)throw new Error(loginUrl?'Không kết nối được máy chủ.':'Sai tên đăng nhập hoặc mật khẩu.');
+  const iters=u.iterations||150000;
+  const computed=await pbkdf2(d.password,u.salt,iters);
+  if(computed!==u.hash)throw new Error('Sai tên đăng nhập hoặc mật khẩu.');
+  if(iters<600000){
+    u.iterations=600000;
+    u.hash=await pbkdf2(d.password,u.salt,600000);
+    serverRegister(u.username,u.email||'',u.salt,u.hash,{},false);
+  }
+  u.lastLogin=Date.now();
+  LS.set('bb_users',users);
   return pubUser(u);
 }
+
 async function remoteAuth(action,d){
-  const r=await fetch(CONFIG.authEndpoint,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({action,...d})});
+  const body=action==='login'
+    ?{action:'login',username:d.username,password:d.password}
+    :{action,...d};
+  const r=await fetch(CONFIG.authEndpoint,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(body)});
   const j=await r.json().catch(()=>({}));
   if(!r.ok||!j.ok)throw new Error(j.error||'Không thực hiện được. Vui lòng thử lại.');
   return{
     username:j.user.username,roblox:j.user.roblox||'',email:j.user.email||'',
     phone:j.user.phone||'',fullname:j.user.fullname||'',createdAt:j.user.createdAt||0,
-    lastLogin:j.user.lastLogin||Date.now(),balance:Number(j.user.balance)||0,token:j.token
+    lastLogin:j.user.lastLogin||Date.now()
   };
 }
 
@@ -1101,12 +1296,13 @@ function auSetMode(m){
   authBox.querySelectorAll('[data-reg]').forEach(e=>e.hidden=m!=='register');
   authBox.querySelectorAll('[data-usr]').forEach(e=>e.hidden=m==='admin');
   authBox.querySelectorAll('[data-adm]').forEach(e=>e.hidden=m!=='admin');
+  $('au-remember-wrap').hidden=m!=='login';
+  $('au-social-wrap').hidden=m==='admin';
   $('au-admin-btn').hidden=m!=='login';
   $('au-ulabel').textContent='Tên đăng nhập';
   $('au-go').textContent=m==='register'?'Tạo tài khoản':m==='admin'?'Đăng nhập admin':'Đăng nhập';
   $('au-pw').autocomplete=m==='register'?'new-password':'current-password';
   $('au-err').textContent='';
-  $('au-demo').hidden=!!CONFIG.authEndpoint||m==='admin';
 }
 function needLogin(fn,msg){pendingAfterAuth=fn;openAuth('login',true);$('au-need').textContent=msg||'Bạn cần đăng nhập hoặc đăng ký để đặt đơn.'}
 function openAuth(m,need){
@@ -1118,21 +1314,25 @@ function openAuth(m,need){
 }
 function closeAuth(){pendingAfterAuth=null;authBox.classList.remove('show');document.body.style.overflow=''}
 function authUI(){
-  $('userMenu').hidden=!session;$('navAuth').hidden=!!session;
-  if(session){$('navUser').textContent=session.username;$('walletAmt').textContent=$('cd-bal').textContent=fmtBal(session.balance)}else closeMenu();
-  const bu=$('bk-user');if(bu){bu.textContent=session?session.username:'';$('bk-userline').hidden=!session}
-  const bl=$('bk-loginline');if(bl)bl.hidden=!!session;
+  const logged=!!session;
+  $('userMenu').hidden=!logged;$('navAuth').hidden=logged;
+  if(logged){
+    $('navUser').textContent=session.displayName||session.username;
+    $('walletAmt').textContent=$('cd-bal').textContent=fmtBal(serverBalance);
+  }else closeMenu();
+  const bu=$('bk-user');if(bu){bu.textContent=logged?session.username:'';$('bk-userline').hidden=!logged}
+  const bl=$('bk-loginline');if(bl)bl.hidden=logged;
 }
 function adminUI(){$('navAdmin').hidden=!adminToken}
 
-$('navAuth').onclick=()=>{if(session){session=null;LS.del('bb_session');authUI()}else openAuth('login')};
+$('navAuth').onclick=()=>{if(session){handleLogout()}else openAuth('login')};
 authBox.querySelectorAll('.tab').forEach(b=>b.onclick=()=>auSetMode(b.dataset.au));
 $('au-close').onclick=closeAuth;
 authBox.addEventListener('click',e=>{if(e.target===authBox)closeAuth()});
 $('au-admin-btn').onclick=()=>{auSetMode('admin');setTimeout(()=>$('au-token').focus(),30)};
 $('au-admin-back').onclick=()=>{auSetMode('login');setTimeout(()=>$('au-user').focus(),30)};
 
-/* ---- HÀM ĐĂNG NHẬP ADMIN ĐÃ SỬA CHUẨN THEO YÊU CẦU ---- */
+/* ---- ĐĂNG NHẬP ADMIN (CHỈ LƯU TOKEN TRONG SESSIONSTORAGE) ---- */
 async function adminLogin(){
   const token=$('au-token').value.trim(),err=$('au-err'),btn=$('au-go');
   err.textContent='';
@@ -1143,26 +1343,15 @@ async function adminLogin(){
   try{
     const r=await fetch(WORKER_URL+'/admin-check',{
       method:'POST',
-      headers:{
-        'Authorization':'Bearer '+token,
-        'Content-Type':'application/json'
-      },
+      headers:{'Authorization':'Bearer '+token,'Content-Type':'application/json'},
       body:'{}'
     });
     let j=null;
-    try{
-      j=await r.json();
-    }catch(parseErr){
-      err.textContent='Máy chủ trả về lỗi không xác định';
-      return;
-    }
+    try{j=await r.json()}catch(parseErr){err.textContent='Máy chủ trả về lỗi không xác định';return}
     if(r.ok&&j&&j.ok===true){
       adminToken=token;
       try{sessionStorage.setItem('bb_admin',token)}catch(e){}
-      session={username:'admin',isAdmin:true,token};
-      LS.set('bb_session',session);
       $('au-token').value='';
-      authUI();
       adminUI();
       location.hash='quan-tri';
       closeAuth();
@@ -1180,9 +1369,12 @@ async function adminLogin(){
 auForm.addEventListener('submit',async e=>{
   e.preventDefault();
   if(auMode==='admin'){adminLogin();return}
-  const d={username:$('au-user').value.trim(),email:$('au-email').value.trim(),password:$('au-pw').value},err=$('au-err'),btn=$('au-go');
+  const username=$('au-user').value.trim(),password=$('au-pw').value,err=$('au-err'),btn=$('au-go');
   err.textContent='';
+
+  let d={username,password};
   if(auMode==='register'){
+    d.email=$('au-email').value.trim();
     d.roblox=$('au-rb').value.trim();
     if(!/^[A-Za-z0-9_]{3,20}$/.test(d.username)){err.textContent='Tên đăng nhập gồm 3–20 ký tự: chữ, số hoặc dấu gạch dưới.';return}
     if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email)){err.textContent='Email không hợp lệ.';return}
@@ -1190,18 +1382,86 @@ auForm.addEventListener('submit',async e=>{
     if(d.password.length<8){err.textContent='Mật khẩu tối thiểu 8 ký tự.';return}
     if(d.password!==$('au-pw2').value){err.textContent='Hai mật khẩu không khớp.';return}
   }else{
-    if(!d.username||!d.email||!d.password){err.textContent='Vui lòng nhập đầy đủ tên đăng nhập, email và mật khẩu.';return}
-    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email)){err.textContent='Email không hợp lệ.';return}
+    // Đăng nhập: chỉ kiểm tra username + password, không đọc/validate email
+    if(!d.username||!d.password){err.textContent='Vui lòng nhập tên đăng nhập và mật khẩu.';return}
   }
+
   btn.disabled=true;const label=btn.textContent;btn.textContent='Đang xử lý...';
   try{
     const u=await (CONFIG.authEndpoint?remoteAuth:localAuth)(auMode,d);
-    session=u;LS.set('bb_session',u);
-    const next=pendingAfterAuth;auForm.reset();closeAuth();authUI();refreshBalance();
+    const remember=auMode==='login'?$('au-remember').checked:false;
+    session=sanitizeSession(u);
+    persistSession(session,remember);
+    const next=pendingAfterAuth;auForm.reset();$('au-remember').checked=true;closeAuth();authUI();await refreshBalance();
     if(next)next();
   }catch(ex){err.textContent=ex.message||'Có lỗi xảy ra. Vui lòng thử lại.'}
   btn.disabled=false;btn.textContent=label;
 });
+
+/* ---- ĐĂNG NHẬP GOOGLE & FACEBOOK QUA FIREBASE AUTH ---- */
+function bindFirebaseAuth(){
+  const fb=window.firebaseAuth;
+  if(!fb)return;
+  const {auth,GoogleAuthProvider,FacebookAuthProvider,signInWithPopup,onAuthStateChanged}=fb;
+
+  onAuthStateChanged(auth,user=>{
+    if(user&&!session){
+      const username=user.email||user.uid;
+      const isGoogle=!!(user.providerData||[]).find(p=>p.providerId==='google.com');
+      const isFacebook=!!(user.providerData||[]).find(p=>p.providerId==='facebook.com');
+      session=sanitizeSession({
+        username,
+        email:user.email||'',
+        displayName:user.displayName||'',
+        photoURL:user.photoURL||'',
+        uid:user.uid,
+        isGoogle,
+        isFacebook,
+        lastLogin:Date.now()
+      });
+      persistSession(session,true);
+      authUI();
+      refreshBalance();
+    }
+  });
+
+  async function socialSignIn(providerType){
+    const err=$('au-err');err.textContent='';
+    try{
+      const provider=providerType==='google'?new GoogleAuthProvider():new FacebookAuthProvider();
+      const result=await signInWithPopup(auth,provider);
+      const user=result.user;
+      const username=user.email||user.uid;
+      const extra=providerType==='google'?{googleUid:user.uid}:{facebookUid:user.uid};
+      session=sanitizeSession({
+        username,
+        email:user.email||'',
+        displayName:user.displayName||'',
+        photoURL:user.photoURL||'',
+        uid:user.uid,
+        ...(providerType==='google'?{isGoogle:true}:{isFacebook:true}),
+        lastLogin:Date.now()
+      });
+      persistSession(session,true);
+      serverRegister(username,user.email||'',null,null,extra,false);
+      const next=pendingAfterAuth;
+      closeAuth();
+      authUI();
+      await refreshBalance();
+      if(next)next();
+    }catch(ex){
+      if(ex&&ex.code==='auth/popup-closed-by-user')return;
+      if(ex&&ex.code==='auth/account-exists-with-different-credential'){
+        err.textContent='Email đã được dùng cho cách đăng nhập khác.';return;
+      }
+      err.textContent=(ex&&ex.message)||'Đăng nhập thất bại. Vui lòng thử lại.';
+    }
+  }
+
+if($('au-google-btn'))$('au-google-btn').onclick=()=>socialSignIn('google');
+}
+if(window.firebaseAuth)bindFirebaseAuth();
+else window.addEventListener('firebase-ready',bindFirebaseAuth,{once:true});
 
 /* ========== MODAL ĐẶT HÀNG & TÍNH GIÁ ========== */
 const modal=$('modal'),form=$('form'),svc=$('svc'),qty=$('qty'),tierSel=$('tier');
@@ -1254,20 +1514,40 @@ form.addEventListener('submit',async e=>{
   const sv=curSvc(),tg=sv.tiers[+tierSel.value||0],btn=$('send'),es=$('esub');
   es.textContent='';
   if(!endpointFor('/order-create')){es.textContent='Form chưa kết nối nơi nhận đơn. Vui lòng nhắn trực tiếp qua Zalo hoặc Discord để đặt.';return}
+
+  const baseAmt=baseTotal(),disc=appliedCoupon?couponDiscount(appliedCoupon,baseAmt):0,payTotal=baseAmt-disc;
+
+  // Kiểm tra số dư trên server trước khi gửi đơn
+  if(wk('/balance-check')){
+    try{
+      const bc=await fetch(wk('/balance-check'),{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({account:session.username,total:payTotal})
+      });
+      const bcj=await bc.json().catch(()=>({}));
+      if(bc.ok&&bcj.ok&&!bcj.enough){
+        es.textContent=`Số dư không đủ. Cần ${fmt(payTotal)}, hiện có ${fmt(Number(bcj.balance)||0)}. Vui lòng nạp thêm!`;
+        return;
+      }
+    }catch(chkErr){}
+  }
+
   let creds;
   try{creds=await encryptCreds(u,pw,bk)}catch(ex){es.textContent=ex.message;return}
   btn.disabled=true;btn.textContent='Đang gửi...';
   try{
-    const note=$('note').value.trim(),acct={type:'order',account:session.username,...(session.token?{token:session.token}:{})};
-    const baseAmt=baseTotal(),disc=appliedCoupon?couponDiscount(appliedCoupon,baseAmt):0,payTotal=baseAmt-disc;
+    const note=$('note').value.trim(),acct={type:'order',account:session.username};
     const pricing={subtotal:baseAmt,discount:disc,coupon:appliedCoupon?appliedCoupon.code:''};
     const payload=customOrder
       ?{service:'Cày Beli & Fragment',package:customOrder.package,amount:customOrder.amount,unit:customOrder.unit,username:u,...pricing,total:payTotal,note,credentials:creds,...acct}
       :{service:sv.name,package:tg.label,username:u,quantity:q,...pricing,total:payTotal,note,credentials:creds,...acct};
     const r=await fetch(endpointFor('/order-create'),{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(payload)});
     const rj=await r.json().catch(()=>({}));
+    if(r.status===402){es.textContent=rj.error||'Số dư không đủ để đặt đơn này.';btn.disabled=false;btn.textContent='Gửi đơn';return}
     if(!r.ok||rj.ok===false)throw Object.assign(new Error(rj.error||r.status),{user:!!rj.error});
     saveOrder({...(rj.id?{id:'#'+rj.id}:{}),service:payload.service,package:payload.package,total:payTotal});
+    await refreshBalance();
     const keep=svc.value,keepT=tierSel.value;form.style.display='none';$('ok').style.display='block';appliedCoupon=null;setCpMsg('');form.reset();svc.value=keep;fillTiers();tierSel.value=keepT;calc();
   }catch(err){es.textContent=err.user?err.message:'Gửi đơn không thành công. Vui lòng thử lại hoặc nhắn trực tiếp qua Zalo/Discord.'}
   btn.disabled=false;btn.textContent='Gửi đơn';
@@ -1335,435 +1615,581 @@ function ccRender(){
 function ccSetTab(tab,presetQty){
   ccTab=tab;const t=CC[tab];
   calcBox.querySelectorAll('.tab').forEach(b=>{const on=b.dataset.tab===tab;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});
-  $('cc-desc').textContent=t.desc;$('cc-label').textContent='Số lượng '+t.name+' (đơn vị: '+t.unitLabel+')';
-  $('cc-pills').innerHTML=t.presets.map(p=>`<button type="button" class="pill" data-v="${p[1]}">${p[0]}</button>`).join('');
-  ccIn.value=presetQty!=null&&!isNaN(presetQty)?presetQty:'';ccRender();
+  $('cc-desc').textContent=t.desc;
+  $('cc-label').textContent='Số lượng '+t.name+' ('+t.unitLabel+')';
+  $('cc-pills').innerHTML=t.presets.map(([l,v])=>`<button type="button" class="pill" data-v="${v}">${l}</button>`).join('');
+  ccIn.value=presetQty!=null?presetQty:'';
+  ccRender();
 }
-function openCalc(tab,presetQty){ccSetTab(tab||'beli',presetQty);calcBox.classList.add('show');document.body.style.overflow='hidden';setTimeout(()=>ccIn.focus(),50)}
+function openCalc(tab,presetQty){
+  ccSetTab(tab||'beli',presetQty);
+  calcBox.classList.add('show');document.body.style.overflow='hidden';
+  setTimeout(()=>ccIn.focus(),50);
+}
 function closeCalc(){calcBox.classList.remove('show');document.body.style.overflow=''}
 calcBox.querySelectorAll('.tab').forEach(b=>b.onclick=()=>ccSetTab(b.dataset.tab));
 ccIn.addEventListener('input',ccRender);
 $('cc-pills').addEventListener('click',e=>{const b=e.target.closest('.pill');if(!b)return;ccIn.value=b.dataset.v;ccRender()});
-$('cc-close').onclick=closeCalc;calcBox.addEventListener('click',e=>{if(e.target===calcBox)closeCalc()});
-ccGo.onclick=()=>{const st=ccState();if(!st.ok)return;const t=st.t;const o={tab:ccTab,input:Number(ccIn.value),package:t.pkg(st.u),detail:t.detail(st.u),amount:t.raw(st.u),unit:t.name,total:st.total};closeCalc();openOrderCustom(o)};
-
-/* ========== MENU TÀI KHOẢN & SỐ DƯ ========== */
-const fmtBal=n=>(Number(n)||0).toLocaleString('vi-VN')+' đ';
-const ordKey=()=>'bb_orders_'+session.username.toLowerCase();
-function saveOrder(o){if(!session)return;const a=LS.get(ordKey(),[]);a.unshift({id:'#SHOP'+Date.now().toString().slice(-7),status:'pending',...o,t:Date.now()});LS.set(ordKey(),a.slice(0,50))}
-const cardKey=()=>'bb_cards_'+session.username.toLowerCase();
-function saveCard(o){if(!session)return;const a=LS.get(cardKey(),[]);a.unshift({...o,t:Date.now()});LS.set(cardKey(),a.slice(0,50));renderTicker()}
-function closeMenu(){$('ddMenu').hidden=true;$('navUser').setAttribute('aria-expanded','false')}
-$('navUser').onclick=()=>{const m=$('ddMenu'),open=m.hidden;m.hidden=!open;$('navUser').setAttribute('aria-expanded',open)};
-document.addEventListener('click',e=>{if(!$('ddMenu').hidden&&!e.target.closest('#userMenu'))closeMenu()});
-$('dd-logout').onclick=()=>{
-  closeMenu();
-  if(session&&session.isAdmin){adminToken='';try{sessionStorage.removeItem('bb_admin')}catch(e){}adminUI()}
-  session=null;LS.del('bb_session');authUI();
-  if(/^#(nap-the|tai-khoan|quan-tri)$/.test(location.hash))location.hash='#hero';
+$('cc-close').onclick=closeCalc;
+calcBox.addEventListener('click',e=>{if(e.target===calcBox)closeCalc()});
+ccGo.onclick=()=>{
+  const st=ccState();if(!st.ok)return;
+  const o={
+    tab:ccTab,
+    input:+ccIn.value,
+    package:st.t.pkg(st.u),
+    detail:st.t.detail(st.u),
+    amount:st.t.raw(st.u),
+    unit:st.t.name,
+    total:st.total
+  };
+  closeCalc();
+  openOrderCustom(o);
 };
-$('dd-profile').onclick=()=>{closeMenu();location.hash='tai-khoan'};
-$('walletBtn').onclick=()=>goCardPage();
+
+/* ========== MÃ HÓA THÔNG TIN TÀI KHOẢN ROBLOX TRƯỚC KHI GỬI ========== */
+function pemToBuf(pem){
+  const b64=pem.replace(/-----[^-]+-----/g,'').replace(/\s+/g,'');
+  const bin=atob(b64),buf=new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++)buf[i]=bin.charCodeAt(i);
+  return buf.buffer;
+}
+const b64u=b=>btoa(String.fromCharCode(...new Uint8Array(b)));
+let cachedPubKey=null;
+async function getPubKey(){
+  if(cachedPubKey)return cachedPubKey;
+  let pem=CONFIG.publicKey;
+  if(!pem&&wk('/public-key')){
+    const r=await fetch(wk('/public-key'));
+    const j=await r.json().catch(()=>({}));
+    if(j&&j.publicKey)pem=j.publicKey;
+  }
+  if(!pem)return null;
+  cachedPubKey=await crypto.subtle.importKey('spki',pemToBuf(pem),{name:'RSA-OAEP',hash:'SHA-256'},false,['encrypt']);
+  return cachedPubKey;
+}
+async function encryptCreds(username,password,backupCode){
+  const payload=JSON.stringify({username,password,backupCode,t:Date.now()});
+  const pub=await getPubKey();
+  if(!pub){
+    // Fallback nếu chưa cấu hình khóa công khai RSA trên Worker
+    return {plain:btoa(unescape(encodeURIComponent(payload))),alg:'b64-fallback'};
+  }
+  const enc=new TextEncoder();
+  const aesKey=await crypto.subtle.generateKey({name:'AES-GCM',length:256},true,['encrypt']);
+  const iv=crypto.getRandomValues(new Uint8Array(12));
+  const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},aesKey,enc.encode(payload));
+  const rawAes=await crypto.subtle.exportKey('raw',aesKey);
+  const ek=await crypto.subtle.encrypt({name:'RSA-OAEP'},pub,rawAes);
+  return {alg:'RSA-OAEP+AES-256-GCM',ek:b64u(ek),iv:b64u(iv),ct:b64u(ct)};
+}
+
+/* ========== SỐ DƯ SERVER & LỊCH SỬ ĐƠN / THẺ / BIẾN ĐỘNG ========== */
+const fmtBal=n=>(Number(n)||0).toLocaleString('vi-VN')+' đ';
+const ST_ORDER={pending:'Chờ xử lý',processing:'Đang xử lý',done:'Hoàn thành',cancel:'Đã hủy'};
+const fmtTime=ts=>{if(!ts)return'—';const d=new Date(ts);return d.toLocaleDateString('vi-VN')+' '+d.toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'})};
+const sameDay=(ts,day)=>{if(!day)return true;const d=new Date(ts);const y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,'0'),dd=String(d.getDate()).padStart(2,'0');return `${y}-${m}-${dd}`===day};
 
 async function refreshBalance(){
-  if(!session||session.isAdmin||!wk('/balance'))return;
+  if(!session){serverBalance=0;authUI();return 0}
+  const url=wk('/balance');
+  if(!url){authUI();return serverBalance}
   try{
-    const r=await fetch(wk('/balance')+'?account='+encodeURIComponent(session.username)),j=await r.json();
-    if(j.ok){session.balance=Number(j.balance)||0;LS.set('bb_session',session);authUI()}
+    const r=await fetch(url,{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({account:session.username})
+    });
+    const j=await r.json().catch(()=>({}));
+    if(r.ok&&j.ok){
+      serverBalance=Number(j.balance)||0;
+      $('walletAmt').textContent=fmtBal(serverBalance);
+      const cb=$('cd-bal');if(cb)cb.textContent=fmtBal(serverBalance);
+      const pb=$('pf-bal');if(pb)pb.textContent=fmtBal(serverBalance);
+      const ab=$('ac-bal-s');if(ab)ab.textContent=fmtBal(serverBalance);
+    }
+  }catch(e){}
+  return serverBalance;
+}
+
+const uKey=p=>session?`bb_${p}_${session.username.toLowerCase()}`:'';
+const getOrders=()=>session?LS.get(uKey('orders'),[]):[];
+const setOrders=arr=>{if(session)LS.set(uKey('orders'),arr)};
+const getCards=()=>session?LS.get(uKey('cards'),[]):[];
+const setCards=arr=>{if(session)LS.set(uKey('cards'),arr)};
+const getWalletLogs=()=>session?LS.get(uKey('wlogs'),[]):[];
+const pushWalletLog=item=>{if(!session)return;const a=getWalletLogs();a.unshift({t:Date.now(),...item});LS.set(uKey('wlogs'),a.slice(0,200))};
+
+function saveOrder(o){
+  if(!session)return;
+  const arr=getOrders();
+  const id=o.id||('#OD'+Date.now().toString(36).toUpperCase());
+  arr.unshift({id,service:o.service,package:o.package,total:Number(o.total)||0,status:'pending',t:Date.now()});
+  setOrders(arr);
+  if(o.total>0)pushWalletLog({delta:-Number(o.total),note:`Đặt đơn ${id}: ${o.service} (${o.package})`});
+}
+
+/* ========== MENU USER & DROPDOWN ========== */
+const navUser=$('navUser'),ddMenu=$('ddMenu');
+function closeMenu(){if(ddMenu)ddMenu.hidden=true;if(navUser)navUser.setAttribute('aria-expanded','false')}
+if(navUser)navUser.onclick=e=>{
+  e.stopPropagation();
+  const open=ddMenu.hidden;
+  ddMenu.hidden=!open;
+  navUser.setAttribute('aria-expanded',open);
+};
+document.addEventListener('click',e=>{if(ddMenu&&!ddMenu.hidden&&!e.target.closest('#userMenu'))closeMenu()});
+
+async function handleLogout(){
+  session=null;serverBalance=0;
+  persistSession(null,false);
+  try{if(window.firebaseAuth)await window.firebaseAuth.signOut(window.firebaseAuth.auth)}catch(e){}
+  closeMenu();authUI();
+  if(['#tai-khoan','#nap-the'].includes(location.hash))location.hash='hero';
+}
+$('dd-logout').onclick=handleLogout;
+$('ac-logout').onclick=handleLogout;
+$('dd-profile').onclick=()=>{closeMenu();location.hash='tai-khoan'};
+$('dd-card').onclick=()=>{closeMenu();location.hash='nap-the'};
+$('dd-bank').onclick=()=>{closeMenu();location.hash='nap-ngan-hang'};
+$('walletBtn').onclick=()=>location.hash='nap-the';
+$('navAdmin').onclick=()=>location.hash='quan-tri';
+
+/* ========== NẠP THẺ CÀO (#nap-the) & NGÂN HÀNG (#nap-ngan-hang) ========== */
+const TELCOS=[
+  {id:'VIETTEL',name:'Viettel',fee:20},
+  {id:'VINAPHONE',name:'Vinaphone',fee:20},
+  {id:'MOBIFONE',name:'Mobifone',fee:22},
+  {id:'ZING',name:'Zing',fee:18},
+  {id:'GARENA',name:'Garena',fee:18},
+  {id:'GATE',name:'Gate',fee:20},
+  {id:'VCOIN',name:'Vcoin',fee:20}
+];
+const AMOUNTS=[10000,20000,30000,50000,100000,200000,300000,500000,1000000];
+let selTelco=TELCOS[0],selAmt=50000,chPage=1;
+
+function renderCardForm(){
+  put('cd-telcos',TELCOS.map(t=>`<button type="button" class="cd-tile${t.id===selTelco.id?' on':''}" data-telco="${t.id}"><b>${t.name}</b><small>Phí ${t.fee}%</small><i class="tick">✓</i></button>`).join(''));
+  put('cd-amounts',AMOUNTS.map(a=>`<button type="button" class="cd-tile${a===selAmt?' on':''}" data-amt="${a}"><b>${fmt(a)}</b><small>Nhận ${fmt(Math.round(a*(100-selTelco.fee)/100))}</small><i class="tick">✓</i></button>`).join(''));
+  const net=Math.round(selAmt*(100-selTelco.fee)/100);
+  $('cd-s-telco').textContent=selTelco.name;
+  $('cd-s-amt').textContent=fmt(selAmt);
+  $('cd-s-fee').textContent=selTelco.fee+'%';
+  $('cd-s-net').textContent=fmt(net);
+}
+$('cd-telcos').addEventListener('click',e=>{const b=e.target.closest('[data-telco]');if(!b)return;selTelco=TELCOS.find(t=>t.id===b.dataset.telco)||TELCOS[0];renderCardForm()});
+$('cd-amounts').addEventListener('click',e=>{const b=e.target.closest('[data-amt]');if(!b)return;selAmt=+b.dataset.amt;renderCardForm()});
+renderCardForm();
+
+$('cardSubmit').onclick=async()=>{
+  if(!session){needLogin(()=>location.hash='nap-the','Bạn cần đăng nhập để nạp thẻ.');return}
+  const code=$('cardCode').value.replace(/\s+/g,''),serial=$('cardSerial').value.replace(/\s+/g,''),err=$('cardErr'),btn=$('cardSubmit');
+  err.textContent='';
+  if(!/^\d{8,20}$/.test(code)){err.textContent='Mã thẻ phải gồm 8–20 chữ số.';return}
+  if(!/^\d{8,20}$/.test(serial)){err.textContent='Số seri phải gồm 8–20 chữ số.';return}
+  btn.disabled=true;btn.textContent='Đang gửi thẻ...';
+  const net=Math.round(selAmt*(100-selTelco.fee)/100);
+  let txId='CD'+Date.now().toString(36).toUpperCase();
+  try{
+    if(wk('/card-submit')){
+      const r=await fetch(wk('/card-submit'),{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({account:session.username,telco:selTelco.id,amount:selAmt,fee:selTelco.fee,net,code,serial})
+      });
+      const j=await r.json().catch(()=>({}));
+      if(!r.ok||!j.ok)throw new Error(j.error||'Không gửi được thẻ.');
+      if(j.id)txId=j.id;
+    }
+    const arr=getCards();
+    arr.unshift({id:txId,telco:selTelco.name,amount:selAmt,net,status:'sent',t:Date.now()});
+    setCards(arr);
+    $('cardCode').value='';$('cardSerial').value='';
+    $('toast-id').textContent=txId;$('toast').hidden=false;
+    renderCardHistory();renderTicker();
+  }catch(ex){err.textContent=ex.message||'Lỗi gửi thẻ. Vui lòng thử lại.'}
+  btn.disabled=false;btn.textContent='Nạp thẻ';
+};
+$('toast-close').onclick=()=>$('toast').hidden=true;
+$('toast-copy').onclick=()=>navigator.clipboard&&navigator.clipboard.writeText($('toast-id').textContent);
+$('cd-histlink').onclick=()=>$('cd-history').scrollIntoView({behavior:'smooth'});
+
+function renderCardHistory(prefix=''){
+  const q=($(prefix+'ch-q')?.value||'').trim().toUpperCase();
+  const st=$(prefix+'ch-st')?.value||'';
+  const day=$(prefix+'ch-day')?.value||'';
+  const all=getCards().filter(x=>(!q||x.id.includes(q))&&(!st||x.status===st)&&sameDay(x.t,day));
+  const per=8,pages=Math.max(1,Math.ceil(all.length/per));
+  chPage=Math.min(Math.max(1,chPage),pages);
+  const slice=all.slice((chPage-1)*per,chPage*per);
+  const head=`<div class="ch-row ch-head"><b>Mã GD</b><b>Nhà mạng</b><b>Mệnh giá</b><b>Thực nhận</b><b>Trạng thái / Lúc</b></div>`;
+  const rows=slice.length?slice.map(x=>`<div class="ch-row"><b>${esc(x.id)}</b><span>${esc(x.telco)}</span><span>${fmt(x.amount)}</span><b style="color:var(--green)">${fmt(x.net)}</b><span><span class="st sent">Đã gửi</span><small style="display:block;color:var(--muted)">${fmtTime(x.t)}</small></span></div>`).join(''):`<p class="dd-empty" style="padding:14px 4px">Chưa có giao dịch nạp thẻ nào.</p>`;
+  put(prefix+'ch-table',head+rows);
+  const sum=all.reduce((s,x)=>s+(Number(x.amount)||0),0);
+  put(prefix+'ch-sum',`Tổng mệnh giá đã lọc: <b>${fmt(sum)}</b> (${all.length} thẻ)`);
+  put(prefix+'ch-page',`Trang ${chPage}/${pages}`);
+}
+$('ch-search').onclick=()=>{chPage=1;renderCardHistory('')};
+$('ch-reset').onclick=()=>{$('ch-q').value='';$('ch-st').value='';$('ch-day').value='';chPage=1;renderCardHistory('')};
+$('ch-prev').onclick=()=>{chPage--;renderCardHistory('')};
+$('ch-next').onclick=()=>{chPage++;renderCardHistory('')};
+
+/* Ngân hàng */
+$('bk-phone').textContent=CONFIG.zaloPhone||'0942062013';
+$('bk-link').href=CONFIG.zalo;
+$('bk-url').href=CONFIG.zalo;$('bk-url').textContent=CONFIG.zalo;
+$('bk-copy').onclick=()=>session&&navigator.clipboard&&navigator.clipboard.writeText(session.username);
+$('bk-loginbtn').onclick=()=>openAuth('login',true);
+
+/* ========== TRANG TÀI KHOẢN (#tai-khoan) ========== */
+let odFilter='',odPage=1,ohPage=1,wlPage=1,acChPage=1,spFilter='',spCat='order';
+const SP_CATS=['Đơn hàng','Nạp thẻ / Ví','Tài khoản','Khác'];
+
+function switchAcPanel(p){
+  document.querySelectorAll('.ac-item[data-p]').forEach(b=>b.classList.toggle('on',b.dataset.p===p));
+  document.querySelectorAll('.ac-panel').forEach(el=>el.hidden=el.id!=='ac-'+p);
+  if(p==='orders')renderMyOrders();
+  if(p==='orderhist')renderOrderHist();
+  if(p==='wallet')renderWalletLogs();
+  if(p==='cards'){acChPage=1;renderCardHistory('ac-')}
+  if(p==='support')renderSupport();
+}
+document.querySelectorAll('.ac-item[data-p]').forEach(b=>b.onclick=()=>switchAcPanel(b.dataset.p));
+document.querySelectorAll('.ac-back').forEach(b=>b.onclick=()=>switchAcPanel('info'));
+
+async function renderAccount(){
+  if(!session)return;
+  await refreshBalance();
+  const name=session.displayName||session.username;
+  $('ac-av').textContent=name[0].toUpperCase();
+  $('ac-name').textContent=name;
+  $('ac-bal-s').textContent=fmtBal(serverBalance);
+  $('pf-bal').textContent=fmtBal(serverBalance);
+  $('pf-user').textContent=session.username;
+  $('pf-email').value=session.email||'';
+  $('pf-phone').value=session.phone||'';
+  $('pf-name').value=session.fullname||session.displayName||'';
+  $('pf-rb').value=session.roblox||'';
+  $('pf-created').textContent=fmtTime(session.createdAt);
+  $('pf-last').textContent=fmtTime(session.lastLogin);
+  const cards=getCards(),orders=getOrders();
+  $('ac-sum').textContent=fmt(cards.reduce((s,x)=>s+(Number(x.amount)||0),0));
+  $('ac-cnt').textContent=String(orders.length);
+  $('sp-discord').href=CONFIG.discord;
+}
+
+/* Chỉnh sửa hồ sơ */
+function setPfEdit(on){
+  ['pf-email','pf-phone','pf-name','pf-rb','pf-pw'].forEach(id=>$(id).disabled=!on);
+  $('pf-actions').hidden=!on;
+  $('pf-edit').hidden=on;
+  if(!on)$('pf-pw').value='';
+}
+$('pf-edit').onclick=()=>setPfEdit(true);
+$('pf-cancel').onclick=()=>{setPfEdit(false);renderAccount();$('pf-msg').textContent=''};
+$('pf-eye').onclick=()=>{const i=$('pf-pw'),h=i.type==='password';i.type=h?'text':'password';$('pf-eye').textContent=h?'Ẩn':'Hiện'};
+$('pfForm').addEventListener('submit',async e=>{
+  e.preventDefault();if(!session)return;
+  const msg=$('pf-msg');msg.textContent='';
+  const email=$('pf-email').value.trim(),phone=$('pf-phone').value.trim(),fullname=$('pf-name').value.trim(),roblox=$('pf-rb').value.trim(),newPw=$('pf-pw').value;
+  if(email&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){msg.className='cpmsg bad';msg.textContent='Email không hợp lệ.';return}
+  if(roblox&&!/^[A-Za-z0-9_]{3,20}$/.test(roblox)){msg.className='cpmsg bad';msg.textContent='Username Roblox không hợp lệ.';return}
+  if(newPw&&newPw.length<8){msg.className='cpmsg bad';msg.textContent='Mật khẩu mới tối thiểu 8 ký tự.';return}
+  const users=LS.get('bb_users',{}),key=session.username.toLowerCase();
+  if(users[key]){
+    users[key].email=email;users[key].phone=phone;users[key].fullname=fullname;users[key].roblox=roblox;
+    if(newPw){
+      const salt=toHex(crypto.getRandomValues(new Uint8Array(16)));
+      const hash=await pbkdf2(newPw,salt,600000);
+      users[key].salt=salt;users[key].hash=hash;users[key].iterations=600000;
+      await serverRegister(session.username,email,salt,hash,{},false);
+    }
+    LS.set('bb_users',users);
+  }
+  session=sanitizeSession({...session,email,phone,fullname,roblox});
+  persistSession(session,!!LS.get('bb_remember',false));
+  setPfEdit(false);renderAccount();
+  msg.className='cpmsg ok';msg.textContent='Đã lưu thông tin cá nhân.';
+});
+
+/* Đơn hàng của tôi & Lịch sử đặt đơn */
+async function syncOrdersFromServer(){
+  if(!session||!wk('/my-orders'))return;
+  try{
+    const r=await fetch(wk('/my-orders'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({account:session.username})});
+    const j=await r.json().catch(()=>({}));
+    if(r.ok&&j.ok&&Array.isArray(j.orders)&&j.orders.length){
+      const mapped=j.orders.map(o=>({
+        id:'#'+o.id,
+        service:o.service,
+        package:o.package,
+        total:Number(o.total)||0,
+        status:o.status||'pending',
+        t:o.createdAt||Date.now()
+      }));
+      setOrders(mapped);
+    }
   }catch(e){}
 }
 
-/* ========== TRANG TÀI KHOẢN (#tai-khoan) — THÊM LỊCH SỬ NẠP THẺ & LỊCH SỬ ĐẶT ĐƠN ========== */
-const OD_ST={pending:['Chờ xử lý','#b45309'],processing:['Đang xử lý','#1d4ed8'],done:['Hoàn thành','#15803d'],cancel:['Đã hủy','#b91c1c']};
-const CH_ST={sent:'Đã gửi'};
-const dayOf=t=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
-const dtf=t=>t?new Date(t).toLocaleString('vi-VN',{dateStyle:'short',timeStyle:'short'}):'—';
-const pg={od:{p:1,f:''},oh:{p:1},wl:{p:1,d:''},ch:{p:1},sp:{f:''}};
-const pgBar=(k,pages)=>{$(k+'-page').textContent='Trang '+pg[k].p+'/'+pages;$(k+'-prev').disabled=pg[k].p<=1;$(k+'-next').disabled=pg[k].p>=pages};
-const slice5=(k,all)=>{const pages=Math.max(1,Math.ceil(all.length/5));pg[k].p=Math.min(Math.max(1,pg[k].p),pages);pgBar(k,pages);return all.slice((pg[k].p-1)*5,pg[k].p*5)};
-const emptyBox=t=>`<div class="dd-empty" style="padding:14px 0">${t}</div>`;
-function acPanel(k){
-  ['info','orders','orderhist','wallet','cards','support'].forEach(x=>{$('ac-'+x).hidden=x!==k});
-  document.querySelectorAll('.ac-item[data-p]').forEach(b=>b.classList.toggle('on',b.dataset.p===k));
-  if(k==='orders')odRender();
-  if(k==='orderhist')ohRender();
-  if(k==='wallet')wlRender();
-  if(k==='cards')acChRender();
-  if(k==='support'){spView(false);spRender()}
+async function renderMyOrders(){
+  await syncOrdersFromServer();
+  const chips=[['','Tất cả'],['pending','Chờ xử lý'],['processing','Đang xử lý'],['done','Hoàn thành'],['cancel','Đã hủy']];
+  put('od-chips',chips.map(([v,l])=>`<button type="button" class="chip${odFilter===v?' on':''}" data-st="${v}">${l}</button>`).join(''));
+  const all=getOrders().filter(o=>!odFilter||o.status===odFilter);
+  const per=6,pages=Math.max(1,Math.ceil(all.length/per));
+  odPage=Math.min(Math.max(1,odPage),pages);
+  const slice=all.slice((odPage-1)*per,odPage*per);
+  put('od-list',slice.length?slice.map(o=>`<div class="od-row"><div><b>${esc(o.service)} — ${esc(o.package)}</b><small>${esc(o.id)} · ${fmtTime(o.t)}</small></div><div class="od-r"><b>${fmt(o.total)}</b><span class="st">${ST_ORDER[o.status]||o.status}</span></div></div>`).join(''):`<p class="dd-empty">Không có đơn hàng nào.</p>`);
+  put('od-page',`Trang ${odPage}/${pages}`);
 }
-document.querySelectorAll('.ac-item[data-p]').forEach(b=>b.onclick=()=>acPanel(b.dataset.p));
-document.querySelectorAll('.ac-back').forEach(b=>b.onclick=()=>acPanel('info'));
-$('ac-logout').onclick=()=>$('dd-logout').click();
+$('od-chips').addEventListener('click',e=>{const b=e.target.closest('[data-st]');if(!b)return;odFilter=b.dataset.st;odPage=1;renderMyOrders()});
+$('od-prev').onclick=()=>{odPage--;renderMyOrders()};
+$('od-next').onclick=()=>{odPage++;renderMyOrders()};
 
-function pfEdit(on){['pf-email','pf-phone','pf-name','pf-rb','pf-pw'].forEach(i=>{$(i).disabled=!on});$('pf-edit').hidden=on;$('pf-actions').hidden=!on;$('pf-msg').textContent='';$('pf-pw').type='password';$('pf-eye').textContent='Hiện'}
-function pfFill(){
-  const u=session,cs=LS.get(cardKey(),[]),os=LS.get(ordKey(),[]);
-  $('ac-av').textContent=u.username[0].toUpperCase();$('ac-name').textContent=u.username;$('ac-bal-s').textContent=fmtBal(u.balance);$('pf-bal').textContent=fmtBal(u.balance);
-  $('ac-sum').textContent=fmt(cs.reduce((n,o)=>n+(Number(o.amount)||0),0));$('ac-cnt').textContent=os.length;
-  $('pf-user').textContent=u.username;$('pf-email').value=u.email||'';$('pf-phone').value=u.phone||'';$('pf-name').value=u.fullname||'';$('pf-rb').value=u.roblox||'';
-  $('pf-pw').value='';$('pf-created').textContent=dtf(u.createdAt);$('pf-last').textContent=dtf(u.lastLogin);pfEdit(false);
-}
-$('pf-edit').onclick=()=>pfEdit(true);$('pf-cancel').onclick=pfFill;
-$('pf-eye').onclick=()=>{const i=$('pf-pw'),h=i.type==='password';i.type=h?'text':'password';$('pf-eye').textContent=h?'Ẩn':'Hiện'};
-$('pfForm').addEventListener('submit',async e=>{
-  e.preventDefault();const m=$('pf-msg'),say=(t,ok)=>{m.textContent=t;m.className='cpmsg'+(ok?' ok':' bad')};
-  const f={email:$('pf-email').value.trim().toLowerCase(),phone:$('pf-phone').value.trim(),fullname:$('pf-name').value.trim(),roblox:$('pf-rb').value.trim(),password:$('pf-pw').value};
-  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.email))return say('Email không hợp lệ.');
-  if(f.phone&&!/^[0-9+\s]{8,15}$/.test(f.phone))return say('Số điện thoại không hợp lệ.');
-  if(f.roblox&&!/^[A-Za-z0-9_]{3,20}$/.test(f.roblox))return say('Username Roblox không hợp lệ.');
-  if(f.password&&f.password.length<8)return say('Mật khẩu mới tối thiểu 8 ký tự.');
-  try{
-    if(!CONFIG.authEndpoint){
-      const us=LS.get('bb_users',{}),u=us[session.username.toLowerCase()];
-      if(u){
-        if(Object.values(us).some(x=>x!==u&&x.email===f.email))throw new Error('Email đã được dùng.');
-        if(f.password){if(!(window.crypto&&crypto.subtle))throw new Error('Trình duyệt không hỗ trợ mã hóa mật khẩu.');u.salt=toHex(crypto.getRandomValues(new Uint8Array(16)));u.hash=await pbkdf2(f.password,u.salt)}
-        Object.assign(u,{email:f.email,phone:f.phone,fullname:f.fullname,roblox:f.roblox});LS.set('bb_users',us);
-      }
-    }else if(f.password)throw new Error('Đổi mật khẩu cần backend hỗ trợ (chưa có).');
-    if(f.email!==session.email)serverRegister(session.username,f.email,false);
-    Object.assign(session,{email:f.email,phone:f.phone,fullname:f.fullname,roblox:f.roblox});LS.set('bb_session',session);
-    pfFill();say('Đã lưu thông tin.',true);
-  }catch(ex){say(ex.message)}
-});
-
-function odRender(){
-  const all=LS.get(ordKey(),[]).filter(o=>!pg.od.f||(o.status||'pending')===pg.od.f);
-  $('od-chips').innerHTML=[['','Tất cả'],...Object.entries(OD_ST).map(([k,v])=>[k,v[0]])].map(([k,l])=>`<button type="button" class="chip${pg.od.f===k?' on':''}" data-f="${k}">${l}</button>`).join('');
-  const rows=slice5('od',all);
-  $('od-list').innerHTML=rows.length?rows.map(o=>{const st=OD_ST[o.status||'pending']||[o.status,'#c2410c'];return `<div class="od-row"><div><b>${esc(o.id||'—')}</b><small>${dtf(o.t)} · ${esc(o.service)} – ${esc(o.package)}</small></div><div class="od-r"><b>${fmt(Number(o.total)||0)}</b><span class="st" style="color:${st[1]}">● ${esc(st[0])}</span></div></div>`}).join(''):emptyBox('Chưa có đơn nào.');
-}
-$('od-chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;pg.od.f=b.dataset.f;pg.od.p=1;odRender()});
-$('od-prev').onclick=()=>{pg.od.p--;odRender()};$('od-next').onclick=()=>{pg.od.p++;odRender()};
-
-/* -- MỚI: Lịch sử đặt đơn (#ac-orderhist) -- */
-function ohRender(){
+function renderOrderHist(){
   const q=$('oh-q').value.trim().toLowerCase(),st=$('oh-st').value,day=$('oh-day').value;
-  const all=LS.get(ordKey(),[]).filter(o=>{
-    const hay=(String(o.id||'')+' '+String(o.service||'')+' '+String(o.package||'')).toLowerCase();
-    return (!q||hay.includes(q))&&(!st||(o.status||'pending')===st)&&(!day||dayOf(o.t)===day);
-  });
-  const rows=slice5('oh',all);
-  $('oh-table').innerHTML=rows.length
-    ?'<div class="ch-row ch-row6 ch-head"><span>Mã đơn</span><span>Thời gian</span><span>Dịch vụ</span><span>Gói</span><span>Tổng tiền</span><span>Trạng thái</span></div>'+rows.map(o=>{const s=OD_ST[o.status||'pending']||[o.status,'#c2410c'];return `<div class="ch-row ch-row6"><b>${esc(o.id||'—')}</b><span>${dtf(o.t)}</span><span>${esc(o.service||'—')}</span><span>${esc(o.package||'—')}</span><span>${fmt(Number(o.total)||0)}</span><span class="st" style="color:${s[1]};border-color:${s[1]}">${esc(s[0])}</span></div>`}).join('')
-    :emptyBox('Chưa có lịch sử đặt đơn phù hợp.');
-  $('oh-sum').textContent='Tổng: '+all.length+' đơn | Tổng tiền: '+fmt(all.reduce((n,o)=>n+(Number(o.total)||0),0));
+  const all=getOrders().filter(o=>(!q||(o.id+o.service+o.package).toLowerCase().includes(q))&&(!st||o.status===st)&&sameDay(o.t,day));
+  const per=8,pages=Math.max(1,Math.ceil(all.length/per));
+  ohPage=Math.min(Math.max(1,ohPage),pages);
+  const slice=all.slice((ohPage-1)*per,ohPage*per);
+  const head=`<div class="ch-row ch-row6 ch-head"><b>Mã đơn</b><b>Dịch vụ</b><b>Gói</b><b>Thành tiền</b><b>Trạng thái</b><b>Thời gian</b></div>`;
+  const rows=slice.length?slice.map(o=>`<div class="ch-row ch-row6"><b>${esc(o.id)}</b><span>${esc(o.service)}</span><span>${esc(o.package)}</span><b>${fmt(o.total)}</b><span>${ST_ORDER[o.status]||o.status}</span><small>${fmtTime(o.t)}</small></div>`).join(''):`<p class="dd-empty" style="padding:14px 4px">Không có đơn nào khớp bộ lọc.</p>`;
+  put('oh-table',head+rows);
+  put('oh-sum',`Tổng tiền: <b>${fmt(all.reduce((s,o)=>s+(Number(o.total)||0),0))}</b> (${all.length} đơn)`);
+  put('oh-page',`Trang ${ohPage}/${pages}`);
 }
-$('oh-search').onclick=()=>{pg.oh.p=1;ohRender()};
-$('oh-reset').onclick=()=>{$('oh-q').value='';$('oh-st').value='';$('oh-day').value='';pg.oh.p=1;ohRender()};
-$('oh-prev').onclick=()=>{pg.oh.p--;ohRender()};$('oh-next').onclick=()=>{pg.oh.p++;ohRender()};
-$('oh-q').addEventListener('keydown',e=>{if(e.key==='Enter')$('oh-search').click()});
+$('oh-search').onclick=()=>{ohPage=1;renderOrderHist()};
+$('oh-reset').onclick=()=>{$('oh-q').value='';$('oh-st').value='';$('oh-day').value='';ohPage=1;renderOrderHist()};
+$('oh-prev').onclick=()=>{ohPage--;renderOrderHist()};
+$('oh-next').onclick=()=>{ohPage++;renderOrderHist()};
 
-/* -- MỚI: Lịch sử nạp thẻ trong Tài khoản (#ac-cards) -- */
-function acChRender(){
-  const q=$('ac-ch-q').value.trim().toLowerCase(),st=$('ac-ch-st').value,day=$('ac-ch-day').value;
-  const all=LS.get(cardKey(),[]).filter(o=>(!q||String(o.id).toLowerCase().includes(q))&&(!st||(o.status||'sent')===st)&&(!day||dayOf(o.t)===day));
-  const rows=slice5('ch',all);
-  $('ac-ch-table').innerHTML=rows.length
-    ?'<div class="ch-row ch-head"><span>Mã giao dịch</span><span>Thời gian</span><span>Nhà mạng</span><span>Mệnh giá</span><span>Trạng thái</span></div>'+rows.map(o=>`<div class="ch-row"><b>${esc(o.id)}</b><span>${dtf(o.t)}</span><span>${esc(o.telco)}</span><span>${fmt(Number(o.amount)||0)}</span><span class="st ${esc(o.status||'sent')}">${esc(CH_ST[o.status||'sent']||o.status)}</span></div>`).join('')
-    :emptyBox('Chưa có lịch sử nạp thẻ nào.');
-  $('ac-ch-sum').textContent='Đã gửi: '+all.length+' thẻ | Tổng mệnh giá: '+fmt(all.reduce((n,o)=>n+(Number(o.amount)||0),0));
+/* Biến động số dư */
+function renderWalletLogs(){
+  const day=$('wl-day').value;
+  const all=getWalletLogs().filter(x=>sameDay(x.t,day));
+  const per=8,pages=Math.max(1,Math.ceil(all.length/per));
+  wlPage=Math.min(Math.max(1,wlPage),pages);
+  const slice=all.slice((wlPage-1)*per,wlPage*per);
+  put('wl-list',slice.length?slice.map(x=>{const pos=x.delta>=0;return `<div class="od-row"><div style="display:flex;gap:12px;align-items:center"><span class="wl-ic ${pos?'wl-in':'wl-out'}">${pos?'＋':'－'}</span><div><b>${esc(x.note||'Giao dịch')}</b><small>${fmtTime(x.t)}</small></div></div><b style="color:${pos?'var(--green)':'var(--fire)'}">${pos?'+':''}${fmt(x.delta)}</b></div>`}).join(''):`<p class="dd-empty">Chưa có biến động số dư nào.</p>`);
+  put('wl-page',`Trang ${wlPage}/${pages}`);
 }
-$('ac-ch-search').onclick=()=>{pg.ch.p=1;acChRender()};
-$('ac-ch-reset').onclick=()=>{$('ac-ch-q').value='';$('ac-ch-st').value='';$('ac-ch-day').value='';pg.ch.p=1;acChRender()};
-$('ac-ch-prev').onclick=()=>{pg.ch.p--;acChRender()};$('ac-ch-next').onclick=()=>{pg.ch.p++;acChRender()};
-$('ac-ch-q').addEventListener('keydown',e=>{if(e.key==='Enter')$('ac-ch-search').click()});
+$('wl-go').onclick=()=>{wlPage=1;renderWalletLogs()};
+$('wl-reset').onclick=()=>{$('wl-day').value='';wlPage=1;renderWalletLogs()};
+$('wl-prev').onclick=()=>{wlPage--;renderWalletLogs()};
+$('wl-next').onclick=()=>{wlPage++;renderWalletLogs()};
 
-function wlRender(){
-  const ev=[...LS.get(cardKey(),[]).map(o=>({t:o.t,in:1,title:'Nạp thẻ cào '+o.telco+' – mã '+o.id,amt:o.amount,note:'Mệnh giá'})),
-            ...LS.get(ordKey(),[]).map(o=>({t:o.t,in:0,title:'Đặt cày thuê '+(o.id||'')+': '+o.service+' – '+o.package,amt:o.total,note:'Tổng đơn'}))]
-    .sort((a,b)=>b.t-a.t).filter(x=>!pg.wl.d||dayOf(x.t)===pg.wl.d);
-  const rows=slice5('wl',ev);
-  $('wl-list').innerHTML=rows.length?rows.map(x=>`<div class="od-row"><div style="display:flex;gap:12px;align-items:center"><span class="wl-ic ${x.in?'wl-in':'wl-out'}">${x.in?'↙':'↗'}</span><div><b>${esc(x.title)}</b><small>${dtf(x.t)}</small></div></div><div class="od-r"><b>${fmt(Number(x.amt)||0)}</b><small>${x.note}</small></div></div>`).join(''):emptyBox('Chưa có giao dịch nào.');
+/* Yêu cầu hỗ trợ */
+const getTickets=()=>session?LS.get(uKey('tickets'),[]):[];
+const setTickets=arr=>{if(session)LS.set(uKey('tickets'),arr)};
+function renderSupport(){
+  $('sp-listview').hidden=false;$('sp-form').hidden=true;
+  put('sp-chips',[['','Tất cả'],['open','Đang mở'],['closed','Đã đóng']].map(([v,l])=>`<button type="button" class="chip${spFilter===v?' on':''}" data-sp="${v}">${l}</button>`).join(''));
+  const list=getTickets().filter(t=>!spFilter||t.status===spFilter);
+  put('sp-list',list.length?list.map(t=>`<div class="od-row"><div><b>${esc(t.title)}</b><small>${esc(t.cat)} · ${fmtTime(t.t)}</small><p style="margin-top:6px;color:var(--muted);font-size:.9rem">${esc(t.msg)}</p>${t.reply?`<p style="margin-top:6px;color:var(--green);font-size:.9rem"><b>Shop phản hồi:</b> ${esc(t.reply)}</p>`:''}</div><span class="st">${t.status==='closed'?'Đã đóng':'Đang mở'}</span></div>`).join(''):`<p class="dd-empty">Bạn chưa gửi yêu cầu hỗ trợ nào.</p>`);
 }
-$('wl-go').onclick=()=>{pg.wl.d=$('wl-day').value;pg.wl.p=1;wlRender()};
-$('wl-reset').onclick=()=>{$('wl-day').value='';pg.wl.d='';pg.wl.p=1;wlRender()};
-$('wl-prev').onclick=()=>{pg.wl.p--;wlRender()};$('wl-next').onclick=()=>{pg.wl.p++;wlRender()};
-
-/* -- Yêu cầu hỗ trợ -> chuyển vào trang Admin -- */
-const SP_CATS=[['Nạp tiền',''],['Tài khoản',''],['Đơn hàng',''],['Khác','']];let spCat='Khác';
-const spKey=()=>'bb_tickets_'+session.username.toLowerCase();
-const ADMIN_TK_KEY='bb_admin_tickets';
-function spView(showForm){
-  $('sp-form').hidden=!showForm;$('sp-listview').hidden=showForm;
-  $('sp-h').textContent=showForm?'Tạo yêu cầu hỗ trợ':'Yêu cầu hỗ trợ';
-  if(showForm){$('sp-ok').hidden=true;$('sp-title').value='';$('sp-msg').value='';$('sp-err').textContent='';spCat='Khác';spCheck()}
-}
-function spRender(){
-  const all=LS.get(spKey(),[]);
-  $('sp-chips').innerHTML=[['','Tất cả',all.length],['open','Đang mở',all.filter(x=>x.status==='open').length]].map(([k,l,n])=>`<button type="button" class="chip${pg.sp.f===k?' on':''}" data-f="${k}">${l} <small>${n}</small></button>`).join('');
-  const rows=all.filter(x=>!pg.sp.f||x.status===pg.sp.f).slice(0,10);
-  $('sp-list').innerHTML=rows.length?rows.map(x=>`<div class="od-row"><div><b>${esc(x.title)}</b><small>${esc(x.id)} · ${esc(x.cat)} · ${dtf(x.t)}</small></div><span class="st" style="color:${x.status==='closed'?'#6b675f':'#b45309'}">● ${x.status==='closed'?'Đã đóng':'Đang mở'}</span></div>`).join(''):emptyBox('Chưa có yêu cầu hỗ trợ nào.');
-}
-function spCheck(){
-  $('sp-cats').innerHTML=SP_CATS.map(([n,i])=>`<button type="button" class="cd-tile${spCat===n?' on':''}" data-v="${n}"><b>${i} ${n}</b></button>`).join('');
-  const n=$('sp-msg').value.trim().length;$('sp-count').textContent='Tối thiểu 10 ký tự ('+n+'/10)';$('sp-send').disabled=!($('sp-title').value.trim()&&n>=10);
-}
-$('sp-chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;pg.sp.f=b.dataset.f;spRender()});
-$('sp-cats').addEventListener('click',e=>{const b=e.target.closest('.cd-tile');if(!b)return;spCat=b.dataset.v;spCheck()});
-$('sp-title').addEventListener('input',spCheck);$('sp-msg').addEventListener('input',spCheck);
-$('sp-new').onclick=()=>spView(true);$('sp-back').onclick=$('sp-cancel').onclick=()=>spView(false);
+$('sp-chips').addEventListener('click',e=>{const b=e.target.closest('[data-sp]');if(!b)return;spFilter=b.dataset.sp;renderSupport()});
+$('sp-new').onclick=()=>{
+  $('sp-listview').hidden=true;$('sp-form').hidden=false;$('sp-ok').hidden=true;$('sp-err').textContent='';
+  put('sp-cats',SP_CATS.map(c=>`<button type="button" class="cd-tile${spCat===c?' on':''}" data-cat="${c}"><b>${c}</b><i class="tick">✓</i></button>`).join(''));
+  $('sp-count').textContent='0/1000';
+};
+$('sp-cats').addEventListener('click',e=>{const b=e.target.closest('[data-cat]');if(!b)return;spCat=b.dataset.cat;$('sp-new').click()});
+$('sp-back').onclick=$('sp-cancel').onclick=renderSupport;
+const checkSpBtn=()=>{$('sp-send').disabled=!($('sp-title').value.trim()&&$('sp-msg').value.trim())};
+$('sp-title').oninput=checkSpBtn;
+$('sp-msg').oninput=()=>{checkSpBtn();$('sp-count').textContent=$('sp-msg').value.length+'/1000'};
 $('sp-form').addEventListener('submit',async e=>{
-  e.preventDefault();const err=$('sp-err'),btn=$('sp-send');err.textContent='';err.className='cpmsg bad';
-  if(!endpointFor('/ticket-create')){err.textContent='Form chưa kết nối nơi nhận yêu cầu. Vui lòng nhắn shop qua Discord hoặc Zalo.';return}
-  const t={id:'HT'+Date.now().toString().slice(-7),title:$('sp-title').value.trim(),cat:spCat,msg:$('sp-msg').value.trim(),t:Date.now(),status:'open'};
-  btn.disabled=true;btn.textContent='Đang gửi...';
+  e.preventDefault();if(!session)return;
+  const title=$('sp-title').value.trim(),msg=$('sp-msg').value.trim(),btn=$('sp-send');
+  if(!title||!msg)return;
+  btn.disabled=true;
   try{
-    const r=await fetch(endpointFor('/ticket-create'),{
-      method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},
-      body:JSON.stringify({type:'support',ticket:'#'+t.id,account:session.username,category:t.cat,subject:t.title,message:t.msg,...(session.token?{token:session.token}:{})})
-    });
-    const rj=await r.json().catch(()=>({}));
-    if(!r.ok||rj.ok===false)throw new Error(rj.error||('HTTP '+r.status));
-    const serverId=String(rj.id||t.id);
-    const custList=LS.get(spKey(),[]);
-    custList.unshift({id:'#'+serverId,title:t.title,cat:t.cat,t:t.t,status:'open'});
-    LS.set(spKey(),custList.slice(0,50));
-    // Đẩy ngay thông báo yêu cầu mới vào kho Admin để trang #quan-tri nhận liền
-    const adList=LS.get(ADMIN_TK_KEY,[]);
-    adList.unshift({id:serverId,account:session.username,category:t.cat,subject:t.title,message:t.msg,createdAt:t.t,status:'open',isNew:true});
-    LS.set(ADMIN_TK_KEY,adList.slice(0,100));
-    spView(false);pg.sp.f='';spRender();
-    const okEl=$('sp-ok');okEl.textContent='Đã gửi yêu cầu hỗ trợ (#'+serverId+'). Yêu cầu đã được chuyển vào trang Quản trị.';okEl.hidden=false;
-    if(adminToken)loadAdmin();
-  }catch(ex){
-    err.textContent=ex instanceof TypeError?'Không kết nối được máy chủ. Vui lòng thử lại hoặc nhắn Discord/Zalo.':(ex.message||'Gửi yêu cầu không thành công.');
-  }
-  btn.textContent='Gửi yêu cầu';spCheck();
+    if(wk('/ticket-create')){
+      await fetch(wk('/ticket-create'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({account:session.username,title,cat:spCat,msg})});
+    }
+    const arr=getTickets();
+    arr.unshift({id:'TK'+Date.now().toString(36).toUpperCase(),title,cat:spCat,msg,status:'open',t:Date.now()});
+    setTickets(arr);
+    $('sp-title').value='';$('sp-msg').value='';
+    $('sp-ok').textContent='Đã gửi yêu cầu hỗ trợ.';$('sp-ok').hidden=false;
+    renderSupport();
+  }catch(ex){$('sp-err').textContent='Không gửi được yêu cầu.'}
+  btn.disabled=false;
 });
-{const d=CONFIG.discord||CONFIG.zalo,a=$('sp-discord');if(d)a.href=d;else a.hidden=true}
-function accountEnter(){pfFill();acPanel('info')}
 
 /* ========== TRANG QUẢN TRỊ (#quan-tri) ========== */
-let adData={orders:[],tickets:[],coupons:[],credits:[]},adTab='orders';
-const adMsg=(t,ok)=>{const m=$('ad-msg');m.textContent=t||'';m.className='cpmsg'+(t?(ok?' ok':' bad'):'')};
-function adminLogout(){
-  adminToken='';try{sessionStorage.removeItem('bb_admin')}catch(e){}
-  if(session&&session.isAdmin){session=null;LS.del('bb_session');authUI()}
-  adData={orders:[],tickets:[],coupons:[],credits:[]};adminUI();
-  if(location.hash==='#quan-tri')location.hash='#hero';
-}
-async function adReq(path,opt={}){
-  const r=await fetch(wk(path),{...opt,headers:{'Authorization':'Bearer '+adminToken,...(opt.body?{'Content-Type':'application/json'}:{})}});
-  let j=null;
-  try{j=await r.json()}catch(e){throw new Error('Máy chủ trả về lỗi không xác định')}
-  if(r.status===401){adminLogout();throw new Error('Token không đúng hoặc đã hết hiệu lực. Hãy đăng nhập admin lại.')}
-  if(!r.ok||!j||!j.ok)throw new Error((j&&j.error)||('Lỗi '+r.status));
+let adData={orders:[],tickets:[],coupons:[],users:[],credits:[]};
+async function adminFetch(path,body){
+  if(!adminToken||!WORKER_URL)throw new Error('Chưa đăng nhập admin.');
+  const r=await fetch(WORKER_URL+path,{
+    method:'POST',
+    headers:{'Authorization':'Bearer '+adminToken,'Content-Type':'application/json'},
+    body:JSON.stringify(body||{})
+  });
+  const j=await r.json().catch(()=>({}));
+  if(r.status===401){
+    adminToken='';try{sessionStorage.removeItem('bb_admin')}catch(e){}
+    adminUI();location.hash='hero';
+    throw new Error('Phiên admin đã hết hạn.');
+  }
+  if(!r.ok||!j.ok)throw new Error(j.error||('Lỗi máy chủ '+r.status));
   return j;
 }
-function mergeTickets(serverList){
-  const local=LS.get(ADMIN_TK_KEY,[]),map=new Map();
-  (serverList||[]).forEach(t=>map.set(String(t.id),t));
-  local.forEach(t=>{if(!map.has(String(t.id)))map.set(String(t.id),t)});
-  return [...map.values()].sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
-}
-async function loadAdmin(){
-  if(!adminToken)return;adMsg('Đang tải...',true);
+
+async function loadAdminAll(){
+  const msg=$('ad-msg');msg.textContent='Đang tải dữ liệu...';
   try{
-    const [o,t,c,cr]=await Promise.all([adReq('/admin-orders'),adReq('/admin-tickets'),adReq('/coupon-list'),adReq('/admin-credits')]);
-    adData={orders:o.orders||[],tickets:mergeTickets(t.tickets),coupons:c.coupons||[],credits:cr.credits||[]};
-    adMsg('');adRender();
-  }catch(e){
-    adData.tickets=mergeTickets(adData.tickets);adRender();
-    adMsg(e instanceof TypeError?'Không kết nối được máy chủ. Kiểm tra mạng hoặc thử lại sau.':e.message,false);
-  }
+    const [oRes,tRes,cRes,uRes]=await Promise.all([
+      adminFetch('/admin-orders'),
+      adminFetch('/admin-tickets'),
+      adminFetch('/admin-coupons'),
+      adminFetch('/admin-users')
+    ]);
+    adData.orders=oRes.orders||[];
+    adData.tickets=tRes.tickets||[];
+    adData.coupons=cRes.coupons||[];
+    adData.users=uRes.users||[];
+    adData.credits=uRes.credits||[];
+    $('ad-n1').textContent=adData.orders.length;
+    $('ad-n2').textContent=adData.tickets.length;
+    $('ad-n3').textContent=adData.coupons.length;
+    $('ad-n4').textContent=adData.users.length;
+    renderAdminOrders();renderAdminTickets();renderAdminCoupons();renderAdminUsers();renderAdminCredits();
+    msg.textContent='';
+  }catch(ex){msg.className='cpmsg bad';msg.textContent=ex.message}
 }
-function adRender(){
-  $('ad-n1').textContent=adData.orders.length;
-  $('ad-n2').textContent=adData.tickets.length;
-  $('ad-n3').textContent=adData.coupons.length;
-  ['orders','tickets','coupons','credit'].forEach(k=>{$('ad-'+k).hidden=k!==adTab});
-  $('cr-list').innerHTML=(adData.credits||[]).length?adData.credits.map(c=>`<div class="od-row"><div><b>${esc(c.username)}</b><small>${dtf(c.createdAt)} · ${esc(c.note||'không ghi chú')} · mã ${esc(c.id)}</small></div><div class="od-r"><b style="color:var(--green)">+${fmt(Number(c.amount)||0)}</b><small>Số dư: ${fmt(Number(c.newBal)||0)}</small></div></div>`).join(''):emptyBox('Chưa có lần cộng tiền nào.');
-  document.querySelectorAll('#ad-tabs .chip[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===adTab));
+
+function renderAdminOrders(){
   const q=$('ad-q').value.trim().toLowerCase(),st=$('ad-st').value;
-  const os=adData.orders.filter(o=>(!st||o.status===st)&&(!q||[o.id,o.account,o.username].some(v=>String(v).toLowerCase().includes(q))));
-  $('ad-olist').innerHTML=os.length?os.map(o=>{const s=OD_ST[o.status]||[o.status,'#c2410c'];return `<div class="ac-card glass" style="border-color:${s[1]}">
-    <div class="ac-head"><div><b>#${esc(o.id)}</b> <span class="st" style="color:${s[1]}">● ${esc(s[0])}</span><small style="display:block;color:var(--muted)">${dtf(o.createdAt)}</small></div><b style="color:var(--green);font-size:1.1rem">${fmt(Number(o.total)||0)}</b></div>
-    <p>Khách: <b>${esc(o.account)}</b> · Roblox: <b>${esc(o.username)}</b></p><p>${esc(o.service)} – ${esc(o.package)}</p>
-    ${o.coupon?`<p style="color:var(--muted)">Mã ${esc(o.coupon)}: giảm ${fmt(Number(o.discount)||0)} (gốc ${fmt(Number(o.subtotal)||0)})</p>`:''}${o.note?`<p style="color:var(--muted)">${esc(o.note)}</p>`:''}
-    <div class="chips" style="margin:10px 0 0">${Object.entries(OD_ST).filter(([k])=>k!==o.status).map(([k,v])=>`<button type="button" class="chip" data-ost="${k}" data-id="${esc(o.id)}">${v[0]}</button>`).join('')}<button type="button" class="chip" data-cred="${esc(o.id)}">Chép thông tin đăng nhập (đã mã hóa)</button></div></div>`}).join(''):emptyBox('Chưa có đơn nào.');
-  $('ad-tlist').innerHTML=adData.tickets.length?adData.tickets.map(t=>`<div class="ac-card glass"><div class="ac-head"><div><b>${esc(t.subject)}</b>${t.isNew?'<span class="badge-new">Mới</span>':''}<small style="display:block;color:var(--muted)">#${esc(t.id)} · ${esc(t.category)} · ${esc(t.account)} · ${dtf(t.createdAt)}</small></div><span class="st" style="color:${t.status==='open'?'#b45309':'#6b675f'}">● ${t.status==='open'?'Đang mở':'Đã đóng'}</span></div><p style="white-space:pre-wrap;margin-bottom:10px">${esc(t.message)}</p><button type="button" class="chip" data-tst="${t.status==='open'?'closed':'open'}" data-id="${esc(t.id)}">${t.status==='open'?'Đóng yêu cầu':'Mở lại'}</button></div>`).join(''):emptyBox('Chưa có yêu cầu hỗ trợ nào.');
-  $('ad-clist').innerHTML=adData.coupons.length?adData.coupons.map(c=>`<div class="od-row"><div><b>${esc(c.code)}</b><small>${c.type==='percent'?'Giảm '+c.value+'%':'Giảm '+fmt(c.value)} · tối thiểu ${fmt(c.min||0)} · ${c.expires?'hết hạn '+esc(c.expires):'không hết hạn'} · đã dùng ${c.used||0}/${c.maxUses>0?c.maxUses:'∞'}</small></div><button type="button" class="chip" data-cdel="${esc(c.code)}">Xóa</button></div>`).join(''):emptyBox('Chưa có mã giảm giá nào.');
+  const list=adData.orders.filter(o=>(!q||(o.id+o.account+o.username+o.service).toLowerCase().includes(q))&&(!st||o.status===st));
+  put('ad-olist',list.length?list.map(o=>`<div class="ac-card glass"><div class="ac-head"><b>#${esc(o.id)} · ${esc(o.service)} (${esc(o.package)})</b><select data-oid="${esc(o.id)}" class="ad-ost" style="width:auto;padding:6px 10px">${Object.entries(ST_ORDER).map(([k,v])=>`<option value="${k}"${o.status===k?' selected':''}>${v}</option>`).join('')}</select></div><p style="color:var(--muted);font-size:.9rem">Khách: <b>${esc(o.account)}</b> · Roblox: <b>${esc(o.username)}</b> · Tiền: <b style="color:var(--green)">${fmt(o.total)}</b> · ${fmtTime(o.createdAt)}</p>${o.note?`<p style="margin-top:6px">Ghi chú: ${esc(o.note)}</p>`:''}<details style="margin-top:8px"><summary style="cursor:pointer;color:var(--accent);font-weight:600">Dữ liệu đăng nhập đã mã hóa</summary><pre style="margin-top:6px;padding:10px;background:var(--soft);border-radius:8px;overflow:auto;font-size:.78rem">${esc(JSON.stringify(o.credentials,null,2))}</pre></details></div>`).join(''):`<p class="dd-empty">Không có đơn hàng nào.</p>`);
 }
-$('ad-tabs').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;if(b.id==='ad-reload'){loadAdmin();return}adTab=b.dataset.t;adRender()});
-$('ad-q').addEventListener('input',adRender);$('ad-st').addEventListener('change',adRender);
-$('view-admin').addEventListener('click',async e=>{
-  const b=e.target.closest('[data-ost],[data-tst],[data-cred],[data-cdel]');if(!b)return;
+$('ad-q').oninput=renderAdminOrders;
+$('ad-st').onchange=renderAdminOrders;
+$('ad-olist').addEventListener('change',async e=>{
+  const s=e.target.closest('.ad-ost');if(!s)return;
   try{
-    if(b.dataset.ost){await adReq('/order-status',{method:'POST',body:JSON.stringify({id:b.dataset.id,status:b.dataset.ost})});await loadAdmin()}
-    else if(b.dataset.tst){
-      const id=b.dataset.id,st=b.dataset.tst;
-      const local=LS.get(ADMIN_TK_KEY,[]).map(t=>String(t.id)===String(id)?{...t,status:st,isNew:false}:t);
-      LS.set(ADMIN_TK_KEY,local);
-      await adReq('/ticket-status',{method:'POST',body:JSON.stringify({id,status:st})});
-      await loadAdmin();
-    }
-    else if(b.dataset.cdel){if(!confirm('Xóa mã '+b.dataset.cdel+'?'))return;await adReq('/coupon-delete',{method:'POST',body:JSON.stringify({code:b.dataset.cdel})});await loadAdmin()}
-    else{const o=adData.orders.find(x=>x.id===b.dataset.cred);let ok=false;try{await navigator.clipboard.writeText(JSON.stringify({credentials:o.credentials}));ok=true}catch(x){}b.textContent=ok?'Đã chép, dán vào: node owner-tools.js decrypt':'Không chép được';}
-  }catch(ex){adMsg(ex.message,false)}
+    await adminFetch('/admin-order-status',{id:s.dataset.oid,status:s.value});
+    const it=adData.orders.find(x=>x.id===s.dataset.oid);if(it)it.status=s.value;
+    $('ad-msg').className='cpmsg ok';$('ad-msg').textContent='Đã cập nhật trạng thái đơn #'+s.dataset.oid;
+  }catch(ex){$('ad-msg').className='cpmsg bad';$('ad-msg').textContent=ex.message}
 });
+
+function renderAdminTickets(){
+  put('ad-tlist',adData.tickets.length?adData.tickets.map(t=>`<div class="ac-card glass"><div class="ac-head"><b>${esc(t.title)} (${esc(t.account)})</b><span class="st">${t.status==='closed'?'Đã đóng':'Đang mở'}</span></div><p style="color:var(--muted);font-size:.86rem">${esc(t.cat)} · ${fmtTime(t.createdAt)}</p><p style="margin:8px 0">${esc(t.msg)}</p><div class="pwrow"><input placeholder="Nhập phản hồi cho khách..." value="${esc(t.reply||'')}" id="rep-${esc(t.id)}"><button type="button" class="btn btn-g btn-sm" data-tid="${esc(t.id)}">Gửi &amp; Đóng</button></div></div>`).join(''):`<p class="dd-empty">Chưa có yêu cầu hỗ trợ nào.</p>`);
+}
+$('ad-tlist').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-tid]');if(!b)return;
+  const id=b.dataset.tid,reply=$('rep-'+id).value.trim();
+  try{
+    await adminFetch('/admin-ticket-reply',{id,reply,status:'closed'});
+    await loadAdminAll();
+  }catch(ex){$('ad-msg').className='cpmsg bad';$('ad-msg').textContent=ex.message}
+});
+
+function renderAdminCoupons(){
+  put('ad-clist',adData.coupons.length?adData.coupons.map(c=>`<div class="od-row"><div><b>${esc(c.code)}</b><small>${c.type==='percent'?'Giảm '+c.value+'%':'Giảm '+fmt(c.value)} · Tối thiểu: ${fmt(c.min||0)} · Đã dùng: ${c.used||0}${c.max?'/'+c.max:''}</small></div><button type="button" class="btn btn-o btn-sm" data-delcp="${esc(c.code)}">Xóa</button></div>`).join(''):`<p class="dd-empty">Chưa có mã giảm giá nào.</p>`);
+}
 $('cp-create').onclick=async()=>{
+  const code=$('cp-code').value.trim().toUpperCase(),type=$('cp-type').value,value=+$('cp-value').value,min=+$('cp-min').value||0,exp=$('cp-exp').value,max=+$('cp-max').value||0;
+  if(!code||value<=0){$('ad-msg').className='cpmsg bad';$('ad-msg').textContent='Vui lòng nhập mã và giá trị hợp lệ.';return}
   try{
-    await adReq('/coupon-create',{method:'POST',body:JSON.stringify({code:$('cp-code').value,type:$('cp-type').value,value:$('cp-value').value,min:$('cp-min').value,expires:$('cp-exp').value,maxUses:$('cp-max').value})});
-    ['cp-code','cp-value','cp-min','cp-exp','cp-max'].forEach(i=>{$(i).value=''});await loadAdmin();adMsg('Đã tạo mã giảm giá.',true);
-  }catch(ex){adMsg(ex.message,false)}
+    await adminFetch('/admin-coupon-create',{code,type,value,min,exp,max});
+    $('cp-code').value='';$('cp-value').value='';
+    await loadAdminAll();
+  }catch(ex){$('ad-msg').className='cpmsg bad';$('ad-msg').textContent=ex.message}
 };
+$('ad-clist').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-delcp]');if(!b)return;
+  try{await adminFetch('/admin-coupon-delete',{code:b.dataset.delcp});await loadAdminAll()}catch(ex){$('ad-msg').className='cpmsg bad';$('ad-msg').textContent=ex.message}
+});
 
-let crFound='',crRid=null;
-const crMsg=(el,t,ok)=>{el.textContent=t||'';el.className='cpmsg'+(t?(ok?' ok':' bad'):'')};
-const crCheck=()=>{
-  const raw=$('cr-amt').value.trim(),a=Number(raw);
-  $('cr-go').disabled=!(crFound&&a>=1000&&a<=50000000);
-  if(raw!==''&&!(a>=1000&&a<=50000000))crMsg($('cr-msg'),'Số tiền phải từ 1.000đ đến 50.000.000đ.',false);
-  else if($('cr-msg').textContent==='Số tiền phải từ 1.000đ đến 50.000.000đ.')crMsg($('cr-msg'),'');
+function renderAdminUsers(){
+  put('ad-ulist',adData.users.length?adData.users.map(u=>`<div class="od-row"><div><b>${esc(u.username)}</b><small>Email: ${esc(u.email||'—')} · Tạo lúc: ${fmtTime(u.createdAt)}</small></div><b>${fmtBal(u.balance)}</b></div>`).join(''):`<p class="dd-empty">Chưa có tài khoản nào trên máy chủ.</p>`);
+}
+
+function renderAdminCredits(){
+  put('cr-list',adData.credits.length?adData.credits.map(c=>`<div class="od-row"><div><b>${esc(c.username)}</b><small>${esc(c.note||'Admin cộng tiền')} · ${fmtTime(c.t)}</small></div><b style="color:var(--green)">+${fmt(c.amount)}</b></div>`).join(''):`<p class="dd-empty">Chưa có lịch sử cộng tiền.</p>`);
+}
+
+let foundCreditUser='';
+$('cr-find').onclick=()=>{
+  const u=$('cr-user').value.trim().toLowerCase(),info=$('cr-info');
+  const found=adData.users.find(x=>x.username.toLowerCase()===u);
+  if(!found){foundCreditUser='';$('cr-go').disabled=true;info.className='cpmsg bad';info.textContent='Không tìm thấy tài khoản này trên máy chủ.';return}
+  foundCreditUser=found.username;$('cr-go').disabled=false;
+  info.className='cpmsg ok';info.textContent=`Tìm thấy: ${found.username} · Số dư hiện tại: ${fmtBal(found.balance)}`;
 };
-$('cr-find').onclick=async()=>{
-  const u=$('cr-user').value.trim();crFound='';crCheck();crRid=null;
-  if(!/^[A-Za-z0-9_]{3,20}$/.test(u)){crMsg($('cr-info'),'Nhập đúng tên đăng nhập (3–20 ký tự: chữ, số, _).',false);return}
-  crMsg($('cr-info'),'Đang tìm...',true);
-  try{const j=await adReq('/admin-user?username='+encodeURIComponent(u));crFound=j.user.username;crMsg($('cr-info'),'Tìm thấy: '+j.user.username+' · '+j.user.email+' · số dư hiện tại '+fmt(j.balance),true);crCheck()}
-  catch(e){crMsg($('cr-info'),e.message,false)}
-};
-$('cr-user').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('cr-find').click()}});
-$('cr-user').addEventListener('input',()=>{crFound='';crRid=null;crMsg($('cr-info'),'');crCheck()});
-$('cr-amt').addEventListener('input',()=>{crRid=null;crCheck()});
 $('cr-go').onclick=async()=>{
-  const a=Number($('cr-amt').value),btn=$('cr-go');if(!crFound||!(a>=1000&&a<=50000000))return;
-  if(!confirm('Cộng '+fmt(a)+' cho tài khoản '+crFound+'?'))return;
-  crRid=crRid||'CR'+Date.now()+Math.floor(Math.random()*1000);btn.disabled=true;btn.textContent='Đang cộng...';
+  const amt=+$('cr-amt').value,note=$('cr-note').value.trim(),msg=$('cr-msg');
+  if(!foundCreditUser||amt<1000||amt>50000000){msg.className='cpmsg bad';msg.textContent='Số tiền phải từ 1.000đ đến 50.000.000đ.';return}
   try{
-    const j=await adReq('/admin-credit',{method:'POST',body:JSON.stringify({username:crFound,amount:a,note:$('cr-note').value.trim(),request_id:crRid})});
-    const okText='Đã cộng '+fmt(a)+' cho '+j.credit.username+'. Số dư mới: '+fmt(j.credit.newBal)+'.';
-    crRid=null;$('cr-amt').value='';$('cr-note').value='';
-    if(session&&session.username.toLowerCase()===j.credit.username.toLowerCase())refreshBalance();
-    await loadAdmin();
-    crMsg($('cr-info'),'Tìm thấy: '+j.credit.username+' · số dư hiện tại '+fmt(j.credit.newBal),true);
-    crMsg($('cr-msg'),okText,true);
-  }catch(e){
-    if(!(e instanceof TypeError))crRid=null;
-    crMsg($('cr-msg'),e instanceof TypeError?'Mất kết nối, chưa biết đã cộng chưa. Bấm Cộng tiền lại (không bị cộng trùng) hoặc kiểm tra số dư.':e.message,false);
-  }
-  btn.textContent='Cộng tiền';crCheck();
+    const r=await adminFetch('/admin-credit',{username:foundCreditUser,amount:amt,note});
+    msg.className='cpmsg ok';msg.textContent=`Đã cộng ${fmt(amt)} cho ${foundCreditUser}. Số dư mới: ${fmtBal(r.balance)}`;
+    $('cr-amt').value='';$('cr-note').value='';
+    await loadAdminAll();
+  }catch(ex){msg.className='cpmsg bad';msg.textContent=ex.message}
 };
-$('ad-logout').onclick=adminLogout;$('navAdmin').onclick=()=>{location.hash='quan-tri'};adminUI();
 
-/* ========== NẠP THẺ CÀO (#nap-the) ========== */
-const CARD_TELCOS=[['VIETTEL','Viettel'],['VINAPHONE','Vinaphone'],['MOBIFONE','Mobifone'],['ZING','Zing'],['GARENA','Garena'],['GATE','Gate'],['VCOIN','Vcoin']];
-const CARD_FEES={
-  VIETTEL:{10000:20.5,20000:20.5,30000:20.5,50000:16.5,100000:16.5,200000:16.5,300000:16.5,500000:17.5,1000000:17.5},
-  VINAPHONE:{10000:23,20000:23.5,30000:23.5,50000:21,100000:18.5,200000:14,300000:14,500000:14},
-  MOBIFONE:{10000:17.5,20000:17.5,30000:17.5,50000:17.5,100000:17.5,200000:17,300000:17,500000:17},
-  ZING:{10000:14.5,20000:14.5,30000:14.5,100000:14.5,200000:14.5,500000:14.5,1000000:14.5},
-  GARENA:{5000:15,10000:15,20000:15,50000:15,100000:15,200000:15,500000:15},
-  GATE:{10000:13.5,20000:13.5,30000:13.5,100000:13.5,200000:13.5,500000:13.5,1000000:13.5},
-  VCOIN:{10000:16,20000:16,50000:16,100000:16,200000:16,300000:16,500000:16,1000000:16,2000000:17,5000000:17}
+$('ad-tabs').addEventListener('click',e=>{
+  const b=e.target.closest('.chip');if(!b)return;
+  if(b.id==='ad-reload'){loadAdminAll();return}
+  const t=b.dataset.t;if(!t)return;
+  $('ad-tabs').querySelectorAll('.chip[data-t]').forEach(x=>x.classList.toggle('on',x.dataset.t===t));
+  ['orders','tickets','coupons','users','credit'].forEach(k=>$('ad-'+k).hidden=k!==t);
+});
+$('ad-logout').onclick=()=>{
+  adminToken='';try{sessionStorage.removeItem('bb_admin')}catch(e){}
+  adminUI();location.hash='hero';
 };
-const cdAmounts=()=>Object.keys(CARD_FEES[cd.telco]).map(Number);
-const cdReceive=(t,v)=>Math.round(v*(100-CARD_FEES[t][v])/100);
-const cd={telco:'VIETTEL',amount:10000};let chPage=1;
-function goCardPage(){if(!session){needLogin(()=>{location.hash='nap-the'},'Bạn cần đăng nhập để nạp thẻ cào.');return}location.hash='nap-the'}
-function cdRender(){
-  $('cd-telcos').innerHTML=CARD_TELCOS.map(([v,n])=>`<button type="button" class="cd-tile${cd.telco===v?' on':''}" data-v="${v}"><b>${n}</b><i class="tick">✓</i></button>`).join('');
-  $('cd-amounts').innerHTML=cdAmounts().map(v=>`<button type="button" class="cd-tile${cd.amount===v?' on':''}" data-v="${v}"><b>${fmt(v)}</b><small>nhận ${fmt(cdReceive(cd.telco,v))}</small><i class="tick">✓</i></button>`).join('');
-  $('cd-s-telco').textContent=(CARD_TELCOS.find(t=>t[0]===cd.telco)||[])[1]||'—';
-  $('cd-s-amt').textContent=fmt(cd.amount);$('cd-s-fee').textContent=CARD_FEES[cd.telco][cd.amount]+'%';$('cd-s-net').textContent=fmt(cdReceive(cd.telco,cd.amount));
+
+/* ========== ĐIỀU HƯỚNG HASH ROUTER & NAVBAR SCROLL ========== */
+function route(){
+  const h=location.hash||'#hero';
+  const isPrice=h==='#bang-gia';
+  const isCard=h==='#nap-the';
+  const isBank=h==='#nap-ngan-hang';
+  const isAc=h==='#tai-khoan';
+  const isAd=h==='#quan-tri';
+  if(isAc&&!session){location.hash='hero';openAuth('login',true);return}
+  if(isAd&&!adminToken){location.hash='hero';openAuth('admin',false);return}
+  const isHome=!isPrice&&!isCard&&!isBank&&!isAc&&!isAd;
+  $('view-home').hidden=!isHome;
+  $('view-price').hidden=!isPrice;
+  $('view-card').hidden=!isCard;
+  $('view-bank').hidden=!isBank;
+  $('view-account').hidden=!isAc;
+  $('view-admin').hidden=!isAd;
+  document.querySelectorAll('.links a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')===h));
+  if(isCard){refreshBalance();renderCardHistory('')}
+  if(isBank)authUI();
+  if(isAc)renderAccount();
+  if(isAd)loadAdminAll();
+  if(!isHome)window.scrollTo({top:0,behavior:'instant'});
 }
-$('cd-telcos').addEventListener('click',e=>{const b=e.target.closest('.cd-tile');if(!b)return;cd.telco=b.dataset.v;if(!CARD_FEES[cd.telco][cd.amount])cd.amount=cdAmounts()[0];cdRender()});
-$('cd-amounts').addEventListener('click',e=>{const b=e.target.closest('.cd-tile');if(!b)return;cd.amount=+b.dataset.v;cdRender()});
+window.addEventListener('hashchange',route);
 
-const toast=$('toast');
-function showToast(id){$('toast-id').textContent=id;toast.hidden=false}
-$('toast-close').onclick=()=>{toast.hidden=true};
-$('toast-copy').onclick=async()=>{const b=$('toast-copy');let ok=false;try{await navigator.clipboard.writeText($('toast-id').textContent);ok=true}catch(e){}b.textContent=ok?'Đã chép':'Hãy chép thủ công';setTimeout(()=>{b.textContent='Chép mã'},1500)};
-$('dd-card').onclick=()=>{closeMenu();goCardPage()};
-$('dd-bank').onclick=()=>{closeMenu();location.hash='nap-ngan-hang'};
-{const link=CONFIG.zalo||'';$('bk-phone').textContent=CONFIG.zaloPhone||'';['bk-link','bk-url'].forEach(id=>{const a=$(id);if(link)a.href=link;else a.hidden=true});$('bk-url').textContent=link}
-$('bk-loginbtn').onclick=()=>openAuth('login');
-$('bk-copy').onclick=async()=>{const b=$('bk-copy');let ok=false;try{await navigator.clipboard.writeText($('bk-user').textContent);ok=true}catch(e){}b.textContent=ok?'Đã chép':'Hãy chép thủ công';setTimeout(()=>{b.textContent='Chép tên'},1500)};
+/* Floating chat & Scroll progress */
+const fab=$('fab');
+fab.querySelector('.fab-main').onclick=function(){const o=fab.classList.toggle('open');this.setAttribute('aria-expanded',o)};
+$('zalo').href=CONFIG.zalo;$('zalo').target='_blank';$('zalo').rel='noopener';
+$('discord').href=CONFIG.discord;$('discord').target='_blank';$('discord').rel='noopener';
 
-$('cardSubmit').onclick=async()=>{
-  const err=$('cardErr'),btn=$('cardSubmit');err.textContent='';
-  if(!session){goCardPage();return}
-  const code=$('cardCode').value.replace(/\s+/g,''),serial=$('cardSerial').value.replace(/\s+/g,'');
-  if(!code||!serial){err.textContent='Vui lòng nhập đầy đủ mã thẻ và số seri.';return}
-  if(!/^[0-9A-Za-z]{5,30}$/.test(code)||!/^[0-9A-Za-z]{5,30}$/.test(serial)){err.textContent='Mã thẻ hoặc số seri không hợp lệ. Vui lòng kiểm tra lại.';return}
-  if(!CARD_FEES[cd.telco]||!CARD_FEES[cd.telco][cd.amount]){err.textContent='Mệnh giá không hỗ trợ cho nhà mạng này.';return}
-  if(!WORKER_URL){err.textContent='Chưa cấu hình máy chủ nạp thẻ (CONFIG.workerUrl).';return}
-  const request_id='BF'+Date.now()+String(Math.floor(Math.random()*1000)).padStart(3,'0');
-  const body={telco:cd.telco,code,serial,amount:cd.amount,request_id,account:session.username,...(session.token?{token:session.token}:{})};
-  btn.disabled=true;btn.textContent='Đang gửi...';
-  const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),20000);
-  try{
-    const res=await fetch(WORKER_URL+'/exchange',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(body),signal:ctl.signal});
-    const data=await res.json().catch(()=>({}));
-    if(res.ok&&data.ok===true){saveCard({id:request_id,telco:body.telco,amount:body.amount,status:'sent'});refreshBalance();$('cardCode').value='';$('cardSerial').value='';chPage=1;chHist();showToast(request_id)}
-    else err.textContent=String(data.message||data.error||(data.card2k&&data.card2k.message)||'Gửi thẻ không thành công. Vui lòng kiểm tra thông tin và thử lại.');
-  }catch(ex){err.textContent=ex.name==='AbortError'?'Máy chủ phản hồi quá lâu. Vui lòng thử lại sau.':'Không kết nối được máy chủ nạp thẻ. Vui lòng thử lại.'}
-  finally{clearTimeout(timer);btn.disabled=false;btn.textContent='Nạp thẻ'}
-};
-function chHist(){
-  const q=$('ch-q').value.trim().toLowerCase(),st=$('ch-st').value,day=$('ch-day').value;
-  const all=LS.get(cardKey(),[]).filter(o=>(!q||String(o.id).toLowerCase().includes(q))&&(!st||(o.status||'sent')===st)&&(!day||dayOf(o.t)===day));
-  const pages=Math.max(1,Math.ceil(all.length/5));chPage=Math.min(Math.max(1,chPage),pages);
-  const rows=all.slice((chPage-1)*5,chPage*5);
-  $('ch-table').innerHTML=rows.length?'<div class="ch-row ch-head"><span>Mã giao dịch</span><span>Thời gian</span><span>Nhà mạng</span><span>Mệnh giá</span><span>Trạng thái</span></div>'+rows.map(o=>`<div class="ch-row"><b>${esc(o.id)}</b><span>${dtf(o.t)}</span><span>${esc(o.telco)}</span><span>${fmt(Number(o.amount)||0)}</span><span class="st ${esc(o.status||'sent')}">${esc(CH_ST[o.status||'sent']||o.status)}</span></div>`).join(''):'<div class="dd-empty" style="padding:12px 0">Không tìm thấy kết quả.</div>';
-  $('ch-sum').textContent='Đã gửi: '+all.length+' thẻ | Tổng mệnh giá: '+fmt(all.reduce((n,o)=>n+(Number(o.amount)||0),0));
-  $('ch-page').textContent='Trang '+chPage+'/'+pages;$('ch-prev').disabled=chPage<=1;$('ch-next').disabled=chPage>=pages;
-}
-$('ch-search').onclick=()=>{chPage=1;chHist()};$('ch-reset').onclick=()=>{$('ch-q').value='';$('ch-st').value='';$('ch-day').value='';chPage=1;chHist()};
-$('ch-prev').onclick=()=>{chPage--;chHist()};$('ch-next').onclick=()=>{chPage++;chHist()};
-$('ch-q').addEventListener('keydown',e=>{if(e.key==='Enter')$('ch-search').click()});
-$('cd-histlink').onclick=()=>$('cd-history').scrollIntoView({behavior:'smooth'});
-function cardEnter(){$('cardCode').value='';$('cardSerial').value='';$('cardErr').textContent='';$('cd-bal').textContent=fmtBal(session.balance);cdRender();chPage=1;chHist();refreshBalance()}
+window.addEventListener('scroll',()=>{
+  const nav=document.querySelector('nav');
+  if(nav)nav.classList.toggle('scrolled',window.scrollY>12);
+  const doc=document.documentElement;
+  const max=doc.scrollHeight-doc.clientHeight;
+  const bar=$('bar');
+  if(bar&&max>0)bar.style.transform=`scaleX(${Math.min(1,Math.max(0,window.scrollY/max))})`;
+},{passive:true});
 
-authUI();refreshBalance();
-
-/* ========== MÃ HÓA MẬT KHẨU ROBLOX ========== */
-const b64=buf=>btoa(String.fromCharCode(...new Uint8Array(buf)));
-async function encryptCreds(user,pass,backup){
-  if(!CONFIG.publicKey)throw new Error('Chưa cấu hình khóa mã hóa mật khẩu (CONFIG.publicKey) nên chưa thể nhận đơn. Vui lòng nhắn trực tiếp qua Zalo/Discord.');
-  if(!(window.crypto&&crypto.subtle))throw new Error('Trình duyệt không hỗ trợ mã hóa. Hãy mở trang qua https.');
-  const pub=await crypto.subtle.importKey('jwk',CONFIG.publicKey,{name:'RSA-OAEP',hash:'SHA-256'},false,['wrapKey']);
-  const aes=await crypto.subtle.generateKey({name:'AES-GCM',length:256},true,['encrypt']);
-  const iv=crypto.getRandomValues(new Uint8Array(12));
-  const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},aes,new TextEncoder().encode(JSON.stringify({u:user,p:pass,b:backup||''})));
-  const wrapped=await crypto.subtle.wrapKey('raw',aes,pub,{name:'RSA-OAEP'});
-  return{alg:'RSA-OAEP-256+AES-256-GCM',key:b64(wrapped),iv:b64(iv),data:b64(ct)};
-}
-
-/* ========== CHAT NỔI & THANH CUỘN ========== */
-const fab=$('fab'),fm=fab.querySelector('.fab-main');
-fm.onclick=()=>{const o=fab.classList.toggle('open');fm.setAttribute('aria-expanded',o)};
-[['zalo',CONFIG.zalo],['discord',CONFIG.discord]].forEach(([id,u])=>{const a=$(id);if(u){a.href=u;a.target='_blank';a.rel='noopener'}else a.style.display='none'});
-if(!CONFIG.zalo&&!CONFIG.discord)fab.style.display='none';
-
-const bar=$('bar'),nv=document.querySelector('nav');
-addEventListener('scroll',()=>{const m=document.documentElement.scrollHeight-innerHeight;bar.style.transform='scaleX('+(m>0?scrollY/m:0)+')';nv.classList.toggle('scrolled',scrollY>20)},{passive:true});
-
-/* ========== CHUYỂN TRANG TRONG WEB ========== */
-const views={home:$('view-home'),price:$('view-price'),card:$('view-card'),bank:$('view-bank'),account:$('view-account'),admin:$('view-admin')};
-const titles={home:'Cày thuê Blox Fruit | Shoplaamcaythue.cc.cd',price:'Bảng Giá Cày Thuê Blox Fruit – Shoplaamcaythue.cc.cd',card:'Nạp thẻ cào – Shoplaamcaythue.cc.cd',bank:'Nạp ngân hàng – Shoplaamcaythue.cc.cd',account:'Tài khoản – Shoplaamcaythue.cc.cd',admin:'Quản trị – Shoplaamcaythue.cc.cd'};
-const kindOf=h=>h==='bang-gia'?'price':h==='nap-the'?'card':h==='nap-ngan-hang'?'bank':h==='tai-khoan'?'account':h==='quan-tri'?'admin':'home';
-let cur=kindOf(location.hash.slice(1)),first=true;
-const route=()=>{
-  let h=decodeURIComponent(location.hash.slice(1));
-  if(h==='quan-tri'&&!adminToken){history.replaceState(null,'',location.pathname+location.search);openAuth('admin');h=''}
-  if((h==='nap-the'||h==='tai-khoan')&&!session){history.replaceState(null,'',location.pathname+location.search);const want=h;needLogin(()=>{location.hash=want},'Bạn cần đăng nhập để tiếp tục.');h=''}
-  const next=kindOf(h),changed=cur!==next;cur=next;
-  for(const k in views)views[k].hidden=k!==next;
-  document.title=titles[next];
-  document.querySelectorAll('.links a').forEach(a=>a.classList.toggle('on',next==='price'&&a.getAttribute('href')==='#bang-gia'));
-  const v=views[next];
-  if(changed){v.classList.remove('view-in');void v.offsetWidth;v.classList.add('view-in')}
-  if(next==='card'&&(changed||first))cardEnter();
-  if(next==='account'&&(changed||first))accountEnter();
-  if(next==='admin'&&(changed||first))loadAdmin();
-  first=false;
-  const t=next==='home'&&h?document.getElementById(h):null;
-  if(t)requestAnimationFrame(()=>t.scrollIntoView());
-  else if(changed){const r=document.documentElement;r.style.scrollBehavior='auto';scrollTo({top:0,left:0});r.style.scrollBehavior=''}
-};
-addEventListener('hashchange',route);route();
+/* Khởi chạy */
+authUI();
+adminUI();
+refreshBalance();
+route();
 </script>
 </body>
 </html>
