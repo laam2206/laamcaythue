@@ -357,6 +357,39 @@ nav .chip{background:#23202e;border-color:#4a4658;color:#fff}
 .wl-in{background:rgba(21,128,61,.16);color:var(--green)}.wl-out{background:rgba(185,28,28,.16);color:var(--fire)}
 .btn-sm{padding:8px 16px;font-size:.9rem}
 .badge-new{display:inline-block;padding:2px 8px;border-radius:999px;background:#dc2626;color:#fff;font-size:.72rem;font-weight:700;margin-left:6px}
+.cred-box{margin-top:10px;padding:12px 14px;border-radius:10px;background:var(--soft);border:1px solid var(--accent-line);display:grid;gap:6px;font-size:.9rem}
+.cred-box code{font-family:monospace;background:var(--bg2);padding:2px 6px;border-radius:4px;border:1px solid var(--line);user-select:all}
+
+/* ========== ADMIN DASHBOARD NÂNG CẤP ========== */
+.ad-kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin:16px 0 18px}
+.ad-kpi{padding:16px 18px;border-radius:14px;border:1px solid var(--line);background:var(--card);border-left:4px solid var(--accent)}
+.ad-kpi small{display:block;color:var(--muted);font-size:.82rem}
+.ad-kpi strong{display:block;font-family:var(--h);font-size:1.55rem;margin-top:4px}
+.ad-kpi span{display:block;color:var(--muted);font-size:.78rem;margin-top:2px}
+.ad-toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.ad-toolbar .ch-filters{flex:1;margin-bottom:0;min-width:260px}
+.ad-order-card{padding:18px;margin-bottom:12px;border-left:4px solid var(--line)}
+.ad-order-card.st-pending{border-left-color:#f59e0b}
+.ad-order-card.st-processing{border-left-color:#0284c7}
+.ad-order-card.st-done{border-left-color:#16a34a}
+.ad-order-card.st-cancel{border-left-color:#dc2626}
+.ad-meta{display:flex;flex-wrap:wrap;gap:8px 16px;color:var(--muted);font-size:.88rem;margin-top:8px}
+.ad-meta b{color:var(--text)}
+.ad-pill{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;font-size:.78rem;font-weight:700;border:1px solid var(--line);background:var(--soft)}
+.ad-pill.pending{color:#b45309;border-color:rgba(245,158,11,.45);background:rgba(245,158,11,.12)}
+.ad-pill.processing{color:#0369a1;border-color:rgba(2,132,199,.45);background:rgba(2,132,199,.12)}
+.ad-pill.done{color:#15803d;border-color:rgba(22,163,74,.45);background:rgba(22,163,74,.12)}
+.ad-pill.cancel{color:#b91c1c;border-color:rgba(220,38,38,.45);background:rgba(220,38,38,.12)}
+.ad-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ad-table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.ad-tbl{width:100%;border-collapse:collapse;min-width:640px;font-size:.9rem}
+.ad-tbl th,.ad-tbl td{padding:11px 14px;border-bottom:1px dashed var(--line);text-align:left;vertical-align:middle}
+.ad-tbl th{background:var(--soft);color:var(--muted);font-size:.82rem;font-weight:700}
+.ad-tbl tr:last-child td{border-bottom:0}
+.ad-cred-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px;margin-top:10px}
+.ad-cred-item{padding:9px 12px;border-radius:8px;background:var(--soft);border:1px solid var(--accent-line);display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ad-cred-item code{font-family:monospace;background:var(--bg2);padding:2px 6px;border-radius:4px;border:1px solid var(--line);user-select:all;word-break:break-all}
+
 @media(max-width:900px){.ac-grid{grid-template-columns:1fr}.ac-side{position:static}}
 
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:120;width:min(460px,calc(100vw - 32px));padding:16px 18px;border-radius:var(--r);background:var(--card);border:1px solid var(--green);box-shadow:0 12px 34px rgba(0,0,0,.28)}
@@ -416,7 +449,7 @@ nav .chip{background:#23202e;border-color:#4a4658;color:#fff}
 
 <!-- ========== THANH CHẠY TOP NẠP CỦA THÁNG (TOP 5 NGƯỜI ĐỨNG ĐẦU) ========== -->
 <div class="top-ticker" aria-label="Bảng xếp hạng Top nạp của tháng">
-  <div class="ticker-label">🏆 Top nạp của tháng</div>
+  <div class="ticker-label">🛒 10 ĐƠN GẦN NHẤT</div>
   <div class="ticker-viewport">
     <div class="ticker-track" id="tickerTrack"></div>
   </div>
@@ -727,7 +760,25 @@ nav .chip{background:#23202e;border-color:#4a4658;color:#fff}
 <!-- ========== TRANG QUẢN TRỊ (#quan-tri) ========== -->
 <div id="view-admin" hidden>
 <section id="admin-view" class="view-top"><div class="wrap">
-  <div class="ac-head"><h2 class="cd-title" style="margin:0">Quản trị</h2><button type="button" class="btn btn-o btn-sm" id="ad-logout">Thoát admin</button></div>
+  <div class="ac-head">
+    <div>
+      <div class="eyebrow">BẢNG ĐIỀU HÀNH</div>
+      <h2 class="cd-title" style="margin:0">Quản trị hệ thống</h2>
+    </div>
+    <div class="ad-actions">
+      <button type="button" class="btn btn-o btn-sm" id="ad-export-orders">Xuất CSV đơn</button>
+      <button type="button" class="btn btn-o btn-sm" id="ad-logout">Thoát admin</button>
+    </div>
+  </div>
+
+  <!-- KPI Cards -->
+  <div class="ad-kpi-grid" id="ad-kpis">
+    <div class="ad-kpi"><small>Doanh thu đơn (không hủy)</small><strong id="kpi-rev">0đ</strong><span id="kpi-rev-sub">0 đơn hợp lệ</span></div>
+    <div class="ad-kpi" style="border-left-color:#f59e0b"><small>Đơn chờ / đang xử lý</small><strong id="kpi-pending">0</strong><span id="kpi-done-sub">0 hoàn thành</span></div>
+    <div class="ad-kpi" style="border-left-color:#0284c7"><small>Ticket đang mở</small><strong id="kpi-tickets">0</strong><span id="kpi-tk-sub">0 tổng yêu cầu</span></div>
+    <div class="ad-kpi" style="border-left-color:#16a34a"><small>Tổng số dư khách</small><strong id="kpi-bal">0 đ</strong><span id="kpi-users-sub">0 tài khoản</span></div>
+  </div>
+
   <div class="chips" id="ad-tabs">
     <button type="button" class="chip on" data-t="orders">Đơn nhận được <small id="ad-n1">0</small></button>
     <button type="button" class="chip" data-t="tickets">Hỗ trợ <small id="ad-n2">0</small></button>
@@ -737,18 +788,63 @@ nav .chip{background:#23202e;border-color:#4a4658;color:#fff}
     <button type="button" class="chip" id="ad-reload">↻ Tải lại</button>
   </div>
   <div class="cpmsg" id="ad-msg" role="status"></div>
+
   <div id="ad-orders">
-    <div class="ch-filters"><input id="ad-q" placeholder="Tìm mã đơn / tài khoản / username Roblox" autocomplete="off"><select id="ad-st"><option value="">-- Tất cả trạng thái --</option><option value="pending">Chờ xử lý</option><option value="processing">Đang xử lý</option><option value="done">Hoàn thành</option><option value="cancel">Đã hủy</option></select></div>
+    <div class="ad-toolbar">
+      <div class="ch-filters">
+        <input id="ad-q" placeholder="Tìm mã đơn / tài khoản / username Roblox / dịch vụ" autocomplete="off">
+        <select id="ad-st">
+          <option value="">-- Tất cả trạng thái --</option>
+          <option value="pending">Chờ xử lý</option>
+          <option value="processing">Đang xử lý</option>
+          <option value="done">Hoàn thành</option>
+          <option value="cancel">Đã hủy</option>
+        </select>
+        <select id="ad-sort">
+          <option value="newest">Mới nhất</option>
+          <option value="oldest">Cũ nhất</option>
+          <option value="price-desc">Giá cao → thấp</option>
+          <option value="price-asc">Giá thấp → cao</option>
+        </select>
+      </div>
+    </div>
     <div id="ad-olist"></div>
   </div>
-  <div id="ad-tickets" hidden><div id="ad-tlist"></div></div>
-  <div id="ad-users" hidden><div id="ad-ulist"></div></div>
+
+  <div id="ad-tickets" hidden>
+    <div class="chips" id="ad-tchips" style="margin-bottom:12px">
+      <button type="button" class="chip on" data-tf="">Tất cả</button>
+      <button type="button" class="chip" data-tf="open">Đang mở</button>
+      <button type="button" class="chip" data-tf="closed">Đã đóng</button>
+    </div>
+    <div id="ad-tlist"></div>
+  </div>
+
+  <div id="ad-users" hidden>
+    <div class="ch-filters" style="margin-bottom:12px">
+      <input id="ad-uq" placeholder="Tìm tên đăng nhập hoặc email..." autocomplete="off">
+    </div>
+    <div id="ad-ulist"></div>
+  </div>
+
   <div id="ad-credit" hidden>
-    <div class="ac-card glass"><h3>Cộng tiền cho khách sau khi nhận chuyển khoản / thẻ cào</h3>
+    <div class="ac-card glass">
+      <h3>Cộng tiền cho khách sau khi nhận chuyển khoản / thẻ cào</h3>
       <label for="cr-user">Tên đăng nhập của khách</label>
-      <div class="pwrow"><input id="cr-user" placeholder="VD: LaamTest" autocomplete="off"><button type="button" class="btn btn-o btn-sm" id="cr-find">Tìm tài khoản</button></div>
+      <div class="pwrow">
+        <input id="cr-user" placeholder="VD: LaamTest" autocomplete="off" list="cr-user-list">
+        <datalist id="cr-user-list"></datalist>
+        <button type="button" class="btn btn-o btn-sm" id="cr-find">Tìm tài khoản</button>
+      </div>
       <div class="cpmsg" id="cr-info" role="status"></div>
-      <div class="ac-fields" style="margin-top:12px">
+      <div class="pills" id="cr-presets" style="margin-bottom:8px">
+        <button type="button" class="pill" data-amt="20000">+20k</button>
+        <button type="button" class="pill" data-amt="50000">+50k</button>
+        <button type="button" class="pill" data-amt="100000">+100k</button>
+        <button type="button" class="pill" data-amt="200000">+200k</button>
+        <button type="button" class="pill" data-amt="500000">+500k</button>
+      </div>
+      <div class="ac-fields" style="margin-top:8px">
         <label class="ac-f"><small>Số tiền (đ) — từ 1.000 đến 50.000.000</small><input id="cr-amt" type="number" min="1000" max="50000000" step="1000" placeholder="50000"></label>
         <label class="ac-f"><small>Ghi chú</small><input id="cr-note" placeholder="VD: CK ngân hàng 14h20 hoặc Duyệt thẻ Viettel" maxlength="200" autocomplete="off"></label>
       </div>
@@ -757,8 +853,10 @@ nav .chip{background:#23202e;border-color:#4a4658;color:#fff}
     </div>
     <h3 style="margin:18px 0 10px">Các lần cộng gần đây</h3><div id="cr-list"></div>
   </div>
+
   <div id="ad-coupons" hidden>
-    <div class="ac-card glass"><h3>Tạo mã giảm giá</h3>
+    <div class="ac-card glass">
+      <h3>Tạo mã giảm giá</h3>
       <div class="ac-fields">
         <label class="ac-f"><small>Mã (VD LOP10A1)</small><input id="cp-code" placeholder="LOP10A1" autocomplete="off"></label>
         <label class="ac-f"><small>Loại</small><select id="cp-type"><option value="percent">Giảm %</option><option value="fixed">Giảm số tiền (đ)</option></select></label>
@@ -820,12 +918,12 @@ nav .chip{background:#23202e;border-color:#4a4658;color:#fff}
       <label for="coupon">Mã giảm giá (nếu có)</label>
       <div class="pwrow"><input id="coupon" placeholder="Nhập mã giảm giá" autocomplete="off" style="text-transform:uppercase"><button type="button" class="btn btn-o" id="cp-apply" style="padding:10px 18px">Áp dụng</button></div>
       <div class="cpmsg" id="cpmsg" role="status"></div>
-      <p class="notice">Mật khẩu được mã hóa ngay trên máy bạn trước khi gửi đi, chỉ chủ dịch vụ mới giải mã được. Hãy đổi mật khẩu và bật xác minh 2 bước sau khi nhận kết quả.</p>
+      <p class="notice">Mật khẩu và mã 2FA được mã hóa RSA ngay trên trình duyệt của bạn trước khi gửi đi, và tự động xóa khỏi máy chủ ngay khi đơn hoàn thành hoặc bị hủy.</p>
       <div class="err" id="esub" role="alert"></div>
       <div class="total">Tạm tính: <b id="total">50.000đ</b></div>
       <div class="total" id="discRow" hidden>Giảm giá (<span id="discCode"></span>): <b id="discAmt"></b></div>
       <div class="total" id="finalRow" hidden>Thành tiền: <b id="finalAmt"></b></div>
-      <div class="row"><button type="button" class="btn btn-o" id="cancel">Đóng</button><button type="submit" class="btn btn-g" id="send">Gửi đơn</button></div>
+      <div class="row"><button type="button" class="btn btn-o" id="cancel">Đóng</button><button class="btn btn-g" type="submit" id="send">Gửi đơn</button></div>
     </form>
     <div class="ok" id="ok">
       <div class="big">✓</div><h3 style="margin-top:10px">Đã gửi đơn!</h3>
@@ -1042,6 +1140,7 @@ const LS={
   set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}},
   del(k){try{localStorage.removeItem(k)}catch(e){}}
 };
+LS.del('bb_users');
 const SS={
   get(k,d){try{const v=sessionStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},
   set(k,v){try{sessionStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}},
@@ -1090,51 +1189,49 @@ $('socialBar').addEventListener('click',e=>{
   if(b)alert('Shop đang cập nhật kênh '+b.dataset.socAlert+'.');
 });
 
-/* ========== THANH CHẠY TOP NẠP CỦA THÁNG (5 NGƯỜI ĐỨNG ĐẦU) ========== */
+/* ========== 10 NGƯỜI ĐẶT ĐƠN GẦN NHẤT ========== */
 async function renderTicker(){
-  const now=new Date(),curM=now.getMonth(),curY=now.getFullYear();
-  let list=(CONFIG.topDeposits||[]).slice(0,5);
-  if(!list.length&&wk('/top-deposits')){
-    try{
-      const r=await fetch(wk('/top-deposits'));
-      const j=await r.json().catch(()=>({}));
-      if(r.ok&&j.ok&&Array.isArray(j.top)&&j.top.length){
-        list=j.top.slice(0,5);
-      }
-    }catch(e){}
-  }
-  if(!list.length){
-    const totals={};
-    try{
-      for(let i=0;i<localStorage.length;i++){
-        const k=localStorage.key(i);
-        if(k&&k.startsWith('bb_cards_')){
-          const name=k.replace('bb_cards_','');
-          const arr=LS.get(k,[]);
-          const sum=arr.reduce((n,o)=>{
-            const dt=o.t?new Date(o.t):null;
-            if(dt&&(dt.getMonth()!==curM||dt.getFullYear()!==curY))return n;
-            return n+(Number(o.amount)||0);
-          },0);
-          if(sum>0)totals[name]=(totals[name]||0)+sum;
-        }
-      }
-    }catch(e){}
-    list=Object.entries(totals).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([name,amount])=>({name,amount}));
-  }
-  const el=$('tickerTrack');if(!el)return;
-  if(!list.length){
-    const msg=`<span class="tk-item"><span class="tk-badge tk-1">Top nạp tháng ${curM+1}</span><span>Chưa có dữ liệu nạp tháng này · Nạp thẻ hoặc liên hệ Zalo 0942062013 để lọt Top 5 đứng đầu!</span></span>`;
-    el.innerHTML=msg+msg+msg+msg;return;
-  }
-  const html=list.slice(0,5).map((it,idx)=>{
-    const r=idx+1,cls=r===1?'tk-1':r===2?'tk-2':r===3?'tk-3':'tk-other';
-    return `<span class="tk-item"><span class="tk-badge ${cls}">Top ${r} tháng:</span><span class="tk-name">${esc(it.name)}</span><span>tổng nạp</span><span class="tk-amt">${fmt(Number(it.amount)||0)}</span></span>`;
-  }).join('');
-  el.innerHTML=html+html;
-}
-renderTicker();
+  const el=$('tickerTrack');
+  if(!el)return;
 
+  try{
+    const r=await fetch(wk('/recent-orders'));
+    const j=await r.json();
+
+    if(!r.ok||!j.ok||!Array.isArray(j.orders)){
+      throw new Error('Không tải được đơn hàng');
+    }
+
+    const list=j.orders.slice(0,10);
+
+    if(!list.length){
+      el.innerHTML='<span class="tk-item">🛒 Chưa có đơn hàng nào.</span>';
+      return;
+    }
+
+    const html=list.map((o,i)=>{
+      const who=o.name||o.account||'Khách';
+      const pkg=o.package?` · ${o.package}`:'';
+      const amt=Number(o.amount??o.total)||0;
+      const amtTxt=amt>0?` (${fmt(amt)})`:'';
+      return `
+      <span class="tk-item">
+        <span class="tk-badge tk-other">Đơn #${i+1}</span>
+        <span class="tk-name">${esc(who)}</span>
+        <span>vừa đặt</span>
+        <span class="tk-amt">${esc(o.service||'')}${esc(pkg)}${esc(amtTxt)}</span>
+      </span>`;
+    }).join('');
+
+    el.innerHTML=html+html;
+
+  }catch(e){
+    el.innerHTML='<span class="tk-item">🛒 Đang cập nhật đơn hàng...</span>';
+  }
+}
+
+renderTicker();
+setInterval(renderTicker,15000);
 /* ========== RENDER DỊCH VỤ, BẢNG GIÁ, LUẬT, FOOTER ========== */
 const cardHTML=x=>`<article class="card glass rev${x.hot?' hot':''}" data-id="${esc(x.id)}" style="--c1:${esc(x.color)}">${x.hot?'<span class="tag">Được chọn nhiều</span>':''}<div class="ic">${esc(x.icon)}</div><h3>${esc(x.name)}</h3><p>${esc(x.desc)}</p><div class="price range">${priceRange(x)} <small>/ tùy gói</small></div><div class="time">${x.calc?'Nhập số lượng tùy ý':x.tiers.length+' gói để chọn'}</div><button class="btn ${x.hot?'btn-g':'btn-o'}" data-pick="${esc(x.id)}">Chọn Gói</button></article>`;
 put('cards',SERVICES.filter(x=>x.home).map(cardHTML).join(''));
@@ -1157,7 +1254,7 @@ document.querySelectorAll('.rev').forEach(el=>{
 
 const faqs=[
   ['Tài khoản của tôi có bị khóa không?','Chúng tôi dùng cách cày an toàn, nhưng mọi dịch vụ cày thuê đều có rủi ro vi phạm ToS Roblox. Bạn nên cân nhắc trước khi đặt.'],
-  ['Tôi có phải đưa mật khẩu không?','Có, người cày cần đăng nhập vào tài khoản. Mật khẩu được mã hóa ngay trên máy bạn trước khi gửi đi. Hãy đổi mật khẩu ngay sau khi nhận kết quả và bật xác minh 2 bước nếu có thể.'],
+  ['Tôi có phải đưa mật khẩu không?','Có, người cày cần đăng nhập vào tài khoản. Mật khẩu và mã 2FA được mã hóa RSA ngay trên trình duyệt của bạn trước khi gửi đi, và tự động xóa khỏi máy chủ ngay khi đơn hoàn thành hoặc bị hủy.'],
   ['Mất bao lâu để hoàn thành đơn?','Từ 30 phút (Raid) đến 5 ngày (Race V4). Thời gian cụ thể ghi ở từng gói và có thể lệch tùy tiến độ tài khoản.'],
   ['Thanh toán bằng cách nào?','Hiện chúng tôi nhận thẻ cào Viettel, Vinaphone, Mobifone, Zing, Garena, Gate và Vcoin, nạp ở mục "Nạp thẻ cào" trong menu tài khoản. Muốn nạp bằng tài khoản ngân hàng, vui lòng liên hệ Zalo 0942062013.'],
   ['Nếu đơn chưa xong thì sao?','Nếu trễ quá thời gian cam kết mà chưa có lý do rõ ràng, bạn được hoàn tiền phần chưa thực hiện.'],
@@ -1238,73 +1335,47 @@ async function serverRegister(username,email,salt,hash,extra={},strict=false){
   }
 }
 
+// Xác thực qua Worker (không lưu hash/salt trong LocalStorage)
 async function localAuth(action,d){
-  if(!(window.crypto&&crypto.subtle))throw new Error('Trình duyệt không hỗ trợ mã hóa. Hãy mở trang qua https hoặc localhost.');
-  const users=LS.get('bb_users',{}),key=d.username.toLowerCase();
+  if(!(window.crypto&&crypto.subtle))throw new Error('Trình duyệt không hỗ trợ mã hóa. Hãy mở trang qua https.');
+  if(!WORKER_URL)throw new Error('Chưa cấu hình máy chủ xác thực.');
 
   if(action==='register'){
-    if(users[key])throw new Error('Tên đăng nhập đã được dùng.');
-    if(Object.values(users).some(u=>u.email&&u.email===d.email.toLowerCase()))throw new Error('Email đã được dùng.');
     const salt=toHex(crypto.getRandomValues(new Uint8Array(16)));
     const hash=await pbkdf2(d.password,salt,100000);
     await serverRegister(d.username,d.email.toLowerCase(),salt,hash,{roblox:d.roblox||''},true);
-    users[key]={
+    return pubUser({
       username:d.username,
       email:d.email.toLowerCase(),
       roblox:d.roblox||'',
-      salt,
-      hash,
-      iterations:100000,
       createdAt:Date.now(),
       lastLogin:Date.now()
-    };
-    LS.set('bb_users',users);
-    return pubUser(users[key]);
+    });
   }
 
-  const loginUrl=wk('/account-login');
-  if(loginUrl){
-    try{
-      const r=await fetch(loginUrl,{
-        method:'POST',
-        headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({username:d.username,password:d.password})
-      });
-      const j=await r.json().catch(()=>({}));
-      if(r.ok&&j.ok&&j.user){
-        const cached=users[key]||{};
-        users[key]={
-          ...cached,
-          username:j.user.username,
-          email:j.user.email||cached.email||'',
-          roblox:j.user.roblox||cached.roblox||'',
-          createdAt:j.user.createdAt||cached.createdAt||Date.now(),
-          lastLogin:Date.now()
-        };
-        LS.set('bb_users',users);
-        return pubUser(users[key]);
-      }
-      if(r.status===401)throw new Error('Sai tên đăng nhập hoặc mật khẩu.');
-      if(r.status===400)throw new Error(j.error||'Thông tin đăng nhập không hợp lệ.');
-      throw new Error(j.error||('Lỗi máy chủ ('+r.status+')'));
-    }catch(e){
-      if(!(e instanceof TypeError))throw e;
-    }
+  let r,j={};
+  try{
+    r=await fetch(wk('/account-login'),{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({username:d.username,password:d.password})
+    });
+    j=await r.json().catch(()=>({}));
+  }catch(e){
+    throw new Error('Không kết nối được máy chủ. Vui lòng kiểm tra mạng và thử lại.');
   }
 
-  const u=users[key];
-  if(!u)throw new Error(loginUrl?'Không kết nối được máy chủ.':'Sai tên đăng nhập hoặc mật khẩu.');
-  const iters=u.iterations||100000;
-  const computed=await pbkdf2(d.password,u.salt,iters);
-  if(computed!==u.hash)throw new Error('Sai tên đăng nhập hoặc mật khẩu.');
-  if(iters!==100000){
-    u.iterations=100000;
-    u.hash=await pbkdf2(d.password,u.salt,100000);
-    serverRegister(u.username,u.email||'',u.salt,u.hash,{isPasswordUpdate:true},false);
+  if(r.ok&&j.ok&&j.user){
+    return pubUser({
+      username:j.user.username,
+      email:j.user.email||'',
+      roblox:j.user.roblox||'',
+      createdAt:j.user.createdAt||Date.now(),
+      lastLogin:Date.now()
+    });
   }
-  u.lastLogin=Date.now();
-  LS.set('bb_users',users);
-  return pubUser(u);
+  if(r.status===401)throw new Error('Sai tên đăng nhập hoặc mật khẩu.');
+  throw new Error(j.error||'Không thể đăng nhập. Vui lòng thử lại.');
 }
 
 async function remoteAuth(action,d){
@@ -1490,6 +1561,80 @@ function bindFirebaseAuth(){
 if(window.firebaseAuth)bindFirebaseAuth();
 else window.addEventListener('firebase-ready',bindFirebaseAuth,{once:true});
 
+/* ========== MÃ HÓA RSA BẮT BUỘC THÔNG TIN TÀI KHOẢN ROBLOX ========== */
+function pemToBuf(pem){
+  const b64=String(pem||'').replace(/-----[^-]+-----/g,'').replace(/\s+/g,'');
+  const bin=atob(b64),buf=new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++)buf[i]=bin.charCodeAt(i);
+  return buf.buffer;
+}
+const b64u=b=>btoa(String.fromCharCode(...new Uint8Array(b)));
+let cachedPubKey=null;
+
+async function getPubKey(){
+  if(cachedPubKey)return cachedPubKey;
+  let pem=CONFIG.publicKey;
+  if(!pem&&wk('/public-key')){
+    let r,j={};
+    try{
+      r=await fetch(wk('/public-key'));
+      j=await r.json().catch(()=>({}));
+    }catch(e){
+      throw new Error('Không thể mã hóa thông tin, vui lòng thử lại.');
+    }
+    if(!r.ok||r.status===503||!j||!j.publicKey){
+      throw new Error('Không thể mã hóa thông tin, vui lòng thử lại.');
+    }
+    pem=j.publicKey;
+  }
+  if(!pem){
+    throw new Error('Không thể mã hóa thông tin, vui lòng thử lại.');
+  }
+  try{
+    cachedPubKey=await crypto.subtle.importKey(
+      'spki',
+      pemToBuf(pem),
+      {name:'RSA-OAEP',hash:'SHA-256'},
+      false,
+      ['encrypt']
+    );
+    return cachedPubKey;
+  }catch(e){
+    cachedPubKey=null;
+    throw new Error('Không thể mã hóa thông tin, vui lòng thử lại.');
+  }
+}
+
+async function encryptCreds(robloxUser,robloxPass,backupCode,note=''){
+  if(!(window.crypto&&crypto.subtle)){
+    throw new Error('Không thể mã hóa thông tin, vui lòng thử lại.');
+  }
+  const pub=await getPubKey();
+  try{
+    const payload=JSON.stringify({
+      username:robloxUser,
+      password:robloxPass,
+      backupCode,
+      note,
+      t:Date.now()
+    });
+    const enc=new TextEncoder();
+    const aesKey=await crypto.subtle.generateKey({name:'AES-GCM',length:256},true,['encrypt']);
+    const iv=crypto.getRandomValues(new Uint8Array(12));
+    const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},aesKey,enc.encode(payload));
+    const rawAes=await crypto.subtle.exportKey('raw',aesKey);
+    const ek=await crypto.subtle.encrypt({name:'RSA-OAEP'},pub,rawAes);
+    return {
+      alg:'RSA-OAEP+AES-256-GCM',
+      ek:b64u(ek),
+      iv:b64u(iv),
+      ct:b64u(ct)
+    };
+  }catch(e){
+    throw new Error('Không thể mã hóa thông tin, vui lòng thử lại.');
+  }
+}
+
 /* ========== MODAL ĐẶT HÀNG & TÍNH GIÁ ========== */
 const modal=$('modal'),form=$('form'),svc=$('svc'),qty=$('qty'),tierSel=$('tier');
 let customOrder=null,appliedCoupon=null;
@@ -1536,16 +1681,16 @@ svc.onchange=()=>{if(svc.value==='beli'){const alt=orderable.find(x=>x.id!=='bel
 tierSel.onchange=calc;qty.oninput=calc;
 form.addEventListener('submit',async e=>{
   e.preventDefault();let ok=true;
-  const u=$('user').value.trim();
+  const robloxUser=$('user').value.trim();
   $('eu').textContent='';$('eq').textContent='';$('ep').textContent='';$('ea').textContent='';$('eb').textContent='';
-  if(!/^[A-Za-z0-9_]{3,20}$/.test(u)){$('eu').textContent='Username gồm 3–20 ký tự: chữ, số hoặc dấu gạch dưới.';ok=false}
-  const pw=$('rbpw').value;
-  if(!pw){$('ep').textContent='Vui lòng nhập mật khẩu Roblox để chúng tôi đăng nhập cày đơn.';ok=false}
-  else if(pw.length>200){$('ep').textContent='Mật khẩu quá dài.';ok=false}
+  if(!/^[A-Za-z0-9_]{3,20}$/.test(robloxUser)){$('eu').textContent='Username gồm 3–20 ký tự: chữ, số hoặc dấu gạch dưới.';ok=false}
+  const robloxPass=$('rbpw').value;
+  if(!robloxPass){$('ep').textContent='Vui lòng nhập mật khẩu Roblox để chúng tôi đăng nhập cày đơn.';ok=false}
+  else if(robloxPass.length>200){$('ep').textContent='Mật khẩu quá dài.';ok=false}
   if(!$('agree').checked){$('ea').textContent='Bạn cần đồng ý để tiếp tục.';ok=false}
-  const bk=$('backupCode').value.trim();
-  if(!bk){$('eb').textContent='Vui lòng nhập mã dự phòng 2FA.';ok=false}
-  else if(bk.replace(/\s/g,'').length<6){$('eb').textContent='Mã dự phòng 2FA phải có ít nhất 6 ký tự.';ok=false}
+  const backupCode=$('backupCode').value.trim();
+  if(!backupCode){$('eb').textContent='Vui lòng nhập mã dự phòng 2FA.';ok=false}
+  else if(backupCode.replace(/\s/g,'').length<6){$('eb').textContent='Mã dự phòng 2FA phải có ít nhất 6 ký tự.';ok=false}
   const q=+qty.value;
   if(!customOrder&&(!Number.isInteger(q)||q<1||q>50)){$('eq').textContent='Số lượng phải từ 1 đến 50.';ok=false}
   if(!ok)return;
@@ -1572,23 +1717,37 @@ form.addEventListener('submit',async e=>{
     }catch(chkErr){}
   }
 
+  const note=$('note').value.trim();
   let creds;
-  try{creds=await encryptCreds(u,pw,bk)}catch(ex){es.textContent=ex.message;return}
-  btn.disabled=true;btn.textContent='Đang gửi...';
   try{
-    const note=$('note').value.trim(),acct={type:'order',account:session.username};
+    creds=await encryptCreds(robloxUser,robloxPass,backupCode,note);
+  }catch(ex){
+    es.textContent=ex.message||'Không thể mã hóa thông tin, vui lòng thử lại.';
+    return;
+  }
+
+  btn.disabled=true;btn.textContent='Đang mã hóa & gửi...';
+  try{
+    const acct={type:'order',account:session.username};
     const pricing={subtotal:baseAmt,discount:disc,coupon:appliedCoupon?appliedCoupon.code:''};
     const payload=customOrder
-      ?{service:'Cày Beli & Fragment',package:customOrder.package,amount:customOrder.amount,unit:customOrder.unit,username:u,...pricing,total:payTotal,note,credentials:creds,...acct}
-      :{service:sv.name,package:tg.label,username:u,quantity:q,...pricing,total:payTotal,note,credentials:creds,...acct};
-    const r=await fetch(endpointFor('/order-create'),{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(payload)});
+      ?{service:'Cày Beli & Fragment',package:customOrder.package,amount:customOrder.amount,unit:customOrder.unit,username:robloxUser,...pricing,total:payTotal,note,credentials:creds,...acct}
+      :{service:sv.name,package:tg.label,username:robloxUser,quantity:q,...pricing,total:payTotal,note,credentials:creds,...acct};
+    const r=await fetch(endpointFor('/order-create'),{
+      method:'POST',
+      headers:{'Content-Type':'application/json','Accept':'application/json'},
+      body:JSON.stringify(payload)
+    });
     const rj=await r.json().catch(()=>({}));
     if(r.status===402){es.textContent=rj.error||'Số dư không đủ để đặt đơn này.';btn.disabled=false;btn.textContent='Gửi đơn';return}
+    if(r.status===400){es.textContent='Gửi đơn không thành công. Vui lòng thử lại.';btn.disabled=false;btn.textContent='Gửi đơn';return}
     if(!r.ok||rj.ok===false)throw Object.assign(new Error(rj.error||r.status),{user:!!rj.error});
     saveOrder({...(rj.id?{id:'#'+rj.id}:{}),service:payload.service,package:payload.package,total:payTotal});
     await refreshBalance();
     const keep=svc.value,keepT=tierSel.value;form.style.display='none';$('ok').style.display='block';appliedCoupon=null;setCpMsg('');form.reset();svc.value=keep;fillTiers();tierSel.value=keepT;calc();
-  }catch(err){es.textContent=err.user?err.message:'Gửi đơn không thành công. Vui lòng thử lại hoặc nhắn trực tiếp qua Zalo/Discord.'}
+  }catch(err){
+    es.textContent=err.user?err.message:'Gửi đơn không thành công. Vui lòng thử lại hoặc nhắn trực tiếp qua Zalo/Discord.';
+  }
   btn.disabled=false;btn.textContent='Gửi đơn';
 });
 
@@ -1685,42 +1844,6 @@ ccGo.onclick=()=>{
   closeCalc();
   openOrderCustom(o);
 };
-
-/* ========== MÃ HÓA THÔNG TIN TÀI KHOẢN ROBLOX TRƯỚC KHI GỬI ========== */
-function pemToBuf(pem){
-  const b64=pem.replace(/-----[^-]+-----/g,'').replace(/\s+/g,'');
-  const bin=atob(b64),buf=new Uint8Array(bin.length);
-  for(let i=0;i<bin.length;i++)buf[i]=bin.charCodeAt(i);
-  return buf.buffer;
-}
-const b64u=b=>btoa(String.fromCharCode(...new Uint8Array(b)));
-let cachedPubKey=null;
-async function getPubKey(){
-  if(cachedPubKey)return cachedPubKey;
-  let pem=CONFIG.publicKey;
-  if(!pem&&wk('/public-key')){
-    const r=await fetch(wk('/public-key'));
-    const j=await r.json().catch(()=>({}));
-    if(j&&j.publicKey)pem=j.publicKey;
-  }
-  if(!pem)return null;
-  cachedPubKey=await crypto.subtle.importKey('spki',pemToBuf(pem),{name:'RSA-OAEP',hash:'SHA-256'},false,['encrypt']);
-  return cachedPubKey;
-}
-async function encryptCreds(username,password,backupCode){
-  const payload=JSON.stringify({username,password,backupCode,t:Date.now()});
-  const pub=await getPubKey();
-  if(!pub){
-    return {plain:btoa(unescape(encodeURIComponent(payload))),alg:'b64-fallback'};
-  }
-  const enc=new TextEncoder();
-  const aesKey=await crypto.subtle.generateKey({name:'AES-GCM',length:256},true,['encrypt']);
-  const iv=crypto.getRandomValues(new Uint8Array(12));
-  const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},aesKey,enc.encode(payload));
-  const rawAes=await crypto.subtle.exportKey('raw',aesKey);
-  const ek=await crypto.subtle.encrypt({name:'RSA-OAEP'},pub,rawAes);
-  return {alg:'RSA-OAEP+AES-256-GCM',ek:b64u(ek),iv:b64u(iv),ct:b64u(ct)};
-}
 
 /* ========== SỐ DƯ SERVER & LỊCH SỬ ĐƠN / THẺ / BIẾN ĐỘNG ========== */
 const fmtBal=n=>(Number(n)||0).toLocaleString('vi-VN')+' đ';
@@ -1941,17 +2064,14 @@ $('pfForm').addEventListener('submit',async e=>{
   if(email&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){msg.className='cpmsg bad';msg.textContent='Email không hợp lệ.';return}
   if(roblox&&!/^[A-Za-z0-9_]{3,20}$/.test(roblox)){msg.className='cpmsg bad';msg.textContent='Username Roblox không hợp lệ.';return}
   if(newPw&&newPw.length<8){msg.className='cpmsg bad';msg.textContent='Mật khẩu mới tối thiểu 8 ký tự.';return}
-  const users=LS.get('bb_users',{}),key=session.username.toLowerCase();
-  if(users[key]){
-    users[key].email=email;users[key].phone=phone;users[key].fullname=fullname;users[key].roblox=roblox;
-    if(newPw){
-      const salt=toHex(crypto.getRandomValues(new Uint8Array(16)));
-      const hash=await pbkdf2(newPw,salt,100000);
-      users[key].salt=salt;users[key].hash=hash;users[key].iterations=100000;
-      await serverRegister(session.username,email,salt,hash,{isPasswordUpdate:true},false);
-    }
-    LS.set('bb_users',users);
+
+  if(newPw){
+    const salt=toHex(crypto.getRandomValues(new Uint8Array(16)));
+    const hash=await pbkdf2(newPw,salt,100000);
+    const ok=await serverRegister(session.username,email,salt,hash,{isPasswordUpdate:true},false);
+    if(!ok){msg.className='cpmsg bad';msg.textContent='Không đổi được mật khẩu trên máy chủ.';return}
   }
+
   session=sanitizeSession({...session,email,phone,fullname,roblox});
   persistSession(session,!!LS.get('bb_remember',false));
   setPfEdit(false);renderAccount();
@@ -1964,7 +2084,7 @@ async function syncOrdersFromServer(){
   try{
     const r=await fetch(wk('/my-orders'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({account:session.username})});
     const j=await r.json().catch(()=>({}));
-    if(r.ok&&j.ok&&Array.isArray(j.orders)&&j.orders.length){
+    if(r.ok&&j.ok&&Array.isArray(j.orders)){
       const mapped=j.orders.map(o=>({
         id:'#'+o.id,
         service:o.service,
@@ -2066,6 +2186,8 @@ $('sp-form').addEventListener('submit',async e=>{
 
 /* ========== TRANG QUẢN TRỊ (#quan-tri) ========== */
 let adData={orders:[],tickets:[],coupons:[],users:[],credits:[]};
+let adTicketFilter='';
+
 async function adminFetch(path,body){
   if(!adminToken||!WORKER_URL)throw new Error('Chưa đăng nhập admin.');
   const r=await fetch(WORKER_URL+path,{
@@ -2083,8 +2205,29 @@ async function adminFetch(path,body){
   return j;
 }
 
+function renderAdminKPIs(){
+  const validOrders=adData.orders.filter(o=>o.status!=='cancel');
+  const rev=validOrders.reduce((s,o)=>s+(Number(o.total)||0),0);
+  const pending=adData.orders.filter(o=>o.status==='pending'||o.status==='processing').length;
+  const done=adData.orders.filter(o=>o.status==='done').length;
+  const openTk=adData.tickets.filter(t=>t.status!=='closed').length;
+  const totalBal=adData.users.reduce((s,u)=>s+(Number(u.balance)||0),0);
+
+  if($('kpi-rev'))$('kpi-rev').textContent=fmt(rev);
+  if($('kpi-rev-sub'))$('kpi-rev-sub').textContent=`${validOrders.length} đơn hợp lệ`;
+  if($('kpi-pending'))$('kpi-pending').textContent=String(pending);
+  if($('kpi-done-sub'))$('kpi-done-sub').textContent=`${done} hoàn thành`;
+  if($('kpi-tickets'))$('kpi-tickets').textContent=String(openTk);
+  if($('kpi-tk-sub'))$('kpi-tk-sub').textContent=`${adData.tickets.length} tổng yêu cầu`;
+  if($('kpi-bal'))$('kpi-bal').textContent=fmtBal(totalBal);
+  if($('kpi-users-sub'))$('kpi-users-sub').textContent=`${adData.users.length} tài khoản`;
+
+  const dl=$('cr-user-list');
+  if(dl)dl.innerHTML=adData.users.map(u=>`<option value="${esc(u.username)}"></option>`).join('');
+}
+
 async function loadAdminAll(){
-  const msg=$('ad-msg');msg.textContent='Đang tải dữ liệu...';
+  const msg=$('ad-msg');msg.className='cpmsg';msg.textContent='Đang tải dữ liệu...';
   try{
     const [oRes,tRes,cRes,uRes]=await Promise.all([
       adminFetch('/admin-orders'),
@@ -2101,30 +2244,121 @@ async function loadAdminAll(){
     $('ad-n2').textContent=adData.tickets.length;
     $('ad-n3').textContent=adData.coupons.length;
     $('ad-n4').textContent=adData.users.length;
+    renderAdminKPIs();
     renderAdminOrders();renderAdminTickets();renderAdminCoupons();renderAdminUsers();renderAdminCredits();
     msg.textContent='';
   }catch(ex){msg.className='cpmsg bad';msg.textContent=ex.message}
 }
 
-function renderAdminOrders(){
-  const q=$('ad-q').value.trim().toLowerCase(),st=$('ad-st').value;
-  const list=adData.orders.filter(o=>(!q||(o.id+o.account+o.username+o.service).toLowerCase().includes(q))&&(!st||o.status===st));
-  put('ad-olist',list.length?list.map(o=>`<div class="ac-card glass"><div class="ac-head"><b>#${esc(o.id)} · ${esc(o.service)} (${esc(o.package)})</b><select data-oid="${esc(o.id)}" class="ad-ost" style="width:auto;padding:6px 10px">${Object.entries(ST_ORDER).map(([k,v])=>`<option value="${k}"${o.status===k?' selected':''}>${v}</option>`).join('')}</select></div><p style="color:var(--muted);font-size:.9rem">Khách: <b>${esc(o.account)}</b> · Roblox: <b>${esc(o.username)}</b> · Tiền: <b style="color:var(--green)">${fmt(o.total)}</b> · ${fmtTime(o.createdAt)}</p>${o.note?`<p style="margin-top:6px">Ghi chú: ${esc(o.note)}</p>`:''}<details style="margin-top:8px"><summary style="cursor:pointer;color:var(--accent);font-weight:600">Dữ liệu đăng nhập đã mã hóa</summary><pre style="margin-top:6px;padding:10px;background:var(--soft);border-radius:8px;overflow:auto;font-size:.78rem">${esc(JSON.stringify(o.credentials,null,2))}</pre></details></div>`).join(''):`<p class="dd-empty">Không có đơn hàng nào.</p>`);
+function renderAdminCredsBlock(o){
+  if(!o.credentials){
+    return `<p class="dd-empty" style="margin-top:8px">🔒 Đã xóa thông tin đăng nhập Roblox sau khi hoàn tất/hủy đơn.</p>`;
+  }
+  if(o.credentials.error){
+    return `<p style="margin-top:8px;color:var(--fire);font-size:.86rem">⚠️ ${esc(o.credentials.error)}</p>`;
+  }
+  const c=o.credentials;
+  return `<div class="ad-cred-grid">
+    <div class="ad-cred-item"><div><small style="color:var(--muted);display:block">Username</small><code>${esc(c.username||o.username||'')}</code></div><button type="button" class="link-btn" data-copy="${esc(c.username||o.username||'')}">Chép</button></div>
+    <div class="ad-cred-item"><div><small style="color:var(--muted);display:block">Mật khẩu</small><code>${esc(c.password||'')}</code></div><button type="button" class="link-btn" data-cpw="${esc(c.password||'')}">Chép mật khẩu</button></div>
+    <div class="ad-cred-item"><div><small style="color:var(--muted);display:block">Mã 2FA</small><code>${esc(c.backupCode||'')}</code></div><button type="button" class="link-btn" data-copy="${esc(c.backupCode||'')}">Chép</button></div>
+  </div>`;
 }
-$('ad-q').oninput=renderAdminOrders;
-$('ad-st').onchange=renderAdminOrders;
+
+function renderAdminOrders(){
+  const q=($('ad-q')?.value||'').trim().toLowerCase();
+  const st=$('ad-st')?.value||'';
+  const sort=$('ad-sort')?.value||'newest';
+  let list=adData.orders.filter(o=>(!q||(o.id+o.account+o.username+o.service+o.package).toLowerCase().includes(q))&&(!st||o.status===st));
+  if(sort==='oldest')list=[...list].sort((a,b)=>(a.createdAt||0)-(b.createdAt||0));
+  else if(sort==='price-desc')list=[...list].sort((a,b)=>(Number(b.total)||0)-(Number(a.total)||0));
+  else if(sort==='price-asc')list=[...list].sort((a,b)=>(Number(a.total)||0)-(Number(b.total)||0));
+  else list=[...list].sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+
+  put('ad-olist',list.length?list.map(o=>{
+    const stCls=o.status||'pending';
+    return `<div class="ac-card glass ad-order-card st-${esc(stCls)}">
+      <div class="ac-head">
+        <div>
+          <b>#${esc(o.id)} · ${esc(o.service)} (${esc(o.package)})</b>
+          <span class="ad-pill ${esc(stCls)}" style="margin-left:8px">${esc(ST_ORDER[o.status]||o.status)}</span>
+        </div>
+        <div class="ad-actions">
+          ${o.status!=='processing'?`<button type="button" class="btn btn-o btn-sm" data-qst="${esc(o.id)}" data-val="processing">Nhận cày</button>`:''}
+          ${o.status!=='done'?`<button type="button" class="btn btn-g btn-sm" data-qst="${esc(o.id)}" data-val="done">Hoàn thành</button>`:''}
+          <select data-oid="${esc(o.id)}" class="ad-ost" style="width:auto;padding:6px 10px">${Object.entries(ST_ORDER).map(([k,v])=>`<option value="${k}"${o.status===k?' selected':''}>${v}</option>`).join('')}</select>
+        </div>
+      </div>
+      <div class="ad-meta">
+        <span>Khách: <b>${esc(o.account)}</b></span>
+        <span>Roblox: <b>${esc(o.username)}</b></span>
+        <span>SL: <b>${Number(o.quantity)||1}</b></span>
+        <span>Tiền: <b style="color:var(--green)">${fmt(o.total)}</b></span>
+        ${o.coupon?`<span>Mã: <b>${esc(o.coupon)}</b> (-${fmt(o.discount||0)})</span>`:''}
+        <span>${fmtTime(o.createdAt)}</span>
+      </div>
+      ${o.note?`<p style="margin-top:8px;font-size:.9rem"><b>Ghi chú:</b> ${esc(o.note)}</p>`:''}
+      ${renderAdminCredsBlock(o)}
+    </div>`;
+  }).join(''):`<p class="dd-empty">Không có đơn hàng nào khớp bộ lọc.</p>`);
+}
+
+if($('ad-q'))$('ad-q').oninput=renderAdminOrders;
+if($('ad-st'))$('ad-st').onchange=renderAdminOrders;
+if($('ad-sort'))$('ad-sort').onchange=renderAdminOrders;
+
+async function updateAdminOrderStatus(oid,val){
+  await adminFetch('/admin-order-status',{id:oid,status:val});
+  const it=adData.orders.find(x=>x.id===oid);
+  if(it){
+    it.status=val;
+    if(val==='done'||val==='cancel')it.credentials=null;
+  }
+  renderAdminKPIs();
+  renderAdminOrders();
+  renderTicker();
+  $('ad-msg').className='cpmsg ok';
+  $('ad-msg').textContent='Đã cập nhật trạng thái đơn #'+oid+(val==='done'||val==='cancel'?' (đã xóa thông tin đăng nhập khỏi máy chủ)':'');
+}
+
+$('ad-olist').addEventListener('click',async e=>{
+  const cpw=e.target.closest('[data-cpw]');
+  if(cpw&&navigator.clipboard){
+    navigator.clipboard.writeText(cpw.dataset.cpw);
+    cpw.textContent='Đã chép';
+    setTimeout(()=>{cpw.textContent='Chép mật khẩu'},1500);
+    return;
+  }
+  const cpy=e.target.closest('[data-copy]');
+  if(cpy&&navigator.clipboard){
+    navigator.clipboard.writeText(cpy.dataset.copy);
+    cpy.textContent='Đã chép';
+    setTimeout(()=>{cpy.textContent='Chép'},1200);
+    return;
+  }
+  const qst=e.target.closest('[data-qst]');
+  if(qst){
+    try{await updateAdminOrderStatus(qst.dataset.qst,qst.dataset.val)}
+    catch(ex){$('ad-msg').className='cpmsg bad';$('ad-msg').textContent=ex.message}
+  }
+});
+
 $('ad-olist').addEventListener('change',async e=>{
   const s=e.target.closest('.ad-ost');if(!s)return;
-  try{
-    await adminFetch('/admin-order-status',{id:s.dataset.oid,status:s.value});
-    const it=adData.orders.find(x=>x.id===s.dataset.oid);if(it)it.status=s.value;
-    $('ad-msg').className='cpmsg ok';$('ad-msg').textContent='Đã cập nhật trạng thái đơn #'+s.dataset.oid;
-  }catch(ex){$('ad-msg').className='cpmsg bad';$('ad-msg').textContent=ex.message}
+  try{await updateAdminOrderStatus(s.dataset.oid,s.value)}
+  catch(ex){$('ad-msg').className='cpmsg bad';$('ad-msg').textContent=ex.message}
 });
 
 function renderAdminTickets(){
-  put('ad-tlist',adData.tickets.length?adData.tickets.map(t=>`<div class="ac-card glass"><div class="ac-head"><b>${esc(t.title)} (${esc(t.account)})</b><span class="st">${t.status==='closed'?'Đã đóng':'Đang mở'}</span></div><p style="color:var(--muted);font-size:.86rem">${esc(t.cat)} · ${fmtTime(t.createdAt)}</p><p style="margin:8px 0">${esc(t.msg)}</p><div class="pwrow"><input placeholder="Nhập phản hồi cho khách..." value="${esc(t.reply||'')}" id="rep-${esc(t.id)}"><button type="button" class="btn btn-g btn-sm" data-tid="${esc(t.id)}">Gửi &amp; Đóng</button></div></div>`).join(''):`<p class="dd-empty">Chưa có yêu cầu hỗ trợ nào.</p>`);
+  const list=adData.tickets.filter(t=>!adTicketFilter||(adTicketFilter==='closed'?t.status==='closed':t.status!=='closed'));
+  put('ad-tlist',list.length?list.map(t=>`<div class="ac-card glass"><div class="ac-head"><b>${esc(t.title)} <span style="color:var(--muted);font-weight:500">(${esc(t.account)})</span></b><span class="ad-pill ${t.status==='closed'?'done':'pending'}">${t.status==='closed'?'Đã đóng':'Đang mở'}</span></div><p style="color:var(--muted);font-size:.86rem">${esc(t.cat)} · ${fmtTime(t.createdAt)}</p><p style="margin:8px 0">${esc(t.msg)}</p><div class="pwrow"><input placeholder="Nhập phản hồi cho khách..." value="${esc(t.reply||'')}" id="rep-${esc(t.id)}"><button type="button" class="btn btn-g btn-sm" data-tid="${esc(t.id)}">Gửi &amp; Đóng</button></div></div>`).join(''):`<p class="dd-empty">Không có yêu cầu hỗ trợ nào.</p>`);
 }
+if($('ad-tchips'))$('ad-tchips').addEventListener('click',e=>{
+  const b=e.target.closest('[data-tf]');if(!b)return;
+  adTicketFilter=b.dataset.tf;
+  $('ad-tchips').querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x.dataset.tf===adTicketFilter));
+  renderAdminTickets();
+});
 $('ad-tlist').addEventListener('click',async e=>{
   const b=e.target.closest('[data-tid]');if(!b)return;
   const id=b.dataset.tid,reply=$('rep-'+id).value.trim();
@@ -2135,7 +2369,7 @@ $('ad-tlist').addEventListener('click',async e=>{
 });
 
 function renderAdminCoupons(){
-  put('ad-clist',adData.coupons.length?adData.coupons.map(c=>`<div class="od-row"><div><b>${esc(c.code)}</b><small>${c.type==='percent'?'Giảm '+c.value+'%':'Giảm '+fmt(c.value)} · Tối thiểu: ${fmt(c.min||0)} · Đã dùng: ${c.used||0}${c.max?'/'+c.max:''}</small></div><button type="button" class="btn btn-o btn-sm" data-delcp="${esc(c.code)}">Xóa</button></div>`).join(''):`<p class="dd-empty">Chưa có mã giảm giá nào.</p>`);
+  put('ad-clist',adData.coupons.length?`<div class="ad-table-wrap"><table class="ad-tbl"><thead><tr><th>Mã</th><th>Mức giảm</th><th>Tối thiểu</th><th>Lượt dùng</th><th>Hết hạn</th><th></th></tr></thead><tbody>${adData.coupons.map(c=>`<tr><td><b>${esc(c.code)}</b></td><td>${c.type==='percent'?`Giảm ${c.value}%`:`Giảm ${fmt(c.value)}`}</td><td>${fmt(c.min||0)}</td><td>${c.used||0}${c.max?'/'+c.max:' / ∞'}</td><td>${esc(c.exp||'Không')}</td><td><button type="button" class="btn btn-o btn-sm" data-delcp="${esc(c.code)}">Xóa</button></td></tr>`).join('')}</tbody></table></div>`:`<p class="dd-empty">Chưa có mã giảm giá nào.</p>`);
 }
 $('cp-create').onclick=async()=>{
   const code=$('cp-code').value.trim().toUpperCase(),type=$('cp-type').value,value=+$('cp-value').value,min=+$('cp-min').value||0,exp=$('cp-exp').value,max=+$('cp-max').value||0;
@@ -2152,8 +2386,19 @@ $('ad-clist').addEventListener('click',async e=>{
 });
 
 function renderAdminUsers(){
-  put('ad-ulist',adData.users.length?adData.users.map(u=>`<div class="od-row"><div><b>${esc(u.username)}</b><small>Email: ${esc(u.email||'—')} · Tạo lúc: ${fmtTime(u.createdAt)}</small></div><b>${fmtBal(u.balance)}</b></div>`).join(''):`<p class="dd-empty">Chưa có tài khoản nào trên máy chủ.</p>`);
+  const q=($('ad-uq')?.value||'').trim().toLowerCase();
+  const list=adData.users.filter(u=>!q||(u.username+' '+(u.email||'')).toLowerCase().includes(q));
+  put('ad-ulist',list.length?`<div class="ad-table-wrap"><table class="ad-tbl"><thead><tr><th>Tài khoản</th><th>Email</th><th>Số dư</th><th>Tạo lúc</th><th>Thao tác</th></tr></thead><tbody>${list.map(u=>`<tr><td><b>${esc(u.username)}</b></td><td>${esc(u.email||'—')}</td><td><b style="color:var(--green)">${fmtBal(u.balance)}</b></td><td>${fmtTime(u.createdAt)}</td><td><button type="button" class="btn btn-o btn-sm" data-pick-credit="${esc(u.username)}">Cộng tiền</button></td></tr>`).join('')}</tbody></table></div>`:`<p class="dd-empty">Không tìm thấy tài khoản nào.</p>`);
 }
+if($('ad-uq'))$('ad-uq').oninput=renderAdminUsers;
+$('ad-ulist').addEventListener('click',e=>{
+  const b=e.target.closest('[data-pick-credit]');if(!b)return;
+  const uname=b.dataset.pickCredit;
+  $('ad-tabs').querySelectorAll('.chip[data-t]').forEach(x=>x.classList.toggle('on',x.dataset.t==='credit'));
+  ['orders','tickets','coupons','users','credit'].forEach(k=>$('ad-'+k).hidden=k!=='credit');
+  $('cr-user').value=uname;
+  $('cr-find').click();
+});
 
 function renderAdminCredits(){
   put('cr-list',adData.credits.length?adData.credits.map(c=>`<div class="od-row"><div><b>${esc(c.username)}</b><small>${esc(c.note||'Admin cộng tiền')} · ${fmtTime(c.t)}</small></div><b style="color:var(--green)">+${fmt(c.amount)}</b></div>`).join(''):`<p class="dd-empty">Chưa có lịch sử cộng tiền.</p>`);
@@ -2167,6 +2412,10 @@ $('cr-find').onclick=()=>{
   foundCreditUser=found.username;$('cr-go').disabled=false;
   info.className='cpmsg ok';info.textContent=`Tìm thấy: ${found.username} · Số dư hiện tại: ${fmtBal(found.balance)}`;
 };
+if($('cr-presets'))$('cr-presets').addEventListener('click',e=>{
+  const b=e.target.closest('[data-amt]');if(!b)return;
+  $('cr-amt').value=b.dataset.amt;
+});
 $('cr-go').onclick=async()=>{
   const amt=+$('cr-amt').value,note=$('cr-note').value.trim(),msg=$('cr-msg');
   if(!foundCreditUser||amt<1000||amt>50000000){msg.className='cpmsg bad';msg.textContent='Số tiền phải từ 1.000đ đến 50.000.000đ.';return}
@@ -2176,6 +2425,20 @@ $('cr-go').onclick=async()=>{
     $('cr-amt').value='';$('cr-note').value='';
     await loadAdminAll();
   }catch(ex){msg.className='cpmsg bad';msg.textContent=ex.message}
+};
+
+if($('ad-export-orders'))$('ad-export-orders').onclick=()=>{
+  if(!adData.orders.length){$('ad-msg').className='cpmsg bad';$('ad-msg').textContent='Không có đơn hàng để xuất.';return}
+  const csvCell=v=>`"${String(v??'').replace(/"/g,'""')}"`;
+  const lines=[
+    ['ID','Account','Roblox','Service','Package','Quantity','Total','Status','Coupon','Note','CreatedAt'].map(csvCell).join(','),
+    ...adData.orders.map(o=>[o.id,o.account,o.username,o.service,o.package,o.quantity||1,o.total||0,o.status||'',o.coupon||'',o.note||'',fmtTime(o.createdAt)].map(csvCell).join(','))
+  ];
+  const blob=new Blob(['\uFEFF'+lines.join('\n')],{type:'text/csv;charset=utf-8;'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;a.download=`don-hang-${new Date().toISOString().slice(0,10)}.csv`;
+  a.click();URL.revokeObjectURL(url);
 };
 
 $('ad-tabs').addEventListener('click',e=>{
