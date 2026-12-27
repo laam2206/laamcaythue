@@ -1209,7 +1209,7 @@ let adminToken='';try{adminToken=sessionStorage.getItem('bb_admin')||''}catch(e)
 let serverBalance=0;
 
 const toHex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
-async function pbkdf2(pw,salt,iterations=600000){
+async function pbkdf2(pw,salt,iterations=100000){
   const enc=new TextEncoder(),key=await crypto.subtle.importKey('raw',enc.encode(pw),'PBKDF2',false,['deriveBits']);
   return toHex(await crypto.subtle.deriveBits({name:'PBKDF2',salt:enc.encode(salt),iterations,hash:'SHA-256'},key,256));
 }
@@ -1246,7 +1246,7 @@ async function localAuth(action,d){
     if(users[key])throw new Error('Tên đăng nhập đã được dùng.');
     if(Object.values(users).some(u=>u.email&&u.email===d.email.toLowerCase()))throw new Error('Email đã được dùng.');
     const salt=toHex(crypto.getRandomValues(new Uint8Array(16)));
-    const hash=await pbkdf2(d.password,salt,600000);
+    const hash=await pbkdf2(d.password,salt,100000);
     await serverRegister(d.username,d.email.toLowerCase(),salt,hash,{roblox:d.roblox||''},true);
     users[key]={
       username:d.username,
@@ -1254,7 +1254,7 @@ async function localAuth(action,d){
       roblox:d.roblox||'',
       salt,
       hash,
-      iterations:600000,
+      iterations:100000,
       createdAt:Date.now(),
       lastLogin:Date.now()
     };
@@ -1294,12 +1294,12 @@ async function localAuth(action,d){
 
   const u=users[key];
   if(!u)throw new Error(loginUrl?'Không kết nối được máy chủ.':'Sai tên đăng nhập hoặc mật khẩu.');
-  const iters=u.iterations||150000;
+  const iters=u.iterations||100000;
   const computed=await pbkdf2(d.password,u.salt,iters);
   if(computed!==u.hash)throw new Error('Sai tên đăng nhập hoặc mật khẩu.');
-  if(iters<600000){
-    u.iterations=600000;
-    u.hash=await pbkdf2(d.password,u.salt,600000);
+  if(iters<100000){
+    u.iterations=100000;
+    u.hash=await pbkdf2(d.password,u.salt,100000);
     serverRegister(u.username,u.email||'',u.salt,u.hash,{isPasswordUpdate:true},false);
   }
   u.lastLogin=Date.now();
@@ -1946,8 +1946,8 @@ $('pfForm').addEventListener('submit',async e=>{
     users[key].email=email;users[key].phone=phone;users[key].fullname=fullname;users[key].roblox=roblox;
     if(newPw){
       const salt=toHex(crypto.getRandomValues(new Uint8Array(16)));
-      const hash=await pbkdf2(newPw,salt,600000);
-      users[key].salt=salt;users[key].hash=hash;users[key].iterations=600000;
+      const hash=await pbkdf2(newPw,salt,100000);
+      users[key].salt=salt;users[key].hash=hash;users[key].iterations=100000;
       await serverRegister(session.username,email,salt,hash,{isPasswordUpdate:true},false);
     }
     LS.set('bb_users',users);
