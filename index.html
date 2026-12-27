@@ -825,7 +825,7 @@ nav .chip{background:#23202e;border-color:#4a4658;color:#fff}
       <div class="total">Tạm tính: <b id="total">50.000đ</b></div>
       <div class="total" id="discRow" hidden>Giảm giá (<span id="discCode"></span>): <b id="discAmt"></b></div>
       <div class="total" id="finalRow" hidden>Thành tiền: <b id="finalAmt"></b></div>
-      <div class="row"><button type="button" class="btn btn-o" id="cancel">Đóng</button><button class="btn btn-g" type="submit" id="send">Gửi đơn</button></div>
+      <div class="row"><button type="button" class="btn btn-o" id="cancel">Đóng</button><button type="submit" class="btn btn-g" id="send">Gửi đơn</button></div>
     </form>
     <div class="ok" id="ok">
       <div class="big">✓</div><h3 style="margin-top:10px">Đã gửi đơn!</h3>
@@ -1297,7 +1297,7 @@ async function localAuth(action,d){
   const iters=u.iterations||100000;
   const computed=await pbkdf2(d.password,u.salt,iters);
   if(computed!==u.hash)throw new Error('Sai tên đăng nhập hoặc mật khẩu.');
-  if(iters<100000){
+  if(iters!==100000){
     u.iterations=100000;
     u.hash=await pbkdf2(d.password,u.salt,100000);
     serverRegister(u.username,u.email||'',u.salt,u.hash,{isPasswordUpdate:true},false);
