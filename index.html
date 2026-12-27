@@ -389,6 +389,11 @@ nav .chip{background:#23202e;border-color:#4a4658;color:#fff}
 .ad-cred-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px;margin-top:10px}
 .ad-cred-item{padding:9px 12px;border-radius:8px;background:var(--soft);border:1px solid var(--accent-line);display:flex;align-items:center;justify-content:space-between;gap:8px}
 .ad-cred-item code{font-family:monospace;background:var(--bg2);padding:2px 6px;border-radius:4px;border:1px solid var(--line);user-select:all;word-break:break-all}
+.ad-secret{font-family:monospace;background:var(--bg2);padding:2px 8px;border-radius:4px;border:1px solid var(--line);letter-spacing:.08em}
+.ad-secret.masked{filter:blur(6px);user-select:none}
+.ad-stream-active .ad-cred-grid,.ad-stream-active .ad-cred-item,.ad-stream-active .ad-meta span[data-sensitive]{filter:blur(7px);transition:filter .2s}
+.ad-stream-active .ad-cred-grid:hover,.ad-stream-active .ad-cred-item:hover{filter:none}
+.ad-pill.live{color:#dc2626;border-color:rgba(220,38,38,.45);background:rgba(220,38,38,.12)}
 
 @media(max-width:900px){.ac-grid{grid-template-columns:1fr}.ac-side{position:static}}
 
@@ -766,6 +771,7 @@ nav .chip{background:#23202e;border-color:#4a4658;color:#fff}
       <h2 class="cd-title" style="margin:0">Quản trị hệ thống</h2>
     </div>
     <div class="ad-actions">
+      <button type="button" class="btn btn-o btn-sm" id="ad-stream-toggle" aria-pressed="true">🔒 Đang ẩn MK/2FA (Live)</button>
       <button type="button" class="btn btn-o btn-sm" id="ad-export-orders">Xuất CSV đơn</button>
       <button type="button" class="btn btn-o btn-sm" id="ad-logout">Thoát admin</button>
     </div>
@@ -1193,22 +1199,17 @@ $('socialBar').addEventListener('click',e=>{
 async function renderTicker(){
   const el=$('tickerTrack');
   if(!el)return;
-
   try{
-    const r=await fetch(wk('/recent-orders'));
+    const url=wk('/recent-orders');
+    if(!url)throw new Error('No worker');
+    const r=await fetch(url);
     const j=await r.json();
-
-    if(!r.ok||!j.ok||!Array.isArray(j.orders)){
-      throw new Error('Không tải được đơn hàng');
-    }
-
+    if(!r.ok||!j.ok||!Array.isArray(j.orders))throw new Error('Invalid orders');
     const list=j.orders.slice(0,10);
-
     if(!list.length){
       el.innerHTML='<span class="tk-item">🛒 Chưa có đơn hàng nào.</span>';
       return;
     }
-
     const html=list.map((o,i)=>{
       const who=o.name||o.account||'Khách';
       const pkg=o.package?` · ${o.package}`:'';
@@ -1222,11 +1223,9 @@ async function renderTicker(){
         <span class="tk-amt">${esc(o.service||'')}${esc(pkg)}${esc(amtTxt)}</span>
       </span>`;
     }).join('');
-
     el.innerHTML=html+html;
-
   }catch(e){
-    el.innerHTML='<span class="tk-item">🛒 Đang cập nhật đơn hàng...</span>';
+    el.innerHTML='<span class="tk-item">🛒 Đang cập nhật 10 đơn gần nhất...</span>';
   }
 }
 
@@ -2185,6 +2184,26 @@ $('sp-form').addEventListener('submit',async e=>{
 });
 
 /* ========== TRANG QUẢN TRỊ (#quan-tri) ========== */
+let streamSafeMode=true;
+const revealedCredOrders={};
+function syncStreamBtn(){
+  const btn=$('ad-stream-toggle');
+  const wrap=$('ad-olist');
+  if(btn){
+    btn.setAttribute('aria-pressed',String(streamSafeMode));
+    btn.textContent=streamSafeMode?'🔒 Đang ẩn MK/2FA (Live)':'👁️ Đang hiện MK/2FA';
+    btn.classList.toggle('btn-g',streamSafeMode);
+    btn.classList.toggle('btn-o',!streamSafeMode);
+  }
+  if(wrap)wrap.classList.toggle('ad-stream-active',streamSafeMode);
+}
+if($('ad-stream-toggle'))$('ad-stream-toggle').onclick=()=>{
+  streamSafeMode=!streamSafeMode;
+  if(streamSafeMode)Object.keys(revealedCredOrders).forEach(k=>delete revealedCredOrders[k]);
+  syncStreamBtn();
+  renderAdminOrders();
+};
+
 let adData={orders:[],tickets:[],coupons:[],users:[],credits:[]};
 let adTicketFilter='';
 
@@ -2258,14 +2277,21 @@ function renderAdminCredsBlock(o){
     return `<p style="margin-top:8px;color:var(--fire);font-size:.86rem">⚠️ ${esc(o.credentials.error)}</p>`;
   }
   const c=o.credentials;
+  const u=c.username||o.username||'';
+  const p=c.password||'';
+  const b=c.backupCode||'';
+  const revealed=!!revealedCredOrders[o.id];
+  const maskText=v=>v?'•'.repeat(Math.min(Math.max(v.length,6),12)):'—';
+  const allTxt=`User: ${u} | Pass: ${p} | 2FA: ${b}`;
   return `<div class="ad-cred-grid">
-    <div class="ad-cred-item"><div><small style="color:var(--muted);display:block">Username</small><code>${esc(c.username||o.username||'')}</code></div><button type="button" class="link-btn" data-copy="${esc(c.username||o.username||'')}">Chép</button></div>
-    <div class="ad-cred-item"><div><small style="color:var(--muted);display:block">Mật khẩu</small><code>${esc(c.password||'')}</code></div><button type="button" class="link-btn" data-cpw="${esc(c.password||'')}">Chép mật khẩu</button></div>
-    <div class="ad-cred-item"><div><small style="color:var(--muted);display:block">Mã 2FA</small><code>${esc(c.backupCode||'')}</code></div><button type="button" class="link-btn" data-copy="${esc(c.backupCode||'')}">Chép</button></div>
+    <div class="ad-cred-item"><div><small style="color:var(--muted);display:block">Username</small><code class="ad-secret${!revealed&&streamSafeMode?' masked':''}">${esc(revealed||!streamSafeMode?u:maskText(u))}</code></div><button type="button" class="link-btn" data-copy="${esc(u)}">Chép</button></div>
+    <div class="ad-cred-item"><div><small style="color:var(--muted);display:block">Mật khẩu</small><code class="ad-secret${!revealed&&streamSafeMode?' masked':''}">${esc(revealed||!streamSafeMode?p:maskText(p))}</code></div><div style="display:flex;gap:8px"><button type="button" class="link-btn" data-toggle-cred="${esc(o.id)}">${revealed?'Ẩn':'Hiện'}</button><button type="button" class="link-btn" data-cpw="${esc(p)}">Chép</button></div></div>
+    <div class="ad-cred-item"><div><small style="color:var(--muted);display:block">Mã 2FA</small><code class="ad-secret${!revealed&&streamSafeMode?' masked':''}">${esc(revealed||!streamSafeMode?b:maskText(b))}</code></div><button type="button" class="link-btn" data-copy="${esc(b)}">Chép</button></div>
+    <div class="ad-cred-item"><div><small style="color:var(--muted);display:block">Combo</small><code>${esc(u)} / ***</code></div><button type="button" class="link-btn" data-copy="${esc(allTxt)}">Chép tất cả</button></div>
   </div>`;
 }
 
-function renderAdminOrders(){
+function renderAdminOrders(){syncStreamBtn();
   const q=($('ad-q')?.value||'').trim().toLowerCase();
   const st=$('ad-st')?.value||'';
   const sort=$('ad-sort')?.value||'newest';
@@ -2322,6 +2348,13 @@ async function updateAdminOrderStatus(oid,val){
 }
 
 $('ad-olist').addEventListener('click',async e=>{
+  const tgl=e.target.closest('[data-toggle-cred]');
+  if(tgl){
+    const oid=tgl.dataset.toggleCred;
+    revealedCredOrders[oid]=!revealedCredOrders[oid];
+    renderAdminOrders();
+    return;
+  }
   const cpw=e.target.closest('[data-cpw]');
   if(cpw&&navigator.clipboard){
     navigator.clipboard.writeText(cpw.dataset.cpw);
