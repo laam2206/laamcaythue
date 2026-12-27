@@ -16,10 +16,10 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script>try{if(localStorage.getItem('bb_theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}</script>
-<!-- Firebase SDK (Google & Facebook Auth) -->
+<!-- Firebase SDK (Google Auth) -->
 <script type="module">
   import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.0/firebase-app.js';
-  import { getAuth, GoogleAuthProvider, FacebookAuthProvider, signInWithPopup, signOut, onAuthStateChanged }
+  import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged }
     from 'https://www.gstatic.com/firebasejs/10.7.0/firebase-auth.js';
 
   const firebaseConfig = {
@@ -34,7 +34,7 @@
 
   const app = initializeApp(firebaseConfig);
   const auth = getAuth(app);
-  window.firebaseAuth = { auth, GoogleAuthProvider, FacebookAuthProvider, signInWithPopup, signOut, onAuthStateChanged };
+  window.firebaseAuth = { auth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged };
   window.dispatchEvent(new Event('firebase-ready'));
 </script>
 <style>
@@ -113,8 +113,6 @@ nav .btn-o{border-color:#5b566a;color:#fff}nav .btn-o:hover{background:#2a2733}
 nav .btn-g{background:#ff6a2b;border-color:#ff6a2b;color:#17151f}
 nav .btn-g:hover{background:#ff8a4c;border-color:#ff8a4c;color:#17151f}
 .btn-o{background:transparent;color:var(--text);border-color:var(--input-line)}.btn-o:hover{background:var(--hover)}
-.btn-fb{background:#1877f2;border-color:#1877f2;color:#fff}
-.btn-fb:not(:disabled):hover{background:#1565d8;border-color:#1565d8;color:#fff}
 .btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
 .link-btn{background:none;border:0;color:var(--green);text-decoration:underline;font-family:var(--c);font-weight:600}
 .link-btn:disabled{opacity:.4;cursor:not-allowed;text-decoration:none}
@@ -172,7 +170,8 @@ nav .btn-g:hover{background:#ff8a4c;border-color:#ff8a4c;color:#17151f}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
 .card{padding:22px 22px 24px;position:relative;display:flex;flex-direction:column;cursor:pointer;border-top:4px solid var(--c1);transition:transform .35s var(--ease),box-shadow .35s,border-color .2s}
 .card:hover{transform:translateY(-6px);box-shadow:var(--sh);border-color:var(--c1)}
-.card .ic{display:none}
+.card .ic{font-size:1.5rem;margin-bottom:6px}
+.card .ic:empty{display:none}
 .card h3{font-family:var(--c);font-size:1.1rem}
 .card p{color:var(--muted);font-size:.93rem;margin:8px 0 18px;flex:1}
 .price,.price.range{font-family:var(--h);font-size:1.25rem;font-weight:700;color:var(--c1)}
@@ -212,14 +211,16 @@ nav .btn-g:hover{background:#ff8a4c;border-color:#ff8a4c;color:#17151f}
 .poster{columns:3 300px;column-gap:20px}
 .panel{break-inside:avoid;margin-bottom:20px;padding:18px;border-top:4px solid var(--c1);transition:box-shadow .3s}
 .ph{display:flex;align-items:center;gap:10px;font-family:var(--c);font-weight:700;font-size:1rem;margin-bottom:8px;color:var(--text)}
+.ph span:empty{display:none}
 .pcols{display:flex;justify-content:flex-end;gap:6px;color:var(--muted);font-family:var(--c);font-size:.8rem}.pcols b{min-width:58px;text-align:center}
 .pr{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line)}
 .pr:last-child{border-bottom:0}
 .pn{flex:1;position:relative;padding-left:16px}
 .pn::before{content:"";position:absolute;left:0;top:.65em;width:7px;height:7px;border-radius:50%;background:var(--c1)}
 .pps{display:flex;gap:6px}
-.pp{min-width:58px;padding:3px 10px;border-radius:6px;font-family:var(--c);font-weight:700;color:var(--c1);background:transparent;border:1px solid var(--c1);transition:background .2s,color .2s,transform .2s}
+.pp{min-width:58px;padding:3px 10px;border-radius:6px;font-family:var(--c);font-weight:700;color:var(--c1);background:transparent;border:1px solid var(--c1);transition:background .2s,color .2s,transform .2s;display:inline-flex;align-items:center;justify-content:center}
 .pp:hover{background:var(--c1);color:#fff;transform:scale(1.06)}
+.pp.na{opacity:.4;cursor:default;pointer-events:none}
 .pshort{display:flex;gap:8px;margin:12px 0 4px}
 .pshort .btn{flex:1;padding:8px 10px;font-size:.88rem;border-color:var(--c1)}
 
@@ -367,7 +368,17 @@ nav .chip{background:#23202e;border-color:#4a4658;color:#fff}
 .rev{opacity:0;transform:translateY(24px);transition:opacity .65s,transform .65s}.rev.in{opacity:1;transform:none}
 .view-in{animation:mView .45s var(--ease) both}
 [hidden]{display:none!important}
-@media(max-width:560px){nav .wrap{padding:0 12px}.logo{font-size:.82rem}.nav-r{gap:6px}.theme-btn{padding:6px 8px;font-size:.78rem}nav .btn{padding:7px 10px!important;font-size:.8rem!important;white-space:nowrap}nav .btn-g,.wallet{display:none}.chip{max-width:110px;overflow:hidden;text-overflow:ellipsis}.ticker-label{padding:0 9px;font-size:.74rem}section{padding:54px 0}}
+@media(max-width:560px){
+  nav .wrap{padding:0 10px}
+  .logo{font-size:.82rem}
+  .nav-r{gap:5px}
+  .theme-btn{padding:6px 7px;font-size:.75rem}
+  nav .btn{padding:6px 9px!important;font-size:.76rem!important;white-space:nowrap}
+  .wallet{padding:5px 8px;font-size:.75rem}
+  .chip{max-width:92px;padding:6px 9px;font-size:.78rem;overflow:hidden;text-overflow:ellipsis}
+  .ticker-label{padding:0 9px;font-size:.74rem}
+  section{padding:54px 0}
+}
 @keyframes mFade{from{opacity:0}}
 @keyframes mPop{from{opacity:0;transform:translateY(12px) scale(.96)}}
 @keyframes mView{from{opacity:0;transform:translateY(16px)}}
@@ -648,7 +659,7 @@ nav .chip{background:#23202e;border-color:#4a4658;color:#fff}
       <div class="ac-head"><h3>Đơn hàng của tôi</h3><button type="button" class="link-btn ac-back">← Quay lại</button></div>
       <div class="chips" id="od-chips"></div><div id="od-list"></div>
       <div class="ch-pg"><button type="button" class="link-btn" id="od-prev">‹ Trước</button><span id="od-page"></span><button type="button" class="link-btn" id="od-next">Sau ›</button></div>
-      <p class="dd-empty" style="margin-top:10px">Danh sách lưu trên trình duyệt này. Trạng thái được cập nhật khi shop xử lý đơn.</p>
+      <p class="dd-empty" style="margin-top:10px">Danh sách được đồng bộ từ máy chủ. Trạng thái được cập nhật khi shop xử lý đơn.</p>
     </div></div>
 
     <!-- Lịch sử đặt đơn -->
@@ -733,13 +744,13 @@ nav .chip{background:#23202e;border-color:#4a4658;color:#fff}
   <div id="ad-tickets" hidden><div id="ad-tlist"></div></div>
   <div id="ad-users" hidden><div id="ad-ulist"></div></div>
   <div id="ad-credit" hidden>
-    <div class="ac-card glass"><h3>Cộng tiền cho khách sau khi nhận chuyển khoản</h3>
+    <div class="ac-card glass"><h3>Cộng tiền cho khách sau khi nhận chuyển khoản / thẻ cào</h3>
       <label for="cr-user">Tên đăng nhập của khách</label>
       <div class="pwrow"><input id="cr-user" placeholder="VD: LaamTest" autocomplete="off"><button type="button" class="btn btn-o btn-sm" id="cr-find">Tìm tài khoản</button></div>
       <div class="cpmsg" id="cr-info" role="status"></div>
       <div class="ac-fields" style="margin-top:12px">
         <label class="ac-f"><small>Số tiền (đ) — từ 1.000 đến 50.000.000</small><input id="cr-amt" type="number" min="1000" max="50000000" step="1000" placeholder="50000"></label>
-        <label class="ac-f"><small>Ghi chú</small><input id="cr-note" placeholder="VD: CK ngân hàng 14h20" maxlength="200" autocomplete="off"></label>
+        <label class="ac-f"><small>Ghi chú</small><input id="cr-note" placeholder="VD: CK ngân hàng 14h20 hoặc Duyệt thẻ Viettel" maxlength="200" autocomplete="off"></label>
       </div>
       <button type="button" class="btn btn-g" id="cr-go" disabled>Cộng tiền</button>
       <div class="cpmsg" id="cr-msg" role="status"></div>
@@ -842,7 +853,7 @@ nav .chip{background:#23202e;border-color:#4a4658;color:#fff}
   </div>
 </div>
 
-<!-- ========== ĐĂNG KÝ / ĐĂNG NHẬP / GOOGLE / FACEBOOK / ADMIN ========== -->
+<!-- ========== ĐĂNG KÝ / ĐĂNG NHẬP / GOOGLE / ADMIN ========== -->
 <div class="modal" id="auth" role="dialog" aria-modal="true" aria-labelledby="au-title">
   <div class="box">
     <h3 id="au-title">Tài khoản</h3>
@@ -888,10 +899,10 @@ nav .chip{background:#23202e;border-color:#4a4658;color:#fff}
       </div>
       <p class="notice">Hãy dùng mật khẩu riêng cho web này, đừng dùng mật khẩu Roblox của bạn.</p>
       <div class="err" id="au-err" role="alert"></div>
-      <div class="row"><button type="button" class="btn btn-o" id="au-close">Đóng</button><button class="btn btn-g" type="submit" id="au-go">Đăng nhập</button></div>
+      <div class="row"><button type="button" class="btn btn-o" id="au-close">Đóng</button><button type="submit" class="btn btn-g" id="au-go">Đăng nhập</button></div>
     </form>
 
-<!-- Đăng nhập Google qua Firebase Auth -->
+    <!-- Đăng nhập Google qua Firebase Auth -->
     <div id="au-social-wrap">
       <div class="auth-sep">hoặc tiếp tục với</div>
       <button type="button" class="btn btn-o" id="au-google-btn" style="width:100%">
@@ -929,6 +940,9 @@ nav .chip{background:#23202e;border-color:#4a4658;color:#fff}
 
 <script>
 /* ========== CẤU HÌNH ========== */
+const DISCORD_URL='https://discord.gg/dGcQQ7dwU';
+const ZALO_URL='https://zalo.me/0942062013';
+
 const CONFIG={
   formEndpoint:'',
   heroBanner:'https://i.postimg.cc/rwR6r15y/laamcaythue.png',
@@ -936,13 +950,12 @@ const CONFIG={
     './laamcaythue.jpg',
     './banner.jpg'
   ],
-  zalo:'https://zalo.me/0942062013',
+  zalo:ZALO_URL,
   zaloPhone:'0942062013',
   tiktok:'',
-  discord:'https://discord.gg/dGcQQ7dwU',
+  discord:DISCORD_URL,
   facebook:'',
   phone:'',
-  // Top 5 người đứng đầu tháng (để rỗng [] nếu muốn tự động lấy Top 5 từ lịch sử nạp tháng này)
   topDeposits:[],
   rules:[
     {t:'1. Thời gian cày & yêu cầu giao acc',i:[
@@ -960,12 +973,12 @@ const CONFIG={
       ['Hoàn tiền:','Hoàn tiền 100% nếu shop không hoàn thành đúng gói đã nhận.'],
       ['Không chịu trách nhiệm','nếu Roblox khóa acc do khách vi phạm ToS trước đó hoặc khách tự ý đổi mật khẩu/2FA khiến shop không vào được.']]},
     {t:'4. Liên hệ hỗ trợ',i:[
-      ['Zalo/Hotline:','<a href="https://zalo.me/0942062013" target="_blank" rel="noopener">0942062013</a>'],
-      ['Discord:','<a href="https://discord.gg/79esnkPBM" target="_blank" rel="noopener">https://discord.gg/79esnkPBM</a>']]}
+      ['Zalo/Hotline:',`<a href="${ZALO_URL}" target="_blank" rel="noopener">0942062013</a>`],
+      ['Discord:',`<a href="${DISCORD_URL}" target="_blank" rel="noopener">${DISCORD_URL}</a>`]]}
   ],
   rulesNote:'Lưu ý: Tất cả những đơn cày dưới đây không bao F (Fragment) nên thiếu F thì đơn sẽ bị từ chối và hoàn tiền.<br>Lưu ý: Mã dự phòng 2FA chỉ dùng 1 lần. Sau khi shop báo xong, khách nên tạo mã mới để đảm bảo an toàn.',
   authEndpoint:'',
-  workerUrl:'https://bloxboost-api.nguyentranlamcr72013.workers.dev',
+  workerUrl:'https://api.shoplaamcaythue.cc.cd',
   publicKey:null,
   stats:{orders:500,rating:4.9}
 };
@@ -975,7 +988,16 @@ const GIA_BELI_PER_M=1000,GIA_FRAG_PER_K=500;
 const I=(n,p)=>({n,p});
 const CB=m=>({n:m+'M Beli',p:m*GIA_BELI_PER_M,tab:'beli',qty:m});
 const CF=k=>({n:k+'K Fragment',p:k*GIA_FRAG_PER_K,tab:'frag',qty:k});
-const withTiers=c=>{c.tiers=[];c.items.forEach(it=>{const d=Array.isArray(it.p),a=d?it.p:[it.p];a.forEach((p,i)=>c.tiers.push({label:it.n+(d?' – '+c.cols[i]:''),price:p}))});return c};
+const withTiers=c=>{
+  c.tiers=[];
+  c.items.forEach(it=>{
+    const d=Array.isArray(it.p),a=d?it.p:[it.p];
+    a.forEach((p,i)=>{
+      if(p!=null)c.tiers.push({label:it.n+(d?' – '+c.cols[i]:''),price:p});
+    });
+  });
+  return c;
+};
 const SERVICES=[
   {id:'level',icon:'',name:'Cày Level',desc:'Lên cấp theo khoảng level bạn cần, hoặc lên Max luôn.',color:'#c2410c',hot:true,home:true,
    items:[I('Lv 1 → 700',7000),I('Lv 700 → 1500',10000),I('Lv 1500 → Max',15000),I('Level 1 – Max',20000),I('Làm nhiệm vụ ẩn 2800–3000',27000)]},
@@ -986,7 +1008,7 @@ const SERVICES=[
   {id:'kiem',icon:'',name:'Kiếm & Vật phẩm',desc:'Lấy kiếm và vật phẩm đặc biệt.',color:'#b91c1c',
    items:[I('Yama',15000),I('Tushita',20000),I('CDK',20000),I('Mỏ neo',30000),I('Tam bảo kiếm',18000),I('Soul Guitar',10000),I('Fox Lamp',15000),I('Full đảo cáo',35000),I('Yoru V2',15000),I('Yoru V3',40000)]},
   {id:'toc',icon:'',name:'Lấy Tộc V2 / V3',desc:'Lấy tộc V2, V3 và tộc V1.',color:'#a16207',cols:['V2','V3'],
-   items:[I('Người',[2000,2000]),I('Thỏ',[2000,2000]),I('Cá',[2000,3000]),I('Thiên thần',[2000,3000]),I('Quỷ',[2000,5000]),I('Cyborg',[2000,0]),I('Lấy Cyborg V1',20000),I('Lấy tộc Quỷ V1',20000)]},
+   items:[I('Người',[2000,2000]),I('Thỏ',[2000,2000]),I('Cá',[2000,3000]),I('Thiên thần',[2000,3000]),I('Quỷ',[2000,5000]),I('Cyborg',[2000,null]),I('Lấy Cyborg V1',20000),I('Lấy tộc Quỷ V1',20000)]},
   {id:'v4',icon:'',name:'V4 – Gear',desc:'Gạt cần, lên Gear và đánh boss V4.',color:'#4338ca',home:true,
    items:[I('Gạt cần A–Z',10000),I('1 Gear',6000),I('2 Gear',12000),I('3 Gear',18000),I('Full Gear (tộc thường)',25000),I('Full Gear (tộc Cyborg)',27000),I('Đánh Rip Indra',10000),I('Đánh Dough King',10000)]},
   {id:'raid',icon:'',name:'Raid Trái Ác Quỷ',desc:'Thức tỉnh Full Chiêu - Free Fragment.',color:'#be123c',home:true,
@@ -1006,11 +1028,15 @@ const SERVICES=[
 const fmt=n=>n.toLocaleString('vi-VN')+'đ';
 const fmtK=n=>n===0?'Free':n%1000===0?(n/1000)+'k':fmt(n);
 const money=n=>n===0?'Miễn phí':fmt(n);
-const priceRange=x=>{const p=x.tiers.map(t=>t.price),a=Math.min(...p),b=Math.max(...p);return a===b?fmtK(a):fmtK(a)+' – '+fmtK(b)};
+const priceRange=x=>{const p=x.tiers.map(t=>t.price).filter(n=>n>0);if(!p.length)return'Liên hệ';const a=Math.min(...p),b=Math.max(...p);return a===b?fmtK(a):fmtK(a)+' – '+fmtK(b)};
 const orderable=SERVICES;
 const $=id=>document.getElementById(id);
 const put=(id,html)=>{const e=$(id);if(e)e.innerHTML=html};
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeRuleHTML=s=>esc(s)
+  .replace(/&lt;br\s*\/?&gt;/gi,'<br>')
+  .replace(/&lt;a\s+href=&quot;(https:\/\/[^&quot;]+)&quot;[^&gt;]*&gt;(.*?)&lt;\/a&gt;/gi,'<a href="$1" target="_blank" rel="noopener">$2</a>');
+
 const LS={
   get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},
   set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}},
@@ -1055,12 +1081,28 @@ const SOC_LIST=[
   {label:'Server Discord',url:CONFIG.discord,cls:'soc-discord',svg:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.3 4.4A19.8 19.8 0 0 0 15.4 3l-.6 1.2a18.2 18.2 0 0 0-5.6 0L8.6 3a19.8 19.8 0 0 0-4.9 1.5C.6 9.1-.3 13.7.1 18.2a20 20 0 0 0 6 3l1.2-2c-.7-.3-1.4-.6-2-1l.5-.4c3.9 1.8 8.2 1.8 12.1 0l.5.4c-.6.4-1.3.7-2 1l1.2 2a20 20 0 0 0 6-3c.5-5.2-.8-9.7-3.3-13.8zM8 15.3c-1.2 0-2.1-1.1-2.1-2.4s.9-2.4 2.1-2.4 2.1 1.1 2.1 2.4-.9 2.4-2.1 2.4zm8 0c-1.2 0-2.1-1.1-2.1-2.4s.9-2.4 2.1-2.4 2.1 1.1 2.1 2.4-.9 2.4-2.1 2.4z"/></svg>'},
   {label:'Fanpage Official',url:CONFIG.facebook,cls:'soc-fb',svg:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M14 13.5h2.5l1-4H14v-2c0-1.03 0-2 2-2h1.5V2.14c-.33-.04-1.56-.14-2.86-.14-2.72 0-4.64 1.66-4.64 4.7v2.8H7v4h3V22h4v-8.5z"/></svg>'}
 ];
-put('socialBar',SOC_LIST.map(s=>s.url?`<a class="soc-item" href="${esc(s.url)}" target="_blank" rel="noopener"><span class="soc-ic ${s.cls}">${s.svg}</span><span class="soc-lbl">${esc(s.label)}</span></a>`:`<button type="button" class="soc-item" style="background:none;border:0" onclick="alert('Shop đang cập nhật kênh ${esc(s.label)}.')"><span class="soc-ic ${s.cls}">${s.svg}</span><span class="soc-lbl">${esc(s.label)}</span></button>`).join(''));
+put('socialBar',SOC_LIST.map(s=>s.url
+  ?`<a class="soc-item" href="${esc(s.url)}" target="_blank" rel="noopener"><span class="soc-ic ${s.cls}">${s.svg}</span><span class="soc-lbl">${esc(s.label)}</span></a>`
+  :`<button type="button" class="soc-item" style="background:none;border:0" data-soc-alert="${esc(s.label)}"><span class="soc-ic ${s.cls}">${s.svg}</span><span class="soc-lbl">${esc(s.label)}</span></button>`
+).join(''));
+$('socialBar').addEventListener('click',e=>{
+  const b=e.target.closest('[data-soc-alert]');
+  if(b)alert('Shop đang cập nhật kênh '+b.dataset.socAlert+'.');
+});
 
 /* ========== THANH CHẠY TOP NẠP CỦA THÁNG (5 NGƯỜI ĐỨNG ĐẦU) ========== */
-function renderTicker(){
+async function renderTicker(){
   const now=new Date(),curM=now.getMonth(),curY=now.getFullYear();
   let list=(CONFIG.topDeposits||[]).slice(0,5);
+  if(!list.length&&wk('/top-deposits')){
+    try{
+      const r=await fetch(wk('/top-deposits'));
+      const j=await r.json().catch(()=>({}));
+      if(r.ok&&j.ok&&Array.isArray(j.top)&&j.top.length){
+        list=j.top.slice(0,5);
+      }
+    }catch(e){}
+  }
   if(!list.length){
     const totals={};
     try{
@@ -1094,14 +1136,14 @@ function renderTicker(){
 renderTicker();
 
 /* ========== RENDER DỊCH VỤ, BẢNG GIÁ, LUẬT, FOOTER ========== */
-const cardHTML=x=>`<article class="card glass rev${x.hot?' hot':''}" data-id="${x.id}" style="--c1:${x.color}">${x.hot?'<span class="tag">Được chọn nhiều</span>':''}<div class="ic">${x.icon}</div><h3>${x.name}</h3><p>${x.desc}</p><div class="price range">${priceRange(x)} <small>/ tùy gói</small></div><div class="time">${x.calc?'Nhập số lượng tùy ý':x.tiers.length+' gói để chọn'}</div><button class="btn ${x.hot?'btn-g':'btn-o'}" data-pick="${x.id}">Chọn Gói</button></article>`;
+const cardHTML=x=>`<article class="card glass rev${x.hot?' hot':''}" data-id="${esc(x.id)}" style="--c1:${esc(x.color)}">${x.hot?'<span class="tag">Được chọn nhiều</span>':''}<div class="ic">${esc(x.icon)}</div><h3>${esc(x.name)}</h3><p>${esc(x.desc)}</p><div class="price range">${priceRange(x)} <small>/ tùy gói</small></div><div class="time">${x.calc?'Nhập số lượng tùy ý':x.tiers.length+' gói để chọn'}</div><button class="btn ${x.hot?'btn-g':'btn-o'}" data-pick="${esc(x.id)}">Chọn Gói</button></article>`;
 put('cards',SERVICES.filter(x=>x.home).map(cardHTML).join(''));
-put('quick',SERVICES.filter(x=>x.home).map(x=>`<a class="q" href="#pricing"><span>${x.name}</span><b>${priceRange(x)}</b></a>`).join(''));
-const panelHTML=c=>{let k=0;return `<section class="panel rev" style="--c1:${c.color}"><h3 class="ph"><span>${c.icon}</span>${c.name}</h3>${c.cols?`<div class="pcols">${c.cols.map(v=>`<b>${v}</b>`).join('')}</div>`:''}${c.items.map(it=>{const a=Array.isArray(it.p)?it.p:[it.p];return `<div class="pr"><span class="pn">${it.n}</span><span class="pps">${a.map(p=>`<button type="button" class="pp" data-cat="${c.id}" data-t="${k++}"${it.tab?` data-tab="${it.tab}" data-qty="${it.qty}"`:''} aria-label="Đặt ${it.n}">${fmtK(p)}</button>`).join('')}</span></div>`}).join('')}${c.calc?`<div class="pshort"><button type="button" class="btn btn-o" data-calc="beli">Tính giá Beli</button><button type="button" class="btn btn-o" data-calc="frag">Tính giá Fragment</button></div>`:''}</section>`};
+put('quick',SERVICES.filter(x=>x.home).map(x=>`<a class="q" href="#pricing"><span>${esc(x.name)}</span><b>${priceRange(x)}</b></a>`).join(''));
+const panelHTML=c=>{let k=0;return `<section class="panel rev" style="--c1:${esc(c.color)}"><h3 class="ph"><span>${esc(c.icon)}</span>${esc(c.name)}</h3>${c.cols?`<div class="pcols">${c.cols.map(v=>`<b>${esc(v)}</b>`).join('')}</div>`:''}${c.items.map(it=>{const a=Array.isArray(it.p)?it.p:[it.p];return `<div class="pr"><span class="pn">${esc(it.n)}</span><span class="pps">${a.map(p=>p==null?`<span class="pp na" aria-label="Không hỗ trợ">—</span>`:`<button type="button" class="pp" data-cat="${esc(c.id)}" data-t="${k++}"${it.tab?` data-tab="${esc(it.tab)}" data-qty="${esc(it.qty)}"`:''} aria-label="Đặt ${esc(it.n)}">${fmtK(p)}</button>`).join('')}</span></div>`}).join('')}${c.calc?`<div class="pshort"><button type="button" class="btn btn-o" data-calc="beli">Tính giá Beli</button><button type="button" class="btn btn-o" data-calc="frag">Tính giá Fragment</button></div>`:''}</section>`};
 put('poster',SERVICES.map(panelHTML).join(''));
-put('svc',orderable.map(x=>`<option value="${x.id}">${x.name}</option>`).join(''));
-put('rules-list',(CONFIG.rules||[]).map(r=>`<div class="rule-sec glass"><h3>${r.t}</h3><ul>${r.i.map(x=>`<li><b>${x[0]}</b> ${x[1]}</li>`).join('')}</ul></div>`).join('')+(CONFIG.rulesNote?`<p class="rule-note">${CONFIG.rulesNote}</p>`:''));
-put('contacts',[['Facebook',CONFIG.facebook,''],['TikTok',CONFIG.tiktok,''],['Discord',CONFIG.discord,''],['Zalo',CONFIG.zalo,''],['Hotline',CONFIG.phone&&'tel:'+CONFIG.phone.replace(/\s/g,''),CONFIG.phone]].filter(l=>l[1]).map(l=>`<li><a href="${l[1]}" target="_blank" rel="noopener">${l[0]}${l[2]?': '+l[2]:''}</a></li>`).join('')||'<li>Đang cập nhật</li>');
+put('svc',orderable.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join(''));
+put('rules-list',(CONFIG.rules||[]).map(r=>`<div class="rule-sec glass"><h3>${esc(r.t)}</h3><ul>${r.i.map(x=>`<li><b>${esc(x[0])}</b> ${safeRuleHTML(x[1])}</li>`).join('')}</ul></div>`).join('')+(CONFIG.rulesNote?`<p class="rule-note">${safeRuleHTML(CONFIG.rulesNote)}</p>`:''));
+put('contacts',[['Facebook',CONFIG.facebook,''],['TikTok',CONFIG.tiktok,''],['Discord',CONFIG.discord,''],['Zalo',CONFIG.zalo,''],['Hotline',CONFIG.phone&&'tel:'+CONFIG.phone.replace(/\s/g,''),CONFIG.phone]].filter(l=>l[1]).map(l=>`<li><a href="${esc(l[1])}" target="_blank" rel="noopener">${esc(l[0])}${l[2]?': '+esc(l[2]):''}</a></li>`).join('')||'<li>Đang cập nhật</li>');
 
 /* ========== REVEAL & FAQ ========== */
 const io=new IntersectionObserver(es=>es.forEach(e=>{
@@ -1122,11 +1164,10 @@ const faqs=[
   ['Tôi có thể theo dõi tiến độ không?','Có. Bạn nhận ảnh chụp tiến độ qua Zalo hoặc Discord, và có thể hỏi bất kỳ lúc nào.']
 ];
 const fl=$('faqList');
-if(fl)fl.innerHTML=faqs.map((f,i)=>`<div class="qa glass"><button aria-expanded="false" aria-controls="a${i}">${f[0]}<span>+</span></button><div class="ans" id="a${i}"><div>${f[1]}</div></div></div>`).join('');
+if(fl)fl.innerHTML=faqs.map((f,i)=>`<div class="qa glass"><button aria-expanded="false" aria-controls="a${i}">${esc(f[0])}<span>+</span></button><div class="ans" id="a${i}"><div>${esc(f[1])}</div></div></div>`).join('');
 if(fl)fl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const q=b.parentElement,open=!q.classList.contains('open');q.classList.toggle('open',open);b.setAttribute('aria-expanded',open)});
 
 /* ========== ĐĂNG KÝ / ĐĂNG NHẬP / REMEMBER ME / FIREBASE / ADMIN ========== */
-// Không lưu balance hay isAdmin vào localStorage để tránh sửa F12
 function sanitizeSession(raw){
   if(!raw||!raw.username)return null;
   const s={
@@ -1142,7 +1183,6 @@ function sanitizeSession(raw){
   if(raw.displayName)s.displayName=String(raw.displayName);
   if(raw.photoURL)s.photoURL=String(raw.photoURL);
   if(raw.isGoogle)s.isGoogle=true;
-  if(raw.isFacebook)s.isFacebook=true;
   return s;
 }
 function persistSession(s,remember){
@@ -1163,15 +1203,12 @@ function persistSession(s,remember){
 }
 
 let session=sanitizeSession(LS.get('bb_session',null))||sanitizeSession(SS.get('bb_session',null));
-// Dọn dẹp các trường cũ (nếu có) khỏi localStorage
 if(LS.get('bb_session',null))LS.set('bb_session',sanitizeSession(LS.get('bb_session',null)));
 
-// Admin chỉ lưu token trong sessionStorage
 let adminToken='';try{adminToken=sessionStorage.getItem('bb_admin')||''}catch(e){}
-let serverBalance=0; // Số dư chỉ giữ trong RAM, lấy trực tiếp từ Worker /balance
+let serverBalance=0;
 
 const toHex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
-// PBKDF2 600.000 vòng (hỗ trợ tham số iterations để tự nâng cấp tài khoản cũ 150.000 vòng)
 async function pbkdf2(pw,salt,iterations=600000){
   const enc=new TextEncoder(),key=await crypto.subtle.importKey('raw',enc.encode(pw),'PBKDF2',false,['deriveBits']);
   return toHex(await crypto.subtle.deriveBits({name:'PBKDF2',salt:enc.encode(salt),iterations,hash:'SHA-256'},key,256));
@@ -1210,7 +1247,7 @@ async function localAuth(action,d){
     if(Object.values(users).some(u=>u.email&&u.email===d.email.toLowerCase()))throw new Error('Email đã được dùng.');
     const salt=toHex(crypto.getRandomValues(new Uint8Array(16)));
     const hash=await pbkdf2(d.password,salt,600000);
-    await serverRegister(d.username,d.email.toLowerCase(),salt,hash,{},true);
+    await serverRegister(d.username,d.email.toLowerCase(),salt,hash,{roblox:d.roblox||''},true);
     users[key]={
       username:d.username,
       email:d.email.toLowerCase(),
@@ -1225,7 +1262,6 @@ async function localAuth(action,d){
     return pubUser(users[key]);
   }
 
-  // ĐĂNG NHẬP: Chỉ cần username + password, ưu tiên xác thực qua Worker /account-login
   const loginUrl=wk('/account-login');
   if(loginUrl){
     try{
@@ -1236,7 +1272,6 @@ async function localAuth(action,d){
       });
       const j=await r.json().catch(()=>({}));
       if(r.ok&&j.ok&&j.user){
-        // Đồng bộ cache localStorage để hỗ trợ offline fallback
         const cached=users[key]||{};
         users[key]={
           ...cached,
@@ -1253,13 +1288,10 @@ async function localAuth(action,d){
       if(r.status===400)throw new Error(j.error||'Thông tin đăng nhập không hợp lệ.');
       throw new Error(j.error||('Lỗi máy chủ ('+r.status+')'));
     }catch(e){
-      // Nếu không phải lỗi mạng (VD: 401 sai mật khẩu), ném lỗi ngay
       if(!(e instanceof TypeError))throw e;
-      // Lỗi mạng -> fallback localStorage nếu có trên máy này
     }
   }
 
-  // Fallback localStorage (chỉ kiểm tra username + password, tự nâng cấp 150k -> 600k vòng)
   const u=users[key];
   if(!u)throw new Error(loginUrl?'Không kết nối được máy chủ.':'Sai tên đăng nhập hoặc mật khẩu.');
   const iters=u.iterations||150000;
@@ -1268,7 +1300,7 @@ async function localAuth(action,d){
   if(iters<600000){
     u.iterations=600000;
     u.hash=await pbkdf2(d.password,u.salt,600000);
-    serverRegister(u.username,u.email||'',u.salt,u.hash,{},false);
+    serverRegister(u.username,u.email||'',u.salt,u.hash,{isPasswordUpdate:true},false);
   }
   u.lastLogin=Date.now();
   LS.set('bb_users',users);
@@ -1332,7 +1364,7 @@ authBox.addEventListener('click',e=>{if(e.target===authBox)closeAuth()});
 $('au-admin-btn').onclick=()=>{auSetMode('admin');setTimeout(()=>$('au-token').focus(),30)};
 $('au-admin-back').onclick=()=>{auSetMode('login');setTimeout(()=>$('au-user').focus(),30)};
 
-/* ---- ĐĂNG NHẬP ADMIN (CHỈ LƯU TOKEN TRONG SESSIONSTORAGE) ---- */
+/* ---- ĐĂNG NHẬP ADMIN ---- */
 async function adminLogin(){
   const token=$('au-token').value.trim(),err=$('au-err'),btn=$('au-go');
   err.textContent='';
@@ -1382,7 +1414,6 @@ auForm.addEventListener('submit',async e=>{
     if(d.password.length<8){err.textContent='Mật khẩu tối thiểu 8 ký tự.';return}
     if(d.password!==$('au-pw2').value){err.textContent='Hai mật khẩu không khớp.';return}
   }else{
-    // Đăng nhập: chỉ kiểm tra username + password, không đọc/validate email
     if(!d.username||!d.password){err.textContent='Vui lòng nhập tên đăng nhập và mật khẩu.';return}
   }
 
@@ -1398,25 +1429,22 @@ auForm.addEventListener('submit',async e=>{
   btn.disabled=false;btn.textContent=label;
 });
 
-/* ---- ĐĂNG NHẬP GOOGLE & FACEBOOK QUA FIREBASE AUTH ---- */
+/* ---- ĐĂNG NHẬP GOOGLE QUA FIREBASE AUTH ---- */
 function bindFirebaseAuth(){
   const fb=window.firebaseAuth;
   if(!fb)return;
-  const {auth,GoogleAuthProvider,FacebookAuthProvider,signInWithPopup,onAuthStateChanged}=fb;
+  const {auth,GoogleAuthProvider,signInWithPopup,onAuthStateChanged}=fb;
 
   onAuthStateChanged(auth,user=>{
     if(user&&!session){
       const username=user.email||user.uid;
-      const isGoogle=!!(user.providerData||[]).find(p=>p.providerId==='google.com');
-      const isFacebook=!!(user.providerData||[]).find(p=>p.providerId==='facebook.com');
       session=sanitizeSession({
         username,
         email:user.email||'',
         displayName:user.displayName||'',
         photoURL:user.photoURL||'',
         uid:user.uid,
-        isGoogle,
-        isFacebook,
+        isGoogle:true,
         lastLogin:Date.now()
       });
       persistSession(session,true);
@@ -1425,25 +1453,24 @@ function bindFirebaseAuth(){
     }
   });
 
-  async function socialSignIn(providerType){
+  async function googleSignIn(){
     const err=$('au-err');err.textContent='';
     try{
-      const provider=providerType==='google'?new GoogleAuthProvider():new FacebookAuthProvider();
+      const provider=new GoogleAuthProvider();
       const result=await signInWithPopup(auth,provider);
       const user=result.user;
       const username=user.email||user.uid;
-      const extra=providerType==='google'?{googleUid:user.uid}:{facebookUid:user.uid};
       session=sanitizeSession({
         username,
         email:user.email||'',
         displayName:user.displayName||'',
         photoURL:user.photoURL||'',
         uid:user.uid,
-        ...(providerType==='google'?{isGoogle:true}:{isFacebook:true}),
+        isGoogle:true,
         lastLogin:Date.now()
       });
       persistSession(session,true);
-      serverRegister(username,user.email||'',null,null,extra,false);
+      serverRegister(username,user.email||'',null,null,{googleUid:user.uid},false);
       const next=pendingAfterAuth;
       closeAuth();
       authUI();
@@ -1454,11 +1481,11 @@ function bindFirebaseAuth(){
       if(ex&&ex.code==='auth/account-exists-with-different-credential'){
         err.textContent='Email đã được dùng cho cách đăng nhập khác.';return;
       }
-      err.textContent=(ex&&ex.message)||'Đăng nhập thất bại. Vui lòng thử lại.';
+      err.textContent=(ex&&ex.message)||'Đăng nhập Google thất bại. Vui lòng thử lại.';
     }
   }
 
-if($('au-google-btn'))$('au-google-btn').onclick=()=>socialSignIn('google');
+  if($('au-google-btn'))$('au-google-btn').onclick=googleSignIn;
 }
 if(window.firebaseAuth)bindFirebaseAuth();
 else window.addEventListener('firebase-ready',bindFirebaseAuth,{once:true});
@@ -1467,7 +1494,7 @@ else window.addEventListener('firebase-ready',bindFirebaseAuth,{once:true});
 const modal=$('modal'),form=$('form'),svc=$('svc'),qty=$('qty'),tierSel=$('tier');
 let customOrder=null,appliedCoupon=null;
 const curSvc=()=>SERVICES.find(x=>x.id===svc.value);
-const fillTiers=()=>{tierSel.innerHTML=curSvc().tiers.map((t,i)=>`<option value="${i}">${t.label} – ${money(t.price)}</option>`).join('')};
+const fillTiers=()=>{tierSel.innerHTML=curSvc().tiers.map((t,i)=>`<option value="${i}">${esc(t.label)} – ${money(t.price)}</option>`).join('')};
 const baseTotal=()=>customOrder?customOrder.total:curSvc().tiers[+tierSel.value||0].price*Math.max(1,+qty.value||1);
 const calc=()=>{
   const base=baseTotal();
@@ -1491,7 +1518,20 @@ const closeModal=()=>{customOrder=null;modal.classList.remove('show');document.b
 document.querySelectorAll('[data-order]').forEach(b=>b.addEventListener('click',()=>openModal(b.dataset.order)));
 $('cancel').onclick=closeModal;$('done').onclick=closeModal;
 modal.addEventListener('click',e=>{if(e.target===modal)closeModal()});
-addEventListener('keydown',e=>{if(e.key==='Escape'){closeModal();closePicker();closeCalc();closeAuth();closeMenu()}});
+
+/* Focus trap & ESC cho tất cả modal */
+addEventListener('keydown',e=>{
+  if(e.key==='Escape'){closeModal();closePicker();closeCalc();closeAuth();closeMenu();return}
+  if(e.key!=='Tab')return;
+  const openM=[modal,calcBox,authBox,picker].find(m=>m&&m.classList.contains('show'));
+  if(!openM)return;
+  const f=[...openM.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])')].filter(el=>el.offsetParent!==null);
+  if(!f.length)return;
+  const first=f[0],last=f[f.length-1];
+  if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}
+  else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}
+});
+
 svc.onchange=()=>{if(svc.value==='beli'){const alt=orderable.find(x=>x.id!=='beli');if(alt)svc.value=alt.id;closeModal();openCalc('beli');return}setCustom(null);fillTiers();calc()};
 tierSel.onchange=calc;qty.oninput=calc;
 form.addEventListener('submit',async e=>{
@@ -1517,7 +1557,6 @@ form.addEventListener('submit',async e=>{
 
   const baseAmt=baseTotal(),disc=appliedCoupon?couponDiscount(appliedCoupon,baseAmt):0,payTotal=baseAmt-disc;
 
-  // Kiểm tra số dư trên server trước khi gửi đơn
   if(wk('/balance-check')){
     try{
       const bc=await fetch(wk('/balance-check'),{
@@ -1557,7 +1596,7 @@ const picker=$('picker');
 function openPicker(id){
   const x=SERVICES.find(v=>v.id===id);if(!x)return;if(x.calc){openCalc('beli');return}
   $('pk-title').textContent=x.name;$('pk-desc').textContent=x.desc;
-  $('pk-list').innerHTML=x.tiers.map((t,i)=>`<button type="button" class="tier" data-tier="${i}"><span><b>${t.label}</b></span><em>${money(t.price)}</em></button>`).join('');
+  $('pk-list').innerHTML=x.tiers.map((t,i)=>`<button type="button" class="tier" data-tier="${i}"><span><b>${esc(t.label)}</b></span><em>${money(t.price)}</em></button>`).join('');
   picker.dataset.id=id;picker.classList.add('show');document.body.style.overflow='hidden';
 }
 function closePicker(){picker.classList.remove('show');document.body.style.overflow=''}
@@ -1672,7 +1711,6 @@ async function encryptCreds(username,password,backupCode){
   const payload=JSON.stringify({username,password,backupCode,t:Date.now()});
   const pub=await getPubKey();
   if(!pub){
-    // Fallback nếu chưa cấu hình khóa công khai RSA trên Worker
     return {plain:btoa(unescape(encodeURIComponent(payload))),alg:'b64-fallback'};
   }
   const enc=new TextEncoder();
@@ -1820,19 +1858,27 @@ function renderCardHistory(prefix=''){
   const day=$(prefix+'ch-day')?.value||'';
   const all=getCards().filter(x=>(!q||x.id.includes(q))&&(!st||x.status===st)&&sameDay(x.t,day));
   const per=8,pages=Math.max(1,Math.ceil(all.length/per));
-  chPage=Math.min(Math.max(1,chPage),pages);
-  const slice=all.slice((chPage-1)*per,chPage*per);
+  const curPage=prefix==='ac-'?acChPage:chPage;
+  const safePage=Math.min(Math.max(1,curPage),pages);
+  if(prefix==='ac-')acChPage=safePage;else chPage=safePage;
+  const slice=all.slice((safePage-1)*per,safePage*per);
   const head=`<div class="ch-row ch-head"><b>Mã GD</b><b>Nhà mạng</b><b>Mệnh giá</b><b>Thực nhận</b><b>Trạng thái / Lúc</b></div>`;
   const rows=slice.length?slice.map(x=>`<div class="ch-row"><b>${esc(x.id)}</b><span>${esc(x.telco)}</span><span>${fmt(x.amount)}</span><b style="color:var(--green)">${fmt(x.net)}</b><span><span class="st sent">Đã gửi</span><small style="display:block;color:var(--muted)">${fmtTime(x.t)}</small></span></div>`).join(''):`<p class="dd-empty" style="padding:14px 4px">Chưa có giao dịch nạp thẻ nào.</p>`;
   put(prefix+'ch-table',head+rows);
   const sum=all.reduce((s,x)=>s+(Number(x.amount)||0),0);
   put(prefix+'ch-sum',`Tổng mệnh giá đã lọc: <b>${fmt(sum)}</b> (${all.length} thẻ)`);
-  put(prefix+'ch-page',`Trang ${chPage}/${pages}`);
+  put(prefix+'ch-page',`Trang ${safePage}/${pages}`);
 }
 $('ch-search').onclick=()=>{chPage=1;renderCardHistory('')};
 $('ch-reset').onclick=()=>{$('ch-q').value='';$('ch-st').value='';$('ch-day').value='';chPage=1;renderCardHistory('')};
 $('ch-prev').onclick=()=>{chPage--;renderCardHistory('')};
 $('ch-next').onclick=()=>{chPage++;renderCardHistory('')};
+
+/* Lịch sử nạp thẻ trong trang Tài khoản */
+$('ac-ch-search').onclick=()=>{acChPage=1;renderCardHistory('ac-')};
+$('ac-ch-reset').onclick=()=>{$('ac-ch-q').value='';$('ac-ch-st').value='';$('ac-ch-day').value='';acChPage=1;renderCardHistory('ac-')};
+$('ac-ch-prev').onclick=()=>{acChPage--;renderCardHistory('ac-')};
+$('ac-ch-next').onclick=()=>{acChPage++;renderCardHistory('ac-')};
 
 /* Ngân hàng */
 $('bk-phone').textContent=CONFIG.zaloPhone||'0942062013';
@@ -1842,7 +1888,7 @@ $('bk-copy').onclick=()=>session&&navigator.clipboard&&navigator.clipboard.write
 $('bk-loginbtn').onclick=()=>openAuth('login',true);
 
 /* ========== TRANG TÀI KHOẢN (#tai-khoan) ========== */
-let odFilter='',odPage=1,ohPage=1,wlPage=1,acChPage=1,spFilter='',spCat='order';
+let odFilter='',odPage=1,ohPage=1,wlPage=1,acChPage=1,spFilter='',spCat='Đơn hàng';
 const SP_CATS=['Đơn hàng','Nạp thẻ / Ví','Tài khoản','Khác'];
 
 function switchAcPanel(p){
@@ -1902,7 +1948,7 @@ $('pfForm').addEventListener('submit',async e=>{
       const salt=toHex(crypto.getRandomValues(new Uint8Array(16)));
       const hash=await pbkdf2(newPw,salt,600000);
       users[key].salt=salt;users[key].hash=hash;users[key].iterations=600000;
-      await serverRegister(session.username,email,salt,hash,{},false);
+      await serverRegister(session.username,email,salt,hash,{isPasswordUpdate:true},false);
     }
     LS.set('bb_users',users);
   }
@@ -1940,7 +1986,7 @@ async function renderMyOrders(){
   const per=6,pages=Math.max(1,Math.ceil(all.length/per));
   odPage=Math.min(Math.max(1,odPage),pages);
   const slice=all.slice((odPage-1)*per,odPage*per);
-  put('od-list',slice.length?slice.map(o=>`<div class="od-row"><div><b>${esc(o.service)} — ${esc(o.package)}</b><small>${esc(o.id)} · ${fmtTime(o.t)}</small></div><div class="od-r"><b>${fmt(o.total)}</b><span class="st">${ST_ORDER[o.status]||o.status}</span></div></div>`).join(''):`<p class="dd-empty">Không có đơn hàng nào.</p>`);
+  put('od-list',slice.length?slice.map(o=>`<div class="od-row"><div><b>${esc(o.service)} — ${esc(o.package)}</b><small>${esc(o.id)} · ${fmtTime(o.t)}</small></div><div class="od-r"><b>${fmt(o.total)}</b><span class="st">${esc(ST_ORDER[o.status]||o.status)}</span></div></div>`).join(''):`<p class="dd-empty">Không có đơn hàng nào.</p>`);
   put('od-page',`Trang ${odPage}/${pages}`);
 }
 $('od-chips').addEventListener('click',e=>{const b=e.target.closest('[data-st]');if(!b)return;odFilter=b.dataset.st;odPage=1;renderMyOrders()});
@@ -1954,7 +2000,7 @@ function renderOrderHist(){
   ohPage=Math.min(Math.max(1,ohPage),pages);
   const slice=all.slice((ohPage-1)*per,ohPage*per);
   const head=`<div class="ch-row ch-row6 ch-head"><b>Mã đơn</b><b>Dịch vụ</b><b>Gói</b><b>Thành tiền</b><b>Trạng thái</b><b>Thời gian</b></div>`;
-  const rows=slice.length?slice.map(o=>`<div class="ch-row ch-row6"><b>${esc(o.id)}</b><span>${esc(o.service)}</span><span>${esc(o.package)}</span><b>${fmt(o.total)}</b><span>${ST_ORDER[o.status]||o.status}</span><small>${fmtTime(o.t)}</small></div>`).join(''):`<p class="dd-empty" style="padding:14px 4px">Không có đơn nào khớp bộ lọc.</p>`;
+  const rows=slice.length?slice.map(o=>`<div class="ch-row ch-row6"><b>${esc(o.id)}</b><span>${esc(o.service)}</span><span>${esc(o.package)}</span><b>${fmt(o.total)}</b><span>${esc(ST_ORDER[o.status]||o.status)}</span><small>${fmtTime(o.t)}</small></div>`).join(''):`<p class="dd-empty" style="padding:14px 4px">Không có đơn nào khớp bộ lọc.</p>`;
   put('oh-table',head+rows);
   put('oh-sum',`Tổng tiền: <b>${fmt(all.reduce((s,o)=>s+(Number(o.total)||0),0))}</b> (${all.length} đơn)`);
   put('oh-page',`Trang ${ohPage}/${pages}`);
@@ -1991,7 +2037,7 @@ function renderSupport(){
 $('sp-chips').addEventListener('click',e=>{const b=e.target.closest('[data-sp]');if(!b)return;spFilter=b.dataset.sp;renderSupport()});
 $('sp-new').onclick=()=>{
   $('sp-listview').hidden=true;$('sp-form').hidden=false;$('sp-ok').hidden=true;$('sp-err').textContent='';
-  put('sp-cats',SP_CATS.map(c=>`<button type="button" class="cd-tile${spCat===c?' on':''}" data-cat="${c}"><b>${c}</b><i class="tick">✓</i></button>`).join(''));
+  put('sp-cats',SP_CATS.map(c=>`<button type="button" class="cd-tile${spCat===c?' on':''}" data-cat="${esc(c)}"><b>${esc(c)}</b><i class="tick">✓</i></button>`).join(''));
   $('sp-count').textContent='0/1000';
 };
 $('sp-cats').addEventListener('click',e=>{const b=e.target.closest('[data-cat]');if(!b)return;spCat=b.dataset.cat;$('sp-new').click()});
