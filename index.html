@@ -390,9 +390,10 @@ nav .chip{background:#23202e;border-color:#4a4658;color:#fff}
 .ad-cred-item{padding:9px 12px;border-radius:8px;background:var(--soft);border:1px solid var(--accent-line);display:flex;align-items:center;justify-content:space-between;gap:8px}
 .ad-cred-item code{font-family:monospace;background:var(--bg2);padding:2px 6px;border-radius:4px;border:1px solid var(--line);user-select:all;word-break:break-all}
 .ad-secret{font-family:monospace;background:var(--bg2);padding:2px 8px;border-radius:4px;border:1px solid var(--line);letter-spacing:.08em}
-.ad-secret.masked{filter:blur(6px);user-select:none}
-.ad-stream-active .ad-cred-grid,.ad-stream-active .ad-cred-item,.ad-stream-active .ad-meta span[data-sensitive]{filter:blur(7px);transition:filter .2s}
-.ad-stream-active .ad-cred-grid:hover,.ad-stream-active .ad-cred-item:hover{filter:none}
+.ad-secret.masked{filter:blur(6px);user-select:none;pointer-events:none}
+.ad-cancel-reason{margin-top:8px;padding:8px 12px;border-radius:8px;background:rgba(220,38,38,.09);border:1px solid rgba(220,38,38,.35);color:var(--fire);font-size:.88rem}
+.od-cancel-reason{display:block;margin-top:5px;padding:5px 9px;border-radius:6px;background:rgba(220,38,38,.09);border:1px solid rgba(220,38,38,.3);color:var(--fire);font-size:.82rem}
+.ad-live-badge{display:inline-flex;align-items:center;gap:6px;font-size:.78rem;font-weight:700;color:var(--green);background:rgba(22,163,74,.12);border:1px solid rgba(22,163,74,.35);padding:3px 10px;border-radius:999px}
 .ad-pill.live{color:#dc2626;border-color:rgba(220,38,38,.45);background:rgba(220,38,38,.12)}
 
 @media(max-width:900px){.ac-grid{grid-template-columns:1fr}.ac-side{position:static}}
@@ -771,7 +772,8 @@ nav .chip{background:#23202e;border-color:#4a4658;color:#fff}
       <h2 class="cd-title" style="margin:0">Quản trị hệ thống</h2>
     </div>
     <div class="ad-actions">
-      <button type="button" class="btn btn-o btn-sm" id="ad-stream-toggle" aria-pressed="true">🔒 Đang ẩn MK/2FA (Live)</button>
+      <span class="ad-live-badge" id="ad-sync-badge" title="Tự động đồng bộ đơn mới mỗi 12 giây">● Tự cập nhật đơn: 12s</span>
+      <button type="button" class="btn btn-o btn-sm" id="ad-stream-toggle" aria-pressed="true">🔒 Đang ẩn TK/MK/2FA</button>
       <button type="button" class="btn btn-o btn-sm" id="ad-export-orders">Xuất CSV đơn</button>
       <button type="button" class="btn btn-o btn-sm" id="ad-logout">Thoát admin</button>
     </div>
@@ -2090,6 +2092,7 @@ async function syncOrdersFromServer(){
         package:o.package,
         total:Number(o.total)||0,
         status:o.status||'pending',
+        cancelReason:o.cancelReason||o.reason||'',
         t:o.createdAt||Date.now()
       }));
       setOrders(mapped);
@@ -2105,7 +2108,10 @@ async function renderMyOrders(){
   const per=6,pages=Math.max(1,Math.ceil(all.length/per));
   odPage=Math.min(Math.max(1,odPage),pages);
   const slice=all.slice((odPage-1)*per,odPage*per);
-  put('od-list',slice.length?slice.map(o=>`<div class="od-row"><div><b>${esc(o.service)} — ${esc(o.package)}</b><small>${esc(o.id)} · ${fmtTime(o.t)}</small></div><div class="od-r"><b>${fmt(o.total)}</b><span class="st">${esc(ST_ORDER[o.status]||o.status)}</span></div></div>`).join(''):`<p class="dd-empty">Không có đơn hàng nào.</p>`);
+  put('od-list',slice.length?slice.map(o=>{
+    const rsn=o.cancelReason||o.reason||'';
+    return `<div class="od-row"><div><b>${esc(o.service)} — ${esc(o.package)}</b><small>${esc(o.id)} · ${fmtTime(o.t)}</small>${o.status==='cancel'&&rsn?`<span class="od-cancel-reason"><b>Lý do hủy:</b> ${esc(rsn)}</span>`:''}</div><div class="od-r"><b>${fmt(o.total)}</b><span class="st" style="${o.status==='cancel'?'color:var(--fire)':''}">${esc(ST_ORDER[o.status]||o.status)}</span></div></div>`;
+  }).join(''):`<p class="dd-empty">Không có đơn hàng nào.</p>`);
   put('od-page',`Trang ${odPage}/${pages}`);
 }
 $('od-chips').addEventListener('click',e=>{const b=e.target.closest('[data-st]');if(!b)return;odFilter=b.dataset.st;odPage=1;renderMyOrders()});
@@ -2119,7 +2125,10 @@ function renderOrderHist(){
   ohPage=Math.min(Math.max(1,ohPage),pages);
   const slice=all.slice((ohPage-1)*per,ohPage*per);
   const head=`<div class="ch-row ch-row6 ch-head"><b>Mã đơn</b><b>Dịch vụ</b><b>Gói</b><b>Thành tiền</b><b>Trạng thái</b><b>Thời gian</b></div>`;
-  const rows=slice.length?slice.map(o=>`<div class="ch-row ch-row6"><b>${esc(o.id)}</b><span>${esc(o.service)}</span><span>${esc(o.package)}</span><b>${fmt(o.total)}</b><span>${esc(ST_ORDER[o.status]||o.status)}</span><small>${fmtTime(o.t)}</small></div>`).join(''):`<p class="dd-empty" style="padding:14px 4px">Không có đơn nào khớp bộ lọc.</p>`;
+  const rows=slice.length?slice.map(o=>{
+    const rsn=o.cancelReason||o.reason||'';
+    return `<div class="ch-row ch-row6"><b>${esc(o.id)}</b><span>${esc(o.service)}</span><span>${esc(o.package)}</span><b>${fmt(o.total)}</b><span>${esc(ST_ORDER[o.status]||o.status)}${o.status==='cancel'&&rsn?`<small style="display:block;color:var(--fire);margin-top:2px">Lý do: ${esc(rsn)}</small>`:''}</span><small>${fmtTime(o.t)}</small></div>`;
+  }).join(''):`<p class="dd-empty" style="padding:14px 4px">Không có đơn nào khớp bộ lọc.</p>`;
   put('oh-table',head+rows);
   put('oh-sum',`Tổng tiền: <b>${fmt(all.reduce((s,o)=>s+(Number(o.total)||0),0))}</b> (${all.length} đơn)`);
   put('oh-page',`Trang ${ohPage}/${pages}`);
@@ -2191,7 +2200,7 @@ function syncStreamBtn(){
   const wrap=$('ad-olist');
   if(btn){
     btn.setAttribute('aria-pressed',String(streamSafeMode));
-    btn.textContent=streamSafeMode?'🔒 Đang ẩn MK/2FA (Live)':'👁️ Đang hiện MK/2FA';
+    btn.textContent=streamSafeMode?'🔒 Đang ẩn TK/MK/2FA':'👁️ Đang hiện toàn bộ TK/MK';
     btn.classList.toggle('btn-g',streamSafeMode);
     btn.classList.toggle('btn-o',!streamSafeMode);
   }
@@ -2280,15 +2289,19 @@ function renderAdminCredsBlock(o){
   const u=c.username||o.username||'';
   const p=c.password||'';
   const b=c.backupCode||'';
-  const revealed=!!revealedCredOrders[o.id];
-  const maskText=v=>v?'•'.repeat(Math.min(Math.max(v.length,6),12)):'—';
+  const isHidden=streamSafeMode&&!revealedCredOrders[o.id];
+  const maskText=v=>v?'•'.repeat(Math.min(Math.max(v.length,8),12)):'—';
   const allTxt=`User: ${u} | Pass: ${p} | 2FA: ${b}`;
-  return `<div class="ad-cred-grid">
-    <div class="ad-cred-item"><div><small style="color:var(--muted);display:block">Username</small><code class="ad-secret${!revealed&&streamSafeMode?' masked':''}">${esc(revealed||!streamSafeMode?u:maskText(u))}</code></div><button type="button" class="link-btn" data-copy="${esc(u)}">Chép</button></div>
-    <div class="ad-cred-item"><div><small style="color:var(--muted);display:block">Mật khẩu</small><code class="ad-secret${!revealed&&streamSafeMode?' masked':''}">${esc(revealed||!streamSafeMode?p:maskText(p))}</code></div><div style="display:flex;gap:8px"><button type="button" class="link-btn" data-toggle-cred="${esc(o.id)}">${revealed?'Ẩn':'Hiện'}</button><button type="button" class="link-btn" data-cpw="${esc(p)}">Chép</button></div></div>
-    <div class="ad-cred-item"><div><small style="color:var(--muted);display:block">Mã 2FA</small><code class="ad-secret${!revealed&&streamSafeMode?' masked':''}">${esc(revealed||!streamSafeMode?b:maskText(b))}</code></div><button type="button" class="link-btn" data-copy="${esc(b)}">Chép</button></div>
-    <div class="ad-cred-item"><div><small style="color:var(--muted);display:block">Combo</small><code>${esc(u)} / ***</code></div><button type="button" class="link-btn" data-copy="${esc(allTxt)}">Chép tất cả</button></div>
-  </div>`;
+  return `<div style="display:flex;align-items:center;justify-content:space-between;margin-top:10px;padding-top:8px;border-top:1px dashed var(--line)">
+      <span style="font-size:.82rem;color:var(--muted)">${isHidden?'🔒 Thông tin acc Roblox đang được ẩn':'👁️ Đang hiển thị thông tin acc Roblox'}</span>
+      <button type="button" class="btn btn-o btn-sm" data-toggle-cred="${esc(o.id)}">${isHidden?'👁️ Hiện TK / MK / 2FA':'🙈 Ẩn thông tin'}</button>
+    </div>
+    <div class="ad-cred-grid">
+      <div class="ad-cred-item"><div><small style="color:var(--muted);display:block">Tên tài khoản (User)</small><code class="ad-secret${isHidden?' masked':''}">${esc(isHidden?maskText(u):u)}</code></div><button type="button" class="link-btn" data-copy="${esc(u)}">Chép</button></div>
+      <div class="ad-cred-item"><div><small style="color:var(--muted);display:block">Mật khẩu (Pass)</small><code class="ad-secret${isHidden?' masked':''}">${esc(isHidden?maskText(p):p)}</code></div><button type="button" class="link-btn" data-cpw="${esc(p)}">Chép</button></div>
+      <div class="ad-cred-item"><div><small style="color:var(--muted);display:block">Mã 2FA / Backup</small><code class="ad-secret${isHidden?' masked':''}">${esc(isHidden?maskText(b):(b||'Không có'))}</code></div><button type="button" class="link-btn" data-copy="${esc(b)}">Chép</button></div>
+      <div class="ad-cred-item"><div><small style="color:var(--muted);display:block">Combo nhanh</small><code class="ad-secret${isHidden?' masked':''}">${esc(isHidden?'•••••••• / ••••••••':`${u} / ${p}`)}</code></div><button type="button" class="link-btn" data-copy="${esc(allTxt)}">Chép tất cả</button></div>
+    </div>`;
 }
 
 function renderAdminOrders(){syncStreamBtn();
@@ -2303,6 +2316,9 @@ function renderAdminOrders(){syncStreamBtn();
 
   put('ad-olist',list.length?list.map(o=>{
     const stCls=o.status||'pending';
+    const isHidden=streamSafeMode&&!revealedCredOrders[o.id];
+    const rbxDisplay=isHidden?'••••••••':(o.username||'—');
+    const reasonTxt=o.cancelReason||o.reason||'';
     return `<div class="ac-card glass ad-order-card st-${esc(stCls)}">
       <div class="ac-head">
         <div>
@@ -2310,20 +2326,22 @@ function renderAdminOrders(){syncStreamBtn();
           <span class="ad-pill ${esc(stCls)}" style="margin-left:8px">${esc(ST_ORDER[o.status]||o.status)}</span>
         </div>
         <div class="ad-actions">
-          ${o.status!=='processing'?`<button type="button" class="btn btn-o btn-sm" data-qst="${esc(o.id)}" data-val="processing">Nhận cày</button>`:''}
-          ${o.status!=='done'?`<button type="button" class="btn btn-g btn-sm" data-qst="${esc(o.id)}" data-val="done">Hoàn thành</button>`:''}
+          ${o.status!=='processing'&&o.status!=='done'&&o.status!=='cancel'?`<button type="button" class="btn btn-o btn-sm" data-qst="${esc(o.id)}" data-val="processing">Nhận cày</button>`:''}
+          ${o.status!=='done'&&o.status!=='cancel'?`<button type="button" class="btn btn-g btn-sm" data-qst="${esc(o.id)}" data-val="done">Hoàn thành</button>`:''}
+          ${o.status!=='cancel'?`<button type="button" class="btn btn-o btn-sm" style="color:var(--fire);border-color:rgba(220,38,38,.45)" data-cancel-oid="${esc(o.id)}">Hủy đơn</button>`:''}
           <select data-oid="${esc(o.id)}" class="ad-ost" style="width:auto;padding:6px 10px">${Object.entries(ST_ORDER).map(([k,v])=>`<option value="${k}"${o.status===k?' selected':''}>${v}</option>`).join('')}</select>
         </div>
       </div>
       <div class="ad-meta">
-        <span>Khách: <b>${esc(o.account)}</b></span>
-        <span>Roblox: <b>${esc(o.username)}</b></span>
+        <span>Khách web: <b>${esc(o.account)}</b></span>
+        <span>Acc Roblox: <b class="${isHidden?'ad-secret masked':''}">${esc(rbxDisplay)}</b></span>
         <span>SL: <b>${Number(o.quantity)||1}</b></span>
         <span>Tiền: <b style="color:var(--green)">${fmt(o.total)}</b></span>
         ${o.coupon?`<span>Mã: <b>${esc(o.coupon)}</b> (-${fmt(o.discount||0)})</span>`:''}
         <span>${fmtTime(o.createdAt)}</span>
       </div>
-      ${o.note?`<p style="margin-top:8px;font-size:.9rem"><b>Ghi chú:</b> ${esc(o.note)}</p>`:''}
+      ${o.note?`<p style="margin-top:8px;font-size:.9rem"><b>Ghi chú khách:</b> ${esc(o.note)}</p>`:''}
+      ${o.status==='cancel'&&reasonTxt?`<div class="ad-cancel-reason"><b>Lý do hủy đơn:</b> ${esc(reasonTxt)}</div>`:''}
       ${renderAdminCredsBlock(o)}
     </div>`;
   }).join(''):`<p class="dd-empty">Không có đơn hàng nào khớp bộ lọc.</p>`);
@@ -2333,18 +2351,71 @@ if($('ad-q'))$('ad-q').oninput=renderAdminOrders;
 if($('ad-st'))$('ad-st').onchange=renderAdminOrders;
 if($('ad-sort'))$('ad-sort').onchange=renderAdminOrders;
 
-async function updateAdminOrderStatus(oid,val){
-  await adminFetch('/admin-order-status',{id:oid,status:val});
+let pendingCancelOrderId='';
+function openAdminCancelModal(oid){
+  pendingCancelOrderId=oid;
+  const it=adData.orders.find(x=>x.id===oid);
+  if($('ad-cm-oid'))$('ad-cm-oid').textContent='#'+oid;
+  if($('ad-cm-reason'))$('ad-cm-reason').value=(it&&(it.cancelReason||it.reason))||'';
+  if($('ad-cm-err'))$('ad-cm-err').textContent='';
+  const cm=$('ad-cancel-modal');
+  if(cm){cm.classList.add('show');setTimeout(()=>$('ad-cm-reason')?.focus(),50);}
+}
+function closeAdminCancelModal(){
+  pendingCancelOrderId='';
+  const cm=$('ad-cancel-modal');
+  if(cm)cm.classList.remove('show');
+  renderAdminOrders();
+}
+if($('ad-cm-presets'))$('ad-cm-presets').addEventListener('click',e=>{
+  const b=e.target.closest('[data-reason]');if(!b)return;
+  $('ad-cm-reason').value=b.dataset.reason;
+  $('ad-cm-err').textContent='';
+});
+if($('ad-cm-close'))$('ad-cm-close').onclick=closeAdminCancelModal;
+if($('ad-cancel-modal'))$('ad-cancel-modal').addEventListener('click',e=>{if(e.target===$('ad-cancel-modal'))closeAdminCancelModal();});
+if($('ad-cm-confirm'))$('ad-cm-confirm').onclick=async()=>{
+  const reason=($('ad-cm-reason')?.value||'').trim();
+  if(!reason){
+    $('ad-cm-err').textContent='Vui lòng nhập hoặc chọn lý do hủy để khách hàng biết.';
+    $('ad-cm-reason')?.focus();
+    return;
+  }
+  const btn=$('ad-cm-confirm');
+  btn.disabled=true;btn.textContent='Đang hủy...';
+  try{
+    const oid=pendingCancelOrderId;
+    await updateAdminOrderStatus(oid,'cancel',reason);
+    pendingCancelOrderId='';
+    $('ad-cancel-modal').classList.remove('show');
+  }catch(ex){
+    $('ad-cm-err').textContent=ex.message||'Không thể hủy đơn.';
+  }finally{
+    btn.disabled=false;btn.textContent='Xác nhận hủy đơn';
+  }
+};
+
+async function updateAdminOrderStatus(oid,val,reason=''){
+  const payload={id:oid,status:val};
+  if(val==='cancel'&&reason){
+    payload.reason=reason;
+    payload.cancelReason=reason;
+  }
+  await adminFetch('/admin-order-status',payload);
   const it=adData.orders.find(x=>x.id===oid);
   if(it){
     it.status=val;
+    if(val==='cancel'){
+      it.cancelReason=reason;
+      it.reason=reason;
+    }
     if(val==='done'||val==='cancel')it.credentials=null;
   }
   renderAdminKPIs();
   renderAdminOrders();
   renderTicker();
   $('ad-msg').className='cpmsg ok';
-  $('ad-msg').textContent='Đã cập nhật trạng thái đơn #'+oid+(val==='done'||val==='cancel'?' (đã xóa thông tin đăng nhập khỏi máy chủ)':'');
+  $('ad-msg').textContent='Đã cập nhật trạng thái đơn #'+oid+(val==='cancel'&&reason?` (Lý do: ${reason})`:(val==='done'?' (đã xóa thông tin đăng nhập khỏi máy chủ)':''));
 }
 
 $('ad-olist').addEventListener('click',async e=>{
@@ -2355,11 +2426,16 @@ $('ad-olist').addEventListener('click',async e=>{
     renderAdminOrders();
     return;
   }
+  const cBtn=e.target.closest('[data-cancel-oid]');
+  if(cBtn){
+    openAdminCancelModal(cBtn.dataset.cancelOid);
+    return;
+  }
   const cpw=e.target.closest('[data-cpw]');
   if(cpw&&navigator.clipboard){
     navigator.clipboard.writeText(cpw.dataset.cpw);
     cpw.textContent='Đã chép';
-    setTimeout(()=>{cpw.textContent='Chép mật khẩu'},1500);
+    setTimeout(()=>{cpw.textContent='Chép'},1500);
     return;
   }
   const cpy=e.target.closest('[data-copy]');
@@ -2371,6 +2447,7 @@ $('ad-olist').addEventListener('click',async e=>{
   }
   const qst=e.target.closest('[data-qst]');
   if(qst){
+    if(qst.dataset.val==='cancel'){openAdminCancelModal(qst.dataset.qst);return;}
     try{await updateAdminOrderStatus(qst.dataset.qst,qst.dataset.val)}
     catch(ex){$('ad-msg').className='cpmsg bad';$('ad-msg').textContent=ex.message}
   }
@@ -2378,6 +2455,10 @@ $('ad-olist').addEventListener('click',async e=>{
 
 $('ad-olist').addEventListener('change',async e=>{
   const s=e.target.closest('.ad-ost');if(!s)return;
+  if(s.value==='cancel'){
+    openAdminCancelModal(s.dataset.oid);
+    return;
+  }
   try{await updateAdminOrderStatus(s.dataset.oid,s.value)}
   catch(ex){$('ad-msg').className='cpmsg bad';$('ad-msg').textContent=ex.message}
 });
@@ -2464,8 +2545,8 @@ if($('ad-export-orders'))$('ad-export-orders').onclick=()=>{
   if(!adData.orders.length){$('ad-msg').className='cpmsg bad';$('ad-msg').textContent='Không có đơn hàng để xuất.';return}
   const csvCell=v=>`"${String(v??'').replace(/"/g,'""')}"`;
   const lines=[
-    ['ID','Account','Roblox','Service','Package','Quantity','Total','Status','Coupon','Note','CreatedAt'].map(csvCell).join(','),
-    ...adData.orders.map(o=>[o.id,o.account,o.username,o.service,o.package,o.quantity||1,o.total||0,o.status||'',o.coupon||'',o.note||'',fmtTime(o.createdAt)].map(csvCell).join(','))
+    ['ID','Account','Roblox','Service','Package','Quantity','Total','Status','CancelReason','Coupon','Note','CreatedAt'].map(csvCell).join(','),
+    ...adData.orders.map(o=>[o.id,o.account,o.username,o.service,o.package,o.quantity||1,o.total||0,o.status||'',o.cancelReason||o.reason||'',o.coupon||'',o.note||'',fmtTime(o.createdAt)].map(csvCell).join(','))
   ];
   const blob=new Blob(['\uFEFF'+lines.join('\n')],{type:'text/csv;charset=utf-8;'});
   const url=URL.createObjectURL(blob);
@@ -2510,6 +2591,35 @@ function route(){
   if(isAd)loadAdminAll();
   if(!isHome)window.scrollTo({top:0,behavior:'instant'});
 }
+setInterval(async()=>{
+  if(!adminToken||location.hash!=='#quan-tri'||document.hidden)return;
+  try{
+    const prevIds=new Set(adData.orders.map(x=>x.id));
+    const [oRes,tRes,cRes,uRes]=await Promise.all([
+      adminFetch('/admin-orders'),
+      adminFetch('/admin-tickets'),
+      adminFetch('/admin-coupons'),
+      adminFetch('/admin-users')
+    ]);
+    const nextOrders=oRes.orders||[];
+    const hasNew=nextOrders.some(x=>!prevIds.has(x.id));
+    adData.orders=nextOrders;
+    adData.tickets=tRes.tickets||[];
+    adData.coupons=cRes.coupons||[];
+    adData.users=uRes.users||[];
+    adData.credits=uRes.credits||[];
+    $('ad-n1').textContent=adData.orders.length;
+    $('ad-n2').textContent=adData.tickets.length;
+    $('ad-n3').textContent=adData.coupons.length;
+    $('ad-n4').textContent=adData.users.length;
+    renderAdminKPIs();
+    renderAdminOrders();
+    if(hasNew&&$('ad-msg')){
+      $('ad-msg').className='cpmsg ok';
+      $('ad-msg').textContent='🔔 Có đơn hàng mới vừa được cập nhật!';
+    }
+  }catch(e){}
+},12000);
 window.addEventListener('hashchange',route);
 
 /* Floating chat & Scroll progress */
@@ -2533,5 +2643,26 @@ adminUI();
 refreshBalance();
 route();
 </script>
+<!-- ========== MODAL NHẬP LÝ DO HỦY ĐƠN (ADMIN) ========== -->
+<div class="modal" id="ad-cancel-modal" role="dialog" aria-modal="true" aria-labelledby="ad-cm-title">
+  <div class="box" style="max-width:460px">
+    <h3 id="ad-cm-title" style="color:var(--fire)">Hủy đơn hàng <span id="ad-cm-oid"></span></h3>
+    <p style="font-size:.9rem;color:var(--muted);margin-bottom:10px">Nhập lý do hủy để khách hàng xem được trong lịch sử đơn hàng. Thông tin tài khoản Roblox của đơn này sẽ được xóa ngay sau khi hủy.</p>
+    <div class="pills" id="ad-cm-presets" style="margin-bottom:10px">
+      <button type="button" class="pill" data-reason="Sai tài khoản hoặc mật khẩu Roblox">Sai TK / MK</button>
+      <button type="button" class="pill" data-reason="Sai hoặc thiếu mã dự phòng 2FA">Thiếu/Sai 2FA</button>
+      <button type="button" class="pill" data-reason="Khách tự ý đăng nhập vào acc trong lúc shop đang cày">Khách tự log acc</button>
+      <button type="button" class="pill" data-reason="Tài khoản chưa đủ điều kiện / cấp độ để cày gói này">Acc chưa đủ ĐK</button>
+      <button type="button" class="pill" data-reason="Hủy theo yêu cầu của khách hàng">Khách yêu cầu hủy</button>
+    </div>
+    <label for="ad-cm-reason">Lý do hủy đơn <span style="color:var(--fire)">*</span></label>
+    <textarea id="ad-cm-reason" rows="3" maxlength="300" placeholder="Nhập lý do cụ thể gửi cho khách..." style="width:100%;padding:10px 12px;border-radius:8px;border:1px solid var(--input-line);background:var(--bg2);color:var(--text);font:inherit;resize:vertical"></textarea>
+    <div class="cpmsg bad" id="ad-cm-err" role="alert"></div>
+    <div class="row" style="margin-top:14px;display:flex;gap:10px;justify-content:flex-end">
+      <button type="button" class="btn btn-o" id="ad-cm-close">Đóng</button>
+      <button type="button" class="btn" id="ad-cm-confirm" style="background:var(--fire);color:#fff;border:none">Xác nhận hủy đơn</button>
+    </div>
+  </div>
+</div>
 </body>
 </html>
