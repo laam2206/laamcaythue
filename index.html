@@ -1034,6 +1034,28 @@ nav .chip{background:#23202e;border-color:#4a4658;color:#fff}
   <div class="toast-btns"><button type="button" class="link-btn" id="toast-copy">Chép mã</button><button type="button" class="link-btn" id="toast-close">Đóng</button></div>
 </div>
 
+<!-- ========== MODAL NHẬP LÝ DO HỦY ĐƠN (ADMIN) ========== -->
+<div class="modal" id="ad-cancel-modal" role="dialog" aria-modal="true" aria-labelledby="ad-cm-title">
+  <div class="box" style="max-width:460px">
+    <h3 id="ad-cm-title" style="color:var(--fire)">Hủy đơn hàng <span id="ad-cm-oid"></span></h3>
+    <p style="font-size:.9rem;color:var(--muted);margin-bottom:10px">Nhập lý do hủy để khách hàng xem được trong lịch sử đơn hàng. Thông tin tài khoản Roblox của đơn này sẽ được xóa ngay sau khi hủy.</p>
+    <div class="pills" id="ad-cm-presets" style="margin-bottom:10px">
+      <button type="button" class="pill" data-reason="Sai tài khoản hoặc mật khẩu Roblox">Sai TK / MK</button>
+      <button type="button" class="pill" data-reason="Sai hoặc thiếu mã dự phòng 2FA">Thiếu/Sai 2FA</button>
+      <button type="button" class="pill" data-reason="Khách tự ý đăng nhập vào acc trong lúc shop đang cày">Khách tự log acc</button>
+      <button type="button" class="pill" data-reason="Tài khoản chưa đủ điều kiện / cấp độ để cày gói này">Acc chưa đủ ĐK</button>
+      <button type="button" class="pill" data-reason="Hủy theo yêu cầu của khách hàng">Khách yêu cầu hủy</button>
+    </div>
+    <label for="ad-cm-reason">Lý do hủy đơn <span style="color:var(--fire)">*</span></label>
+    <textarea id="ad-cm-reason" rows="3" maxlength="300" placeholder="Nhập lý do cụ thể gửi cho khách..." style="width:100%;padding:10px 12px;border-radius:8px;border:1px solid var(--input-line);background:var(--bg2);color:var(--text);font:inherit;resize:vertical"></textarea>
+    <div class="cpmsg bad" id="ad-cm-err" role="alert"></div>
+    <div class="row" style="margin-top:14px;display:flex;gap:10px;justify-content:flex-end">
+      <button type="button" class="btn btn-o" id="ad-cm-close">Đóng</button>
+      <button type="button" class="btn" id="ad-cm-confirm" style="background:var(--fire);color:#fff;border:none">Xác nhận hủy đơn</button>
+    </div>
+  </div>
+</div>
+
 <!-- ========== MODAL CHỌN GÓI ========== -->
 <div class="modal" id="picker" role="dialog" aria-modal="true" aria-labelledby="pk-title">
   <div class="box">
@@ -1667,7 +1689,7 @@ modal.addEventListener('click',e=>{if(e.target===modal)closeModal()});
 
 /* Focus trap & ESC cho tất cả modal */
 addEventListener('keydown',e=>{
-  if(e.key==='Escape'){closeModal();closePicker();closeCalc();closeAuth();closeMenu();return}
+  if(e.key==='Escape'){closeModal();closePicker();closeCalc();closeAuth();closeMenu();if($('ad-cancel-modal')?.classList.contains('show'))closeAdminCancelModal();return}
   if(e.key!=='Tab')return;
   const openM=[modal,calcBox,authBox,picker].find(m=>m&&m.classList.contains('show'));
   if(!openM)return;
@@ -2367,33 +2389,39 @@ function closeAdminCancelModal(){
   if(cm)cm.classList.remove('show');
   renderAdminOrders();
 }
-if($('ad-cm-presets'))$('ad-cm-presets').addEventListener('click',e=>{
-  const b=e.target.closest('[data-reason]');if(!b)return;
-  $('ad-cm-reason').value=b.dataset.reason;
-  $('ad-cm-err').textContent='';
-});
-if($('ad-cm-close'))$('ad-cm-close').onclick=closeAdminCancelModal;
-if($('ad-cancel-modal'))$('ad-cancel-modal').addEventListener('click',e=>{if(e.target===$('ad-cancel-modal'))closeAdminCancelModal();});
-if($('ad-cm-confirm'))$('ad-cm-confirm').onclick=async()=>{
-  const reason=($('ad-cm-reason')?.value||'').trim();
-  if(!reason){
-    $('ad-cm-err').textContent='Vui lòng nhập hoặc chọn lý do hủy để khách hàng biết.';
-    $('ad-cm-reason')?.focus();
+document.addEventListener('click',async e=>{
+  const presetBtn=e.target.closest('#ad-cm-presets [data-reason]');
+  if(presetBtn){
+    const ta=$('ad-cm-reason');
+    if(ta){ta.value=presetBtn.dataset.reason;ta.focus();}
+    if($('ad-cm-err'))$('ad-cm-err').textContent='';
     return;
   }
-  const btn=$('ad-cm-confirm');
-  btn.disabled=true;btn.textContent='Đang hủy...';
-  try{
-    const oid=pendingCancelOrderId;
-    await updateAdminOrderStatus(oid,'cancel',reason);
-    pendingCancelOrderId='';
-    $('ad-cancel-modal').classList.remove('show');
-  }catch(ex){
-    $('ad-cm-err').textContent=ex.message||'Không thể hủy đơn.';
-  }finally{
-    btn.disabled=false;btn.textContent='Xác nhận hủy đơn';
+  if(e.target.closest('#ad-cm-close')||e.target.id==='ad-cancel-modal'){
+    closeAdminCancelModal();
+    return;
   }
-};
+  if(e.target.closest('#ad-cm-confirm')){
+    const reason=($('ad-cm-reason')?.value||'').trim();
+    if(!reason){
+      if($('ad-cm-err'))$('ad-cm-err').textContent='Vui lòng nhập hoặc chọn lý do hủy để khách hàng biết.';
+      $('ad-cm-reason')?.focus();
+      return;
+    }
+    const btn=$('ad-cm-confirm');
+    btn.disabled=true;btn.textContent='Đang hủy...';
+    try{
+      const oid=pendingCancelOrderId;
+      await updateAdminOrderStatus(oid,'cancel',reason);
+      pendingCancelOrderId='';
+      $('ad-cancel-modal')?.classList.remove('show');
+    }catch(ex){
+      if($('ad-cm-err'))$('ad-cm-err').textContent=ex.message||'Không thể hủy đơn.';
+    }finally{
+      btn.disabled=false;btn.textContent='Xác nhận hủy đơn';
+    }
+  }
+});
 
 async function updateAdminOrderStatus(oid,val,reason=''){
   const payload={id:oid,status:val};
@@ -2643,26 +2671,5 @@ adminUI();
 refreshBalance();
 route();
 </script>
-<!-- ========== MODAL NHẬP LÝ DO HỦY ĐƠN (ADMIN) ========== -->
-<div class="modal" id="ad-cancel-modal" role="dialog" aria-modal="true" aria-labelledby="ad-cm-title">
-  <div class="box" style="max-width:460px">
-    <h3 id="ad-cm-title" style="color:var(--fire)">Hủy đơn hàng <span id="ad-cm-oid"></span></h3>
-    <p style="font-size:.9rem;color:var(--muted);margin-bottom:10px">Nhập lý do hủy để khách hàng xem được trong lịch sử đơn hàng. Thông tin tài khoản Roblox của đơn này sẽ được xóa ngay sau khi hủy.</p>
-    <div class="pills" id="ad-cm-presets" style="margin-bottom:10px">
-      <button type="button" class="pill" data-reason="Sai tài khoản hoặc mật khẩu Roblox">Sai TK / MK</button>
-      <button type="button" class="pill" data-reason="Sai hoặc thiếu mã dự phòng 2FA">Thiếu/Sai 2FA</button>
-      <button type="button" class="pill" data-reason="Khách tự ý đăng nhập vào acc trong lúc shop đang cày">Khách tự log acc</button>
-      <button type="button" class="pill" data-reason="Tài khoản chưa đủ điều kiện / cấp độ để cày gói này">Acc chưa đủ ĐK</button>
-      <button type="button" class="pill" data-reason="Hủy theo yêu cầu của khách hàng">Khách yêu cầu hủy</button>
-    </div>
-    <label for="ad-cm-reason">Lý do hủy đơn <span style="color:var(--fire)">*</span></label>
-    <textarea id="ad-cm-reason" rows="3" maxlength="300" placeholder="Nhập lý do cụ thể gửi cho khách..." style="width:100%;padding:10px 12px;border-radius:8px;border:1px solid var(--input-line);background:var(--bg2);color:var(--text);font:inherit;resize:vertical"></textarea>
-    <div class="cpmsg bad" id="ad-cm-err" role="alert"></div>
-    <div class="row" style="margin-top:14px;display:flex;gap:10px;justify-content:flex-end">
-      <button type="button" class="btn btn-o" id="ad-cm-close">Đóng</button>
-      <button type="button" class="btn" id="ad-cm-confirm" style="background:var(--fire);color:#fff;border:none">Xác nhận hủy đơn</button>
-    </div>
-  </div>
-</div>
 </body>
 </html>
