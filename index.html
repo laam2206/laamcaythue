@@ -486,7 +486,7 @@ nav .chip{background:#23202e;border-color:#4a4658;color:#fff}
         <p>Xem bảng giá trước, chọn đúng gói rồi đặt đơn. Shop nhận cày từ 7h00 đến 23h00 mỗi ngày. Hãy đọc mục luật cày thuê trước khi giao tài khoản.</p>
         <div class="cta"><button class="btn btn-g" data-order>Đặt đơn</button><a class="btn btn-o" href="#bang-gia">Xem bảng giá</a></div>
       </div>
-      <div class="quick glass"><h3>Giá một số dịch vụ</h3><div id="quick"></div><a class="more" href="#bang-gia">Xem toàn bộ bảng giá →</a></div>
+      <div class="quick glass"><h3>🏆 Top 5 người nạp tiền nhiều nhất</h3><div id="top5-depositors"><div style="color:var(--muted);padding:12px 0;font-size:.9rem">Đang tải bảng xếp hạng...</div></div><a class="more" href="#nap-the">Nạp thẻ ngay để lên Top →</a></div>
     </div>
   </div>
 </section>
@@ -856,7 +856,7 @@ nav .chip{background:#23202e;border-color:#4a4658;color:#fff}
         <label class="ac-f"><small>Số tiền (đ) — từ 1.000 đến 50.000.000</small><input id="cr-amt" type="number" min="1000" max="50000000" step="1000" placeholder="50000"></label>
         <label class="ac-f"><small>Ghi chú</small><input id="cr-note" placeholder="VD: CK ngân hàng 14h20 hoặc Duyệt thẻ Viettel" maxlength="200" autocomplete="off"></label>
       </div>
-      <button type="button" class="btn btn-g" id="cr-go" disabled>Cộng tiền</button>
+      <button type="button" class="btn btn-g" id="cr-go">Cộng tiền</button>
       <div class="cpmsg" id="cr-msg" role="status"></div>
     </div>
     <h3 style="margin:18px 0 10px">Các lần cộng gần đây</h3><div id="cr-list"></div>
@@ -1258,7 +1258,32 @@ setInterval(renderTicker,15000);
 /* ========== RENDER DỊCH VỤ, BẢNG GIÁ, LUẬT, FOOTER ========== */
 const cardHTML=x=>`<article class="card glass rev${x.hot?' hot':''}" data-id="${esc(x.id)}" style="--c1:${esc(x.color)}">${x.hot?'<span class="tag">Được chọn nhiều</span>':''}<div class="ic">${esc(x.icon)}</div><h3>${esc(x.name)}</h3><p>${esc(x.desc)}</p><div class="price range">${priceRange(x)} <small>/ tùy gói</small></div><div class="time">${x.calc?'Nhập số lượng tùy ý':x.tiers.length+' gói để chọn'}</div><button class="btn ${x.hot?'btn-g':'btn-o'}" data-pick="${esc(x.id)}">Chọn Gói</button></article>`;
 put('cards',SERVICES.filter(x=>x.home).map(cardHTML).join(''));
-put('quick',SERVICES.filter(x=>x.home).map(x=>`<a class="q" href="#pricing"><span>${esc(x.name)}</span><b>${priceRange(x)}</b></a>`).join(''));
+async function renderTop5Depositors(){
+  const el=$('top5-depositors');
+  if(!el)return;
+  try{
+    const url=wk('/top-deposits');
+    if(!url)throw new Error('No worker');
+    const r=await fetch(url);
+    const j=await r.json().catch(()=>({}));
+    const list=(r.ok&&j.ok&&Array.isArray(j.top))?j.top:[];
+    if(!list.length){
+      el.innerHTML='<div style="color:var(--muted);padding:12px 0;font-size:.9rem">Chưa có dữ liệu nạp tiền tháng này.</div>';
+      return;
+    }
+    const medals=['🥇','🥈','🥉','4.','5.'];
+    el.innerHTML=list.slice(0,5).map((u,i)=>`
+      <div class="q" style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px dashed var(--line)">
+        <span><b style="margin-right:6px">${medals[i]}</b><b>${esc(u.name||'Khách')}</b></span>
+        <b style="color:var(--accent)">${fmtBal(u.amount)}</b>
+      </div>
+    `).join('');
+  }catch(e){
+    el.innerHTML='<div style="color:var(--muted);padding:12px 0;font-size:.9rem">Không tải được bảng xếp hạng.</div>';
+  }
+}
+renderTop5Depositors();
+setInterval(renderTop5Depositors,20000);
 const panelHTML=c=>{let k=0;return `<section class="panel rev" style="--c1:${esc(c.color)}"><h3 class="ph"><span>${esc(c.icon)}</span>${esc(c.name)}</h3>${c.cols?`<div class="pcols">${c.cols.map(v=>`<b>${esc(v)}</b>`).join('')}</div>`:''}${c.items.map(it=>{const a=Array.isArray(it.p)?it.p:[it.p];return `<div class="pr"><span class="pn">${esc(it.n)}</span><span class="pps">${a.map(p=>p==null?`<span class="pp na" aria-label="Không hỗ trợ">—</span>`:`<button type="button" class="pp" data-cat="${esc(c.id)}" data-t="${k++}"${it.tab?` data-tab="${esc(it.tab)}" data-qty="${esc(it.qty)}"`:''} aria-label="Đặt ${esc(it.n)}">${fmtK(p)}</button>`).join('')}</span></div>`}).join('')}${c.calc?`<div class="pshort"><button type="button" class="btn btn-o" data-calc="beli">Tính giá Beli</button><button type="button" class="btn btn-o" data-calc="frag">Tính giá Fragment</button></div>`:''}</section>`};
 put('poster',SERVICES.map(panelHTML).join(''));
 put('svc',orderable.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join(''));
@@ -1303,7 +1328,19 @@ function sanitizeSession(raw){
   if(raw.displayName)s.displayName=String(raw.displayName);
   if(raw.photoURL)s.photoURL=String(raw.photoURL);
   if(raw.isGoogle)s.isGoogle=true;
+  if(raw.token)s.token=String(raw.token);
   return s;
+}
+async function userAuthHeaders(extra={}){
+  const h={'Content-Type':'application/json',...extra};
+  if(session?.isGoogle&&window.firebaseAuth?.auth?.currentUser){
+    try{
+      const idToken=await window.firebaseAuth.auth.currentUser.getIdToken();
+      if(idToken){h['Authorization']='Bearer '+idToken;return h}
+    }catch(e){}
+  }
+  if(session?.token)h['Authorization']='Bearer '+session.token;
+  return h;
 }
 function persistSession(s,remember){
   const clean=sanitizeSession(s);
@@ -1335,12 +1372,14 @@ async function pbkdf2(pw,salt,iterations=100000){
 }
 const pubUser=u=>({username:u.username,roblox:u.roblox||'',email:u.email||'',phone:u.phone||'',fullname:u.fullname||'',createdAt:u.createdAt||0,lastLogin:u.lastLogin||0});
 
-async function serverRegister(username,email,salt,hash,extra={},strict=false){
-  const url=wk('/account-register');if(!url)return false;
+async function serverRegister(username,email,salt,hash,extra={},strict=false,bearerToken=''){
+  const url=wk('/account-register');if(!url)return null;
   try{
+    const headers={'Content-Type':'application/json'};
+    if(bearerToken)headers['Authorization']='Bearer '+bearerToken;
     const r=await fetch(url,{
       method:'POST',
-      headers:{'Content-Type':'application/json'},
+      headers,
       body:JSON.stringify({username,email,salt:salt||'',hash:hash||'',...extra})
     });
     const j=await r.json().catch(()=>({}));
@@ -1349,16 +1388,16 @@ async function serverRegister(username,email,salt,hash,extra={},strict=false){
         if(r.status===409)throw new Error(j.error||'Tên đăng nhập đã được dùng.');
         throw new Error(j.error||'Không đăng ký được tài khoản trên máy chủ.');
       }
-      return false;
+      return null;
     }
-    return true;
+    return j;
   }catch(e){
     if(strict)throw(e instanceof TypeError?new Error('Không kết nối được máy chủ. Vui lòng thử lại.'):e);
-    return false;
+    return null;
   }
 }
 
-// Xác thực qua Worker (không lưu hash/salt trong LocalStorage)
+// Xác thực qua Worker (lưu sessionToken ký HMAC-SHA256)
 async function localAuth(action,d){
   if(!(window.crypto&&crypto.subtle))throw new Error('Trình duyệt không hỗ trợ mã hóa. Hãy mở trang qua https.');
   if(!WORKER_URL)throw new Error('Chưa cấu hình máy chủ xác thực.');
@@ -1366,14 +1405,17 @@ async function localAuth(action,d){
   if(action==='register'){
     const salt=toHex(crypto.getRandomValues(new Uint8Array(16)));
     const hash=await pbkdf2(d.password,salt,100000);
-    await serverRegister(d.username,d.email.toLowerCase(),salt,hash,{roblox:d.roblox||''},true);
-    return pubUser({
-      username:d.username,
-      email:d.email.toLowerCase(),
-      roblox:d.roblox||'',
-      createdAt:Date.now(),
-      lastLogin:Date.now()
-    });
+    const reg=await serverRegister(d.username,d.email.toLowerCase(),salt,hash,{roblox:d.roblox||''},true);
+    return {
+      ...pubUser({
+        username:reg?.user?.username||d.username,
+        email:d.email.toLowerCase(),
+        roblox:d.roblox||'',
+        createdAt:reg?.user?.createdAt||Date.now(),
+        lastLogin:Date.now()
+      }),
+      token:reg?.sessionToken||''
+    };
   }
 
   let r,j={};
@@ -1389,13 +1431,17 @@ async function localAuth(action,d){
   }
 
   if(r.ok&&j.ok&&j.user){
-    return pubUser({
-      username:j.user.username,
-      email:j.user.email||'',
-      roblox:j.user.roblox||'',
-      createdAt:j.user.createdAt||Date.now(),
-      lastLogin:Date.now()
-    });
+    serverBalance=Number(j.user.balance)||0;
+    return {
+      ...pubUser({
+        username:j.user.username,
+        email:j.user.email||'',
+        roblox:j.user.roblox||'',
+        createdAt:j.user.createdAt||Date.now(),
+        lastLogin:Date.now()
+      }),
+      token:j.sessionToken||''
+    };
   }
   if(r.status===401)throw new Error('Sai tên đăng nhập hoặc mật khẩu.');
   throw new Error(j.error||'Không thể đăng nhập. Vui lòng thử lại.');
@@ -1529,21 +1575,28 @@ function bindFirebaseAuth(){
   if(!fb)return;
   const {auth,GoogleAuthProvider,signInWithPopup,onAuthStateChanged}=fb;
 
-  onAuthStateChanged(auth,user=>{
-    if(user&&!session){
-      const username=user.email||user.uid;
-      session=sanitizeSession({
-        username,
-        email:user.email||'',
-        displayName:user.displayName||'',
-        photoURL:user.photoURL||'',
-        uid:user.uid,
-        isGoogle:true,
-        lastLogin:Date.now()
-      });
-      persistSession(session,true);
-      authUI();
-      refreshBalance();
+  async function syncGoogleUser(user){
+    const idToken=await user.getIdToken().catch(()=>'');
+    const reg=idToken?await serverRegister(user.email||user.uid,user.email||'',null,null,{googleUid:user.uid},false,idToken):null;
+    const resolvedUsername=reg?.user?.username||user.email||user.uid;
+    if(reg?.user?.balance!=null)serverBalance=Number(reg.user.balance)||0;
+    session=sanitizeSession({
+      username:resolvedUsername,
+      email:user.email||'',
+      displayName:user.displayName||'',
+      photoURL:user.photoURL||'',
+      uid:user.uid,
+      isGoogle:true,
+      lastLogin:Date.now()
+    });
+    persistSession(session,true);
+    authUI();
+    await refreshBalance();
+  }
+
+  onAuthStateChanged(auth,async user=>{
+    if(user&&(!session||session.isGoogle)){
+      await syncGoogleUser(user);
     }
   });
 
@@ -1552,23 +1605,9 @@ function bindFirebaseAuth(){
     try{
       const provider=new GoogleAuthProvider();
       const result=await signInWithPopup(auth,provider);
-      const user=result.user;
-      const username=user.email||user.uid;
-      session=sanitizeSession({
-        username,
-        email:user.email||'',
-        displayName:user.displayName||'',
-        photoURL:user.photoURL||'',
-        uid:user.uid,
-        isGoogle:true,
-        lastLogin:Date.now()
-      });
-      persistSession(session,true);
-      serverRegister(username,user.email||'',null,null,{googleUid:user.uid},false);
+      await syncGoogleUser(result.user);
       const next=pendingAfterAuth;
       closeAuth();
-      authUI();
-      await refreshBalance();
       if(next)next();
     }catch(ex){
       if(ex&&ex.code==='auth/popup-closed-by-user')return;
@@ -1729,7 +1768,7 @@ form.addEventListener('submit',async e=>{
     try{
       const bc=await fetch(wk('/balance-check'),{
         method:'POST',
-        headers:{'Content-Type':'application/json'},
+        headers:await userAuthHeaders(),
         body:JSON.stringify({account:session.username,total:payTotal})
       });
       const bcj=await bc.json().catch(()=>({}));
@@ -1758,12 +1797,13 @@ form.addEventListener('submit',async e=>{
       :{service:sv.name,package:tg.label,username:robloxUser,quantity:q,...pricing,total:payTotal,note,credentials:creds,...acct};
     const r=await fetch(endpointFor('/order-create'),{
       method:'POST',
-      headers:{'Content-Type':'application/json','Accept':'application/json'},
+      headers:await userAuthHeaders({'Accept':'application/json'}),
       body:JSON.stringify(payload)
     });
     const rj=await r.json().catch(()=>({}));
+    if(r.status===401){es.textContent=rj.error||'Phiên đăng nhập hết hạn, vui lòng đăng nhập lại.';btn.disabled=false;btn.textContent='Gửi đơn';return}
     if(r.status===402){es.textContent=rj.error||'Số dư không đủ để đặt đơn này.';btn.disabled=false;btn.textContent='Gửi đơn';return}
-    if(r.status===400){es.textContent='Gửi đơn không thành công. Vui lòng thử lại.';btn.disabled=false;btn.textContent='Gửi đơn';return}
+    if(r.status===400){es.textContent=rj.error||'Gửi đơn không thành công. Vui lòng thử lại.';btn.disabled=false;btn.textContent='Gửi đơn';return}
     if(!r.ok||rj.ok===false)throw Object.assign(new Error(rj.error||r.status),{user:!!rj.error});
     saveOrder({...(rj.id?{id:'#'+rj.id}:{}),service:payload.service,package:payload.package,total:payTotal});
     await refreshBalance();
@@ -1881,12 +1921,18 @@ async function refreshBalance(){
   try{
     const r=await fetch(url,{
       method:'POST',
-      headers:{'Content-Type':'application/json'},
+      headers:await userAuthHeaders(),
       body:JSON.stringify({account:session.username})
     });
     const j=await r.json().catch(()=>({}));
     if(r.ok&&j.ok){
+      if(j.username&&j.username!==session.username){
+        session=sanitizeSession({...session,username:j.username});
+        persistSession(session,!!LS.get('bb_remember',false));
+        $('navUser').textContent=session.displayName||session.username;
+      }
       serverBalance=Number(j.balance)||0;
+      if(Array.isArray(j.walletLogs))LS.set(uKey('wlogs'),j.walletLogs);
       $('walletAmt').textContent=fmtBal(serverBalance);
       const cb=$('cd-bal');if(cb)cb.textContent=fmtBal(serverBalance);
       const pb=$('pf-bal');if(pb)pb.textContent=fmtBal(serverBalance);
@@ -1978,7 +2024,7 @@ $('cardSubmit').onclick=async()=>{
     if(wk('/card-submit')){
       const r=await fetch(wk('/card-submit'),{
         method:'POST',
-        headers:{'Content-Type':'application/json'},
+        headers:await userAuthHeaders(),
         body:JSON.stringify({account:session.username,telco:selTelco.id,amount:selAmt,fee:selTelco.fee,net,code,serial})
       });
       const j=await r.json().catch(()=>({}));
@@ -2064,6 +2110,7 @@ async function renderAccount(){
   $('pf-rb').value=session.roblox||'';
   $('pf-created').textContent=fmtTime(session.createdAt);
   $('pf-last').textContent=fmtTime(session.lastLogin);
+  await syncOrdersFromServer();
   const cards=getCards(),orders=getOrders();
   $('ac-sum').textContent=fmt(cards.reduce((s,x)=>s+(Number(x.amount)||0),0));
   $('ac-cnt').textContent=String(orders.length);
@@ -2091,8 +2138,13 @@ $('pfForm').addEventListener('submit',async e=>{
   if(newPw){
     const salt=toHex(crypto.getRandomValues(new Uint8Array(16)));
     const hash=await pbkdf2(newPw,salt,100000);
-    const ok=await serverRegister(session.username,email,salt,hash,{isPasswordUpdate:true},false);
-    if(!ok){msg.className='cpmsg bad';msg.textContent='Không đổi được mật khẩu trên máy chủ.';return}
+    const pr=await fetch(wk('/account-password'),{
+      method:'POST',
+      headers:await userAuthHeaders(),
+      body:JSON.stringify({salt,hash,email,roblox})
+    });
+    const pj=await pr.json().catch(()=>({}));
+    if(!pr.ok||!pj.ok){msg.className='cpmsg bad';msg.textContent=pj.error||'Không đổi được mật khẩu trên máy chủ.';return}
   }
 
   session=sanitizeSession({...session,email,phone,fullname,roblox});
@@ -2105,7 +2157,11 @@ $('pfForm').addEventListener('submit',async e=>{
 async function syncOrdersFromServer(){
   if(!session||!wk('/my-orders'))return;
   try{
-    const r=await fetch(wk('/my-orders'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({account:session.username})});
+    const r=await fetch(wk('/my-orders'),{
+      method:'POST',
+      headers:await userAuthHeaders(),
+      body:JSON.stringify({account:session.username})
+    });
     const j=await r.json().catch(()=>({}));
     if(r.ok&&j.ok&&Array.isArray(j.orders)){
       const mapped=j.orders.map(o=>({
@@ -2140,7 +2196,8 @@ $('od-chips').addEventListener('click',e=>{const b=e.target.closest('[data-st]')
 $('od-prev').onclick=()=>{odPage--;renderMyOrders()};
 $('od-next').onclick=()=>{odPage++;renderMyOrders()};
 
-function renderOrderHist(){
+async function renderOrderHist(){
+  await syncOrdersFromServer();
   const q=$('oh-q').value.trim().toLowerCase(),st=$('oh-st').value,day=$('oh-day').value;
   const all=getOrders().filter(o=>(!q||(o.id+o.service+o.package).toLowerCase().includes(q))&&(!st||o.status===st)&&sameDay(o.t,day));
   const per=8,pages=Math.max(1,Math.ceil(all.length/per));
@@ -2161,13 +2218,18 @@ $('oh-prev').onclick=()=>{ohPage--;renderOrderHist()};
 $('oh-next').onclick=()=>{ohPage++;renderOrderHist()};
 
 /* Biến động số dư */
-function renderWalletLogs(){
+async function renderWalletLogs(){
+  await refreshBalance();
   const day=$('wl-day').value;
   const all=getWalletLogs().filter(x=>sameDay(x.t,day));
   const per=8,pages=Math.max(1,Math.ceil(all.length/per));
   wlPage=Math.min(Math.max(1,wlPage),pages);
   const slice=all.slice((wlPage-1)*per,wlPage*per);
-  put('wl-list',slice.length?slice.map(x=>{const pos=x.delta>=0;return `<div class="od-row"><div style="display:flex;gap:12px;align-items:center"><span class="wl-ic ${pos?'wl-in':'wl-out'}">${pos?'＋':'－'}</span><div><b>${esc(x.note||'Giao dịch')}</b><small>${fmtTime(x.t)}</small></div></div><b style="color:${pos?'var(--green)':'var(--fire)'}">${pos?'+':''}${fmt(x.delta)}</b></div>`}).join(''):`<p class="dd-empty">Chưa có biến động số dư nào.</p>`);
+  put('wl-list',slice.length?slice.map(x=>{
+    const pos=Number(x.delta)>=0;
+    const afterTxt=x.balanceAfter!=null?` · Số dư sau: ${fmtBal(x.balanceAfter)}`:'';
+    return `<div class="od-row"><div style="display:flex;gap:12px;align-items:center"><span class="wl-ic ${pos?'wl-in':'wl-out'}">${pos?'＋':'－'}</span><div><b>${esc(x.note||'Giao dịch')}</b><small>${fmtTime(x.t)}${esc(afterTxt)}</small></div></div><b style="color:${pos?'var(--green)':'var(--fire)'}">${pos?'+':''}${fmt(x.delta)}</b></div>`;
+  }).join(''):`<p class="dd-empty">Chưa có biến động số dư nào.</p>`);
   put('wl-page',`Trang ${wlPage}/${pages}`);
 }
 $('wl-go').onclick=()=>{wlPage=1;renderWalletLogs()};
@@ -2202,7 +2264,7 @@ $('sp-form').addEventListener('submit',async e=>{
   btn.disabled=true;
   try{
     if(wk('/ticket-create')){
-      await fetch(wk('/ticket-create'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({account:session.username,title,cat:spCat,msg})});
+      await fetch(wk('/ticket-create'),{method:'POST',headers:await userAuthHeaders(),body:JSON.stringify({account:session.username,title,cat:spCat,msg})});
     }
     const arr=getTickets();
     arr.unshift({id:'TK'+Date.now().toString(36).toUpperCase(),title,cat:spCat,msg,status:'open',t:Date.now()});
@@ -2429,7 +2491,7 @@ async function updateAdminOrderStatus(oid,val,reason=''){
     payload.reason=reason;
     payload.cancelReason=reason;
   }
-  await adminFetch('/admin-order-status',payload);
+  const res=await adminFetch('/admin-order-status',payload);
   const it=adData.orders.find(x=>x.id===oid);
   if(it){
     it.status=val;
@@ -2439,11 +2501,12 @@ async function updateAdminOrderStatus(oid,val,reason=''){
     }
     if(val==='done'||val==='cancel')it.credentials=null;
   }
-  renderAdminKPIs();
-  renderAdminOrders();
+  await loadAdminAll();
+  await refreshBalance();
   renderTicker();
   $('ad-msg').className='cpmsg ok';
-  $('ad-msg').textContent='Đã cập nhật trạng thái đơn #'+oid+(val==='cancel'&&reason?` (Lý do: ${reason})`:(val==='done'?' (đã xóa thông tin đăng nhập khỏi máy chủ)':''));
+  const refTxt=(val==='cancel'&&res?.refunded)?` · Đã hoàn ${fmt(res.refundedAmount)} vào ví khách`:'';
+  $('ad-msg').textContent='Đã cập nhật trạng thái đơn #'+oid+(val==='cancel'&&reason?` (Lý do: ${reason})`:(val==='done'?' (đã xóa thông tin đăng nhập khỏi máy chủ)':''))+refTxt;
 }
 
 $('ad-olist').addEventListener('click',async e=>{
@@ -2549,9 +2612,9 @@ function renderAdminCredits(){
 let foundCreditUser='';
 $('cr-find').onclick=()=>{
   const u=$('cr-user').value.trim().toLowerCase(),info=$('cr-info');
-  const found=adData.users.find(x=>x.username.toLowerCase()===u);
-  if(!found){foundCreditUser='';$('cr-go').disabled=true;info.className='cpmsg bad';info.textContent='Không tìm thấy tài khoản này trên máy chủ.';return}
-  foundCreditUser=found.username;$('cr-go').disabled=false;
+  const found=adData.users.find(x=>x.username.toLowerCase()===u||(x.email&&x.email.toLowerCase()===u));
+  if(!found){foundCreditUser='';info.className='cpmsg bad';info.textContent='Không tìm thấy tài khoản này trên máy chủ.';return}
+  foundCreditUser=found.username;
   info.className='cpmsg ok';info.textContent=`Tìm thấy: ${found.username} · Số dư hiện tại: ${fmtBal(found.balance)}`;
 };
 if($('cr-presets'))$('cr-presets').addEventListener('click',e=>{
@@ -2559,14 +2622,20 @@ if($('cr-presets'))$('cr-presets').addEventListener('click',e=>{
   $('cr-amt').value=b.dataset.amt;
 });
 $('cr-go').onclick=async()=>{
+  const target=foundCreditUser||$('cr-user').value.trim();
   const amt=+$('cr-amt').value,note=$('cr-note').value.trim(),msg=$('cr-msg');
-  if(!foundCreditUser||amt<1000||amt>50000000){msg.className='cpmsg bad';msg.textContent='Số tiền phải từ 1.000đ đến 50.000.000đ.';return}
+  if(!target||amt<1000||amt>50000000){msg.className='cpmsg bad';msg.textContent='Vui lòng nhập tài khoản và số tiền từ 1.000đ đến 50.000.000đ.';return}
+  const btn=$('cr-go');btn.disabled=true;btn.textContent='Đang cộng...';
   try{
-    const r=await adminFetch('/admin-credit',{username:foundCreditUser,amount:amt,note});
+    const r=await adminFetch('/admin-credit',{username:target,amount:amt,note});
+    foundCreditUser=r.username||target;
     msg.className='cpmsg ok';msg.textContent=`Đã cộng ${fmt(amt)} cho ${foundCreditUser}. Số dư mới: ${fmtBal(r.balance)}`;
     $('cr-amt').value='';$('cr-note').value='';
     await loadAdminAll();
+    await refreshBalance();
+    renderTop5Depositors();
   }catch(ex){msg.className='cpmsg bad';msg.textContent=ex.message}
+  finally{btn.disabled=false;btn.textContent='Cộng tiền';}
 };
 
 if($('ad-export-orders'))$('ad-export-orders').onclick=()=>{
@@ -2589,6 +2658,7 @@ $('ad-tabs').addEventListener('click',e=>{
   const t=b.dataset.t;if(!t)return;
   $('ad-tabs').querySelectorAll('.chip[data-t]').forEach(x=>x.classList.toggle('on',x.dataset.t===t));
   ['orders','tickets','coupons','users','credit'].forEach(k=>$('ad-'+k).hidden=k!==t);
+  if(t==='credit')loadAdminAll();
 });
 $('ad-logout').onclick=()=>{
   adminToken='';try{sessionStorage.removeItem('bb_admin')}catch(e){}
