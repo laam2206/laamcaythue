@@ -3,1950 +3,889 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ShopLaamCayThue - Dịch Vụ Cày Thuê Uy Tín & Bảo Mật</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <title>ShopLaamCayThue - Dịch Vụ Cày Thuê Blox Fruits</title>
   <style>
     :root {
-      --bg: #0b0f19;
-      --card: #131a2a;
-      --card-2: #192236;
-      --border: #26324d;
+      --bg: #0b1120;
+      --card: #111827;
+      --card-2: #1e293b;
+      --border: #273549;
       --text: #f1f5f9;
       --muted: #94a3b8;
       --primary: #3b82f6;
       --primary-hover: #2563eb;
       --success: #10b981;
-      --warning: #f59e0b;
+      --warn: #f59e0b;
       --danger: #ef4444;
-      --accent: #8b5cf6;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    * { box-sizing: border-box; }
     body {
-      font-family: 'Inter', sans-serif;
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
       line-height: 1.5;
-      min-height: 100vh;
     }
-    button, input, select, textarea { font-family: inherit; }
-    .container { max-width: 1200px; margin: 0 auto; padding: 0 16px; }
-
-    /* Navbar */
-    .navbar {
-      background: rgba(19, 26, 42, 0.95);
-      backdrop-filter: blur(10px);
+    .container { max-width: 1140px; margin: 0 auto; padding: 16px; }
+    header {
+      background: var(--card);
       border-bottom: 1px solid var(--border);
       position: sticky;
       top: 0;
-      z-index: 100;
+      z-index: 20;
     }
-    .nav-inner {
+    .nav {
       display: flex;
-      align-items: center;
       justify-content: space-between;
-      min-height: 64px;
-      padding: 8px 0;
-      gap: 10px;
+      align-items: center;
       flex-wrap: wrap;
+      gap: 12px;
     }
-    .brand {
-      font-weight: 800;
-      font-size: 1.18rem;
-      background: linear-gradient(90deg, #60a5fa, #a78bfa);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      cursor: pointer;
-    }
-    .nav-links { display: flex; gap: 6px; flex-wrap: wrap; }
-    .nav-btn {
-      background: transparent;
-      border: 1px solid transparent;
-      color: var(--muted);
-      padding: 7px 11px;
-      border-radius: 8px;
-      cursor: pointer;
-      font-weight: 600;
-      font-size: 0.86rem;
-      transition: 0.15s;
-    }
-    .nav-btn:hover, .nav-btn.active {
+    .brand { font-size: 18px; font-weight: 800; color: #60a5fa; }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+    .tab-btn {
       background: var(--card-2);
       color: var(--text);
-      border-color: var(--border);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
     }
-    .user-box { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .balance-pill {
+    .tab-btn.active { background: var(--primary); border-color: var(--primary); }
+    .user-bar { display: flex; align-items: center; gap: 10px; font-size: 14px; }
+    .badge {
       background: rgba(16, 185, 129, 0.15);
-      border: 1px solid rgba(16, 185, 129, 0.4);
-      color: #34d399;
-      padding: 5px 12px;
+      color: var(--success);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      padding: 4px 10px;
       border-radius: 999px;
       font-weight: 700;
-      font-size: 0.84rem;
     }
-
-    /* Ticker 10 đơn gần nhất */
-    .ticker-bar {
-      background: #0f1626;
-      border-bottom: 1px solid var(--border);
-      overflow: hidden;
-      white-space: nowrap;
-      padding: 8px 0;
-      font-size: 0.85rem;
-    }
-    .ticker-track {
-      display: inline-flex;
-      width: max-content;
-      padding-left: 100%;
-      animation: marquee 34s linear infinite;
-    }
-    .ticker-track:hover { animation-play-state: paused; }
-    @keyframes marquee {
-      0% { transform: translateX(0); }
-      100% { transform: translateX(-100%); }
-    }
-    .ticker-item { margin-right: 28px; color: var(--muted); }
-    .ticker-item strong { color: #60a5fa; }
-    .ticker-item b { color: #34d399; }
-
-    /* Buttons & Forms */
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      padding: 9px 15px;
-      border-radius: 8px;
-      border: 1px solid transparent;
-      font-weight: 600;
-      font-size: 0.88rem;
-      cursor: pointer;
-      transition: 0.15s;
-    }
-    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
-    .btn-primary { background: var(--primary); color: #fff; }
-    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
-    .btn-success { background: var(--success); color: #052e16; }
-    .btn-warning { background: var(--warning); color: #1c1917; }
-    .btn-danger { background: var(--danger); color: #fff; }
-    .btn-outline { background: transparent; border-color: var(--border); color: var(--text); }
-    .btn-outline:hover:not(:disabled) { background: var(--card-2); }
-    .btn-sm { padding: 5px 10px; font-size: 0.78rem; }
-
-    .form-group { margin-bottom: 13px; }
-    .form-label { display: block; font-size: 0.84rem; color: var(--muted); margin-bottom: 5px; font-weight: 500; }
-    .form-control {
-      width: 100%;
-      padding: 9px 12px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: #0d1322;
-      color: var(--text);
-      font-size: 0.9rem;
-    }
-    .form-control:focus { outline: none; border-color: var(--primary); }
-
-    /* Sections & Cards */
-    .section { display: none; padding: 24px 0 48px; }
-    .section.active { display: block; }
-    .grid-hero {
-      display: grid;
-      grid-template-columns: 2fr 1fr;
-      gap: 18px;
-      margin-bottom: 24px;
-    }
-    @media (max-width: 820px) { .grid-hero { grid-template-columns: 1fr; } }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
+    @media (max-width: 820px) { .grid { grid-template-columns: 1fr; } }
     .card {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 20px;
-      margin-bottom: 18px;
-    }
-    .card-title {
-      font-size: 1.06rem;
-      font-weight: 700;
-      margin-bottom: 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .services-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-      gap: 16px;
-    }
-    .service-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
       padding: 18px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 12px;
-      transition: transform 0.15s, border-color 0.15s;
     }
-    .service-card:hover { transform: translateY(-2px); border-color: var(--primary); }
-    .service-tag {
-      display: inline-block;
-      font-size: 0.74rem;
-      font-weight: 700;
-      padding: 3px 8px;
-      border-radius: 6px;
-      background: rgba(59, 130, 246, 0.16);
-      color: #60a5fa;
-      margin-bottom: 6px;
-    }
-    .service-price { font-size: 1.15rem; font-weight: 800; color: #34d399; }
-
-    /* Top 5 Depositors */
-    .top5-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 9px 12px;
-      border-radius: 8px;
-      background: var(--card-2);
-      margin-bottom: 8px;
-      font-size: 0.88rem;
-    }
-    .top5-rank { font-weight: 800; width: 28px; }
-    .top5-name { flex: 1; font-weight: 600; }
-    .top5-amount { color: #34d399; font-weight: 700; }
-
-    /* Tables & Status Badges (chữ thường: pending/processing/done/cancel) */
-    .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
-    th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
-    th { color: var(--muted); font-weight: 600; background: #0f1626; }
-    .badge {
-      display: inline-block;
-      padding: 3px 8px;
-      border-radius: 6px;
-      font-size: 0.76rem;
-      font-weight: 700;
-      text-transform: lowercase;
-    }
-    .status-pending, .status-open { background: rgba(245, 158, 11, 0.18); color: #fbbf24; }
-    .status-processing { background: rgba(59, 130, 246, 0.18); color: #60a5fa; }
-    .status-done, .status-closed, .status-approved { background: rgba(16, 185, 129, 0.18); color: #34d399; }
-    .status-cancel, .status-rejected { background: rgba(239, 68, 68, 0.18); color: #f87171; }
-
-    /* Admin KPI & Toolbar */
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
-      gap: 12px;
-      margin-bottom: 18px;
-    }
-    .kpi-box {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px;
-    }
-    .kpi-label { font-size: 0.78rem; color: var(--muted); }
-    .kpi-val { font-size: 1.25rem; font-weight: 800; margin-top: 4px; color: #f8fafc; }
-    .toolbar {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin-bottom: 14px;
-      align-items: center;
-    }
-    .chip-group { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
-    .chip {
-      padding: 5px 12px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--card-2);
-      color: var(--muted);
-      font-size: 0.82rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-
-    /* Modals & Toast */
-    .modal-backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.74);
-      align-items: center;
-      justify-content: center;
-      z-index: 999;
-      padding: 16px;
-    }
-    .modal-backdrop.open { display: flex; }
-    .modal-box {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 22px;
+    .card h2 { margin: 0 0 14px; font-size: 17px; }
+    .field { margin-bottom: 12px; }
+    label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 5px; }
+    input, select, textarea {
       width: 100%;
-      max-width: 470px;
-      max-height: 92vh;
-      overflow-y: auto;
+      background: #090f1d;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 14px;
     }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary); }
+    .row { display: flex; gap: 10px; }
+    .row > * { flex: 1; }
+    .btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-weight: 700;
+      cursor: pointer;
+      width: 100%;
+    }
+    .btn:hover { background: var(--primary-hover); }
+    .btn-sm { padding: 6px 10px; font-size: 12px; width: auto; }
+    .btn-sec { background: var(--card-2); border: 1px solid var(--border); }
+    .btn-ok { background: var(--success); }
+    .btn-danger { background: var(--danger); }
+    .hidden { display: none !important; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td {
+      padding: 10px 8px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: top;
+    }
+    th { color: var(--muted); font-weight: 600; }
+    .status {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .st-pending { background: rgba(245, 158, 11, 0.15); color: var(--warn); }
+    .st-done { background: rgba(16, 185, 129, 0.15); color: var(--success); }
+    .st-cancel { background: rgba(239, 68, 68, 0.15); color: var(--danger); }
     .toast {
       position: fixed;
-      bottom: 20px;
-      right: 20px;
+      right: 16px;
+      bottom: 16px;
       background: #1e293b;
-      border: 1px solid var(--border);
-      color: #fff;
+      border: 1px solid var(--primary);
       padding: 12px 16px;
       border-radius: 10px;
-      font-size: 0.88rem;
-      z-index: 1200;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.45);
-      display: none;
+      font-size: 14px;
+      z-index: 50;
+      max-width: 340px;
     }
-    .toast.show { display: block; }
-    .muted { color: var(--muted); font-size: 0.84rem; }
-    .cred-box code { background: #0b0f19; padding: 2px 6px; border-radius: 4px; color: #93c5fd; }
-    .price-summary {
-      background: #0d1322;
+    .summary-box {
+      background: #090f1d;
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 10px 12px;
+      padding: 12px;
       margin-bottom: 12px;
-      font-size: 0.86rem;
+      font-size: 14px;
     }
-    .price-summary div { display: flex; justify-content: space-between; margin-bottom: 4px; }
-    .price-summary .total-row { font-weight: 800; color: #34d399; font-size: 0.96rem; border-top: 1px solid var(--border); padding-top: 6px; margin-top: 4px; }
-    .balance-check-banner {
-      padding: 8px 10px;
-      border-radius: 8px;
-      font-size: 0.82rem;
-      margin-bottom: 12px;
-      background: rgba(59, 130, 246, 0.12);
-      border: 1px solid rgba(59, 130, 246, 0.35);
-      color: #93c5fd;
-    }
-    .balance-check-banner.ok {
-      background: rgba(16, 185, 129, 0.12);
-      border-color: rgba(16, 185, 129, 0.35);
-      color: #34d399;
-    }
-    .balance-check-banner.low {
-      background: rgba(239, 68, 68, 0.12);
-      border-color: rgba(239, 68, 68, 0.35);
-      color: #f87171;
+    .summary-line { display: flex; justify-content: space-between; margin: 4px 0; }
+    .total-line { font-weight: 800; color: #60a5fa; font-size: 16px; border-top: 1px solid var(--border); padding-top: 8px; margin-top: 8px; }
+    code.cred {
+      display: block;
+      background: #090f1d;
+      padding: 6px 8px;
+      border-radius: 6px;
+      white-space: pre-wrap;
+      word-break: break-all;
+      font-size: 12px;
     }
   </style>
 </head>
 <body>
-
-  <!-- NAVBAR -->
-  <header class="navbar">
-    <div class="container nav-inner">
-      <div class="brand" onclick="switchTab('home')">⚡ SHOPLAAMCAYTHUE</div>
-      <nav class="nav-links">
-        <button class="nav-btn active" data-tab="home" onclick="switchTab('home')">Dịch Vụ</button>
-        <button class="nav-btn" data-tab="deposit" onclick="switchTab('deposit')">Nạp Thẻ</button>
-        <button class="nav-btn" data-tab="orders" onclick="switchTab('orders')">Đơn Của Tôi</button>
-        <button class="nav-btn" data-tab="tickets" onclick="switchTab('tickets')">Hỗ Trợ (Ticket)</button>
-        <button class="nav-btn" data-tab="account" onclick="switchTab('account')">Tài Khoản</button>
-        <button class="nav-btn" data-tab="admin" onclick="switchTab('admin')">Admin</button>
-      </nav>
-      <div class="user-box" id="nav-user-area">
-        <button class="btn btn-outline btn-sm" onclick="openAuthModal('login')">Đăng nhập</button>
-        <button class="btn btn-primary btn-sm" onclick="openAuthModal('register')">Đăng ký</button>
+  <header>
+    <div class="container nav">
+      <div class="brand">ShopLaamCayThue.cc.cd</div>
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="order">Đặt Đơn</button>
+        <button class="tab-btn" data-tab="deposit">Nạp Thẻ &amp; Top Nạp</button>
+        <button class="tab-btn" data-tab="history">Lịch Sử &amp; Hỗ Trợ</button>
+        <button class="tab-btn" data-tab="admin">Quản Trị (Admin)</button>
+      </div>
+      <div class="user-bar">
+        <span id="userDisplay">Khách</span>
+        <span id="balanceDisplay" class="badge">0đ</span>
+        <button id="logoutBtn" class="btn btn-sm btn-sec hidden">Đăng xuất</button>
       </div>
     </div>
   </header>
 
-  <!-- TICKER 10 ĐƠN GẦN NHẤT -->
-  <div class="ticker-bar">
-    <div class="ticker-track" id="recent-orders-track">
-      <span class="ticker-item">Đang tải danh sách đơn hàng mới nhất...</span>
-    </div>
-  </div>
-
   <main class="container">
-
-    <!-- ==================== TAB 1: TRANG CHỦ & DỊCH VỤ ==================== -->
-    <section id="sec-home" class="section active">
-      <div class="grid-hero">
-        <div class="card">
-          <div class="card-title">
-            <span>🔥 Hệ Thống Cày Thuê Tự Động & Mã Hóa Lai RSA-OAEP + AES-256-GCM</span>
-            <span id="pubkey-status" class="badge status-pending">Đang tải /public-key...</span>
+    <!-- TAB 1: ĐẶT ĐƠN -->
+    <section id="tab-order" class="tab-panel">
+      <div class="grid">
+        <div class="card" id="authCard">
+          <h2>Tài Khoản Shop</h2>
+          <div class="row" style="margin-bottom:12px;">
+            <button type="button" class="btn btn-sm" id="modeLoginBtn">Đăng nhập</button>
+            <button type="button" class="btn btn-sm btn-sec" id="modeRegBtn">Đăng ký</button>
           </div>
-          <p class="muted" style="margin-bottom: 14px;">
-            Thông tin đăng nhập game được mã hóa trực tiếp trên trình duyệt bằng khóa công khai động từ <code>GET /public-key</code> kết hợp AES-256-GCM. Hệ thống tự động xóa sạch credentials ngay khi đơn hoàn thành (<code>done</code>) hoặc hủy (<code>cancel</code>).
-          </p>
-          <div style="display:flex; gap:10px; flex-wrap:wrap;">
-            <button class="btn btn-primary" onclick="switchTab('deposit')">Nạp Thẻ Tự Động</button>
-            <button class="btn btn-outline" onclick="switchTab('orders')">Xem Đơn Của Tôi</button>
-          </div>
+          <form id="authForm">
+            <div class="field">
+              <label>Tên đăng nhập</label>
+              <input id="authUser" required minlength="3" placeholder="Nhập username..." />
+            </div>
+            <div class="field" id="emailWrap" class="hidden">
+              <label>Email (tùy chọn)</label>
+              <input id="authEmail" type="email" placeholder="email@example.com" />
+            </div>
+            <div class="field">
+              <label>Mật khẩu</label>
+              <input id="authPass" type="password" required minlength="4" placeholder="••••••••" />
+            </div>
+            <button class="btn" type="submit" id="authSubmitBtn">Đăng nhập</button>
+          </form>
         </div>
 
         <div class="card">
-          <div class="card-title">
-            <span>🏆 Top 5 Nạp Tiền</span>
-          </div>
-          <div id="top5-depositors">
-            <div class="muted">Đang tải bảng xếp hạng...</div>
-          </div>
+          <h2>Tạo Đơn Cày Thuê (Mã hóa RSA-OAEP + AES-GCM)</h2>
+          <form id="orderForm">
+            <div class="row">
+              <div class="field">
+                <label>Dịch vụ</label>
+                <select id="ordService">
+                  <option value="Cày Level Blox Fruits">Cày Level Blox Fruits</option>
+                  <option value="Up Tộc V4 Full Gear">Up Tộc V4 Full Gear</option>
+                  <option value="Lấy Song Kiếm / CDK">Lấy Song Kiếm / CDK</option>
+                  <option value="Săn Leviathan / Tim">Săn Leviathan / Tim</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Gói cày</label>
+                <select id="ordPackage">
+                  <option value="Gói Cơ Bản" data-price="20000">Gói Cơ Bản - 20.000đ</option>
+                  <option value="Gói Nhanh" data-price="50000">Gói Nhanh - 50.000đ</option>
+                  <option value="Gói VIP Trọn Gói" data-price="100000">Gói VIP Trọn Gói - 100.000đ</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="field">
+                <label>Tài khoản Roblox</label>
+                <input id="rbxUser" required placeholder="Username Roblox" />
+              </div>
+              <div class="field">
+                <label>Mật khẩu Roblox (được mã hóa trước khi gửi)</label>
+                <input id="rbxPass" type="password" required placeholder="Password Roblox" />
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="field">
+                <label>Mã Backup / 2FA (nếu có)</label>
+                <input id="rbxBackup" placeholder="Mã dự phòng..." />
+              </div>
+              <div class="field">
+                <label>Số lượng</label>
+                <input id="ordQty" type="number" min="1" value="1" />
+              </div>
+            </div>
+
+            <div class="field">
+              <label>Mã giảm giá</label>
+              <div class="row">
+                <input id="couponInput" placeholder="Nhập mã coupon..." />
+                <button type="button" id="applyCouponBtn" class="btn btn-sec" style="max-width:130px;">Áp dụng</button>
+              </div>
+            </div>
+
+            <div class="field">
+              <label>Ghi chú cho người cày</label>
+              <input id="ordNote" placeholder="Ví dụ: Đang ở Sea 3, không dùng trái..." />
+            </div>
+
+            <div class="summary-box">
+              <div class="summary-line"><span>Tạm tính:</span><span id="sumSub">20.000đ</span></div>
+              <div class="summary-line"><span>Giảm giá:</span><span id="sumDisc">0đ</span></div>
+              <div class="summary-line total-line"><span>Thanh toán:</span><span id="sumTotal">20.000đ</span></div>
+            </div>
+
+            <button class="btn" type="submit">Thanh Toán &amp; Tạo Đơn</button>
+          </form>
         </div>
       </div>
-
-      <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
-        <h2 style="font-size:1.18rem;">Danh Sách Gói Dịch Vụ</h2>
-        <div class="chip-group" id="service-filter-chips" style="margin-bottom:0;"></div>
-      </div>
-      <div class="services-grid" id="services-list"></div>
     </section>
 
-    <!-- ==================== TAB 2: NẠP THẺ ==================== -->
-    <section id="sec-deposit" class="section">
-      <div class="card" style="max-width: 560px; margin: 0 auto;">
-        <div class="card-title">
-          <span>💳 Nạp Thẻ Cào Tự Động</span>
-          <div style="display:flex; gap:6px;">
-            <button class="btn btn-outline btn-sm" onclick="checkBalanceWithTotal(0)">Kiểm tra số dư</button>
-            <button class="btn btn-outline btn-sm" onclick="refreshBalance()">Làm mới</button>
-          </div>
+    <!-- TAB 2: NẠP THẺ & TOP NẠP -->
+    <section id="tab-deposit" class="tab-panel hidden">
+      <div class="grid">
+        <div class="card">
+          <h2>Nạp Thẻ Cào Tự Động</h2>
+          <form id="cardForm">
+            <div class="row">
+              <div class="field">
+                <label>Nhà mạng</label>
+                <select id="cardTelco">
+                  <option value="VIETTEL">Viettel</option>
+                  <option value="VINAPHONE">Vinaphone</option>
+                  <option value="MOBIFONE">Mobifone</option>
+                  <option value="ZING">Zing</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Mệnh giá</label>
+                <select id="cardAmount">
+                  <option value="10000">10.000đ</option>
+                  <option value="20000">20.000đ</option>
+                  <option value="50000">50.000đ</option>
+                  <option value="100000">100.000đ</option>
+                  <option value="200000">200.000đ</option>
+                  <option value="500000">500.000đ</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <label>Số Seri</label>
+              <input id="cardSerial" required placeholder="Nhập số seri trên thẻ..." />
+            </div>
+            <div class="field">
+              <label>Mã thẻ</label>
+              <input id="cardCode" required placeholder="Nhập mã cào..." />
+            </div>
+            <button class="btn" type="submit">Gửi Thẻ Nạp</button>
+          </form>
         </div>
-        <form id="form-card-submit" onsubmit="handleCardSubmit(event)">
-          <div class="form-group">
-            <label class="form-label">Nhà mạng</label>
-            <select id="card-telco" class="form-control" required>
-              <option value="VIETTEL">Viettel</option>
-              <option value="MOBIFONE">Mobifone</option>
-              <option value="VINAPHONE">Vinaphone</option>
-              <option value="ZING">Zing</option>
-              <option value="GARENA">Garena</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label class="form-label">Mệnh giá</label>
-            <select id="card-amount" class="form-control" required>
-              <option value="10000">10.000đ</option>
-              <option value="20000">20.000đ</option>
-              <option value="50000" selected>50.000đ</option>
-              <option value="100000">100.000đ</option>
-              <option value="200000">200.000đ</option>
-              <option value="500000">500.000đ</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label class="form-label">Số Seri</label>
-            <input type="text" id="card-serial" class="form-control" placeholder="Nhập số seri..." required />
-          </div>
-          <div class="form-group">
-            <label class="form-label">Mã thẻ (Code)</label>
-            <input type="text" id="card-code" class="form-control" placeholder="Nhập mã thẻ..." required />
-          </div>
-          <button type="submit" class="btn btn-success" style="width:100%;">Gửi Thẻ Nạp</button>
-        </form>
-      </div>
-    </section>
 
-    <!-- ==================== TAB 3: ĐƠN HÀNG CỦA TÔI ==================== -->
-    <section id="sec-orders" class="section">
-      <div class="card">
-        <div class="card-title">
-          <span>📦 Lịch Sử Đơn Hàng Của Tôi (/my-orders)</span>
-          <button class="btn btn-outline btn-sm" onclick="loadMyOrders()">Tải lại</button>
-        </div>
-        <div class="table-wrap">
+        <div class="card">
+          <h2>Top Nạp Tháng</h2>
           <table>
             <thead>
-              <tr>
-                <th>Mã Đơn</th>
-                <th>Dịch Vụ / Gói</th>
-                <th>SL</th>
-                <th>Tổng Tiền</th>
-                <th>Trạng Thái</th>
-                <th>Ghi Chú / Lý Do Hủy</th>
-                <th>Thời Gian</th>
-              </tr>
+              <tr><th>#</th><th>Thành viên</th><th>Tổng nạp</th></tr>
             </thead>
-            <tbody id="my-orders-tbody">
-              <tr><td colspan="7" class="muted">Vui lòng đăng nhập để xem đơn hàng.</td></tr>
+            <tbody id="topDepositBody">
+              <tr><td colspan="3">Đang tải...</td></tr>
             </tbody>
           </table>
         </div>
       </div>
     </section>
 
-    <!-- ==================== TAB 4: HỖ TRỢ TICKET ==================== -->
-    <section id="sec-tickets" class="section">
-      <div class="grid-hero">
+    <!-- TAB 3: LỊCH SỬ & HỖ TRỢ -->
+    <section id="tab-history" class="tab-panel hidden">
+      <div class="grid">
         <div class="card">
-          <div class="card-title"><span>📩 Tạo Ticket Hỗ Trợ (/ticket-create)</span></div>
-          <form onsubmit="handleTicketCreate(event)">
-            <div class="form-group">
-              <label class="form-label">Danh mục (cat)</label>
-              <select id="ticket-cat" class="form-control" required>
-                <option value="order">Hỗ trợ đơn hàng</option>
-                <option value="deposit">Nạp thẻ / Số dư</option>
-                <option value="account">Tài khoản & Bảo mật</option>
-                <option value="other">Khác</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <label class="form-label">Tiêu đề (title)</label>
-              <input type="text" id="ticket-title" class="form-control" placeholder="VD: Kiểm tra giúp mình đơn #ORD..." required />
-            </div>
-            <div class="form-group">
-              <label class="form-label">Nội dung chi tiết (msg)</label>
-              <textarea id="ticket-msg" class="form-control" rows="4" placeholder="Nhập nội dung cần hỗ trợ..." required></textarea>
-            </div>
-            <button type="submit" class="btn btn-primary">Gửi Ticket</button>
-          </form>
-        </div>
-
-        <div class="card">
-          <div class="card-title"><span>📌 Quy Định Hỗ Trợ</span></div>
-          <p class="muted">
-            • Cung cấp đúng mã đơn hàng để Admin kiểm tra nhanh nhất.<br/>
-            • Tuyệt đối không gửi mật khẩu game vào nội dung Ticket.<br/>
-            • Mọi thông tin tài khoản đều được mã hóa RSA-OAEP + AES-256-GCM khi đặt đơn.
-          </p>
-        </div>
-      </div>
-    </section>
-
-    <!-- ==================== TAB 5: TÀI KHOẢN ==================== -->
-    <section id="sec-account" class="section">
-      <div class="card" style="max-width: 500px; margin: 0 auto;">
-        <div class="card-title"><span>🔐 Đổi Mật Khẩu (/account-password)</span></div>
-        <form onsubmit="handleChangePassword(event)">
-          <div class="form-group">
-            <label class="form-label">Mật khẩu mới (tối thiểu 6 ký tự)</label>
-            <input type="password" id="acc-new-pass" class="form-control" minlength="6" required />
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <h2 style="margin:0;">10 Đơn Hàng Gần Nhất Của Bạn</h2>
+            <button type="button" id="refreshMyOrders" class="btn btn-sm btn-sec">Làm mới</button>
           </div>
-          <div class="form-group">
-            <label class="form-label">Nhập lại mật khẩu mới</label>
-            <input type="password" id="acc-confirm-pass" class="form-control" minlength="6" required />
-          </div>
-          <button type="submit" class="btn btn-primary">Lưu Mật Khẩu Mới</button>
-        </form>
-      </div>
-    </section>
-
-    <!-- ==================== TAB 6: ADMIN DASHBOARD (WORKER B2) ==================== -->
-    <section id="sec-admin" class="section">
-      <div class="card" id="admin-auth-card">
-        <div class="card-title"><span>🛡️ Xác Thực Quản Trị Viên (ADMIN_TOKEN)</span></div>
-        <div style="display:flex; gap:10px; flex-wrap:wrap;">
-          <input type="password" id="admin-token-input" class="form-control" style="max-width:360px;" placeholder="Nhập ADMIN_TOKEN..." />
-          <button class="btn btn-primary" onclick="saveAdminTokenAndLoad()">Mở Admin Dashboard</button>
-          <button class="btn btn-outline" onclick="clearAdminToken()">Đăng Xuất Admin</button>
-        </div>
-      </div>
-
-      <div id="admin-panel" style="display:none;">
-        <!-- KPI -->
-        <div class="kpi-grid">
-          <div class="kpi-box"><div class="kpi-label">Doanh Thu Đơn</div><div class="kpi-val" id="kpi-revenue">0đ</div></div>
-          <div class="kpi-box"><div class="kpi-label">Chờ Xử Lý (pending)</div><div class="kpi-val" id="kpi-pending">0</div></div>
-          <div class="kpi-box"><div class="kpi-label">Đang Cày (processing)</div><div class="kpi-val" id="kpi-processing">0</div></div>
-          <div class="kpi-box"><div class="kpi-label">Tổng User</div><div class="kpi-val" id="kpi-users">0</div></div>
-          <div class="kpi-box"><div class="kpi-label">Ticket Mở</div><div class="kpi-val" id="kpi-tickets">0</div></div>
-        </div>
-
-        <!-- Quản lý đơn hàng (Worker B2 trả trực tiếp order.credentials = {username, password, note}) -->
-        <div class="card">
-          <div class="card-title">
-            <span>📋 Quản Lý Đơn Hàng (POST /admin-orders & /admin-order-status)</span>
-            <div style="display:flex; gap:8px; flex-wrap:wrap;">
-              <button class="btn btn-outline btn-sm" id="btn-toggle-creds" onclick="toggleAdminCredentials()">👁️ Hiện Credentials</button>
-              <button class="btn btn-outline btn-sm" onclick="exportOrdersCSV()">⬇️ Xuất CSV</button>
-              <button class="btn btn-primary btn-sm" onclick="loadAllAdminData()">Làm Mới</button>
-            </div>
-          </div>
-
-          <div class="toolbar">
-            <input type="text" id="ad-order-search" class="form-control" style="max-width:240px;" placeholder="Tìm mã đơn, user, gói..." oninput="renderAdminOrders()" />
-            <select id="ad-order-status" class="form-control" style="max-width:170px;" onchange="renderAdminOrders()">
-              <option value="ALL">Tất cả trạng thái</option>
-              <option value="pending">pending</option>
-              <option value="processing">processing</option>
-              <option value="done">done</option>
-              <option value="cancel">cancel</option>
-            </select>
-            <select id="ad-order-sort" class="form-control" style="max-width:170px;" onchange="renderAdminOrders()">
-              <option value="newest">Mới nhất</option>
-              <option value="oldest">Cũ nhất</option>
-              <option value="amount_desc">Giá cao → thấp</option>
-              <option value="amount_asc">Giá thấp → cao</option>
-            </select>
-          </div>
-
-          <div class="table-wrap">
+          <div style="overflow:auto;">
             <table>
               <thead>
-                <tr>
-                  <th>Mã Đơn</th>
-                  <th>Khách Hàng</th>
-                  <th>Dịch Vụ / Gói</th>
-                  <th>Credentials</th>
-                  <th>Tổng Tiền</th>
-                  <th>Trạng Thái</th>
-                  <th>Hành Động</th>
-                </tr>
+                <tr><th>Mã đơn</th><th>Dịch vụ</th><th>Roblox</th><th>Tiền</th><th>Trạng thái</th></tr>
               </thead>
-              <tbody id="admin-orders-tbody"></tbody>
+              <tbody id="myOrdersBody">
+                <tr><td colspan="5">Đăng nhập để xem đơn hàng.</td></tr>
+              </tbody>
             </table>
           </div>
         </div>
 
-        <!-- Cộng/Trừ Tiền & Danh sách User -->
-        <div class="grid-hero">
-          <div class="card">
-            <div class="card-title"><span>💰 Cộng / Trừ Tiền (/admin-credit)</span></div>
-            <div class="form-group">
-              <label class="form-label">Username / Email / UserID</label>
-              <input type="text" id="ad-credit-user" list="ad-users-datalist" class="form-control" placeholder="Chọn hoặc nhập user..." />
-              <datalist id="ad-users-datalist"></datalist>
+        <div class="card">
+          <h2>Gửi Ticket Hỗ Trợ</h2>
+          <form id="ticketForm">
+            <div class="field">
+              <label>Danh mục</label>
+              <select id="tkCat">
+                <option value="Đơn hàng">Vấn đề đơn hàng</option>
+                <option value="Nạp tiền">Nạp thẻ / Cộng tiền</option>
+                <option value="Tài khoản">Tài khoản</option>
+                <option value="Khác">Khác</option>
+              </select>
             </div>
-            <div class="form-group">
-              <label class="form-label">Số tiền (nhập số âm để trừ)</label>
-              <input type="number" id="ad-credit-amount" class="form-control" placeholder="VD: 50000" />
-              <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:8px;">
-                <button type="button" class="btn btn-outline btn-sm" onclick="setCreditPreset(10000)">+10k</button>
-                <button type="button" class="btn btn-outline btn-sm" onclick="setCreditPreset(20000)">+20k</button>
-                <button type="button" class="btn btn-outline btn-sm" onclick="setCreditPreset(50000)">+50k</button>
-                <button type="button" class="btn btn-outline btn-sm" onclick="setCreditPreset(100000)">+100k</button>
-                <button type="button" class="btn btn-outline btn-sm" onclick="setCreditPreset(500000)">+500k</button>
-              </div>
+            <div class="field">
+              <label>Tiêu đề</label>
+              <input id="tkTitle" required placeholder="Tóm tắt vấn đề..." />
             </div>
-            <div class="form-group">
-              <label class="form-label">Lý do / Ghi chú</label>
-              <input type="text" id="ad-credit-note" class="form-control" placeholder="VD: Nạp bank MB thành công" />
+            <div class="field">
+              <label>Nội dung chi tiết</label>
+              <textarea id="tkMsg" rows="4" required placeholder="Mô tả chi tiết kèm mã đơn nếu có..."></textarea>
             </div>
-            <button class="btn btn-success" onclick="submitAdminCredit()">Xác Nhận Cộng/Trừ Tiền</button>
-          </div>
-
-          <div class="card">
-            <div class="card-title">
-              <span>👥 Danh Sách User (/admin-users)</span>
-              <input type="text" id="ad-user-search" class="form-control" style="max-width:200px;" placeholder="Tìm user..." oninput="renderAdminUsers()" />
-            </div>
-            <div class="table-wrap" style="max-height:310px;">
-              <table>
-                <thead>
-                  <tr>
-                    <th>User</th>
-                    <th>Số Dư</th>
-                    <th>Tổng Nạp</th>
-                    <th>Chọn</th>
-                  </tr>
-                </thead>
-                <tbody id="admin-users-tbody"></tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-
-        <!-- Tickets & Coupons (/admin-coupons + /admin-coupon-create) -->
-        <div class="grid-hero">
-          <div class="card">
-            <div class="card-title"><span>🎫 Quản Lý Tickets (/admin-tickets)</span></div>
-            <div class="chip-group">
-              <button class="chip active" data-status="ALL" onclick="setTicketFilter('ALL', this)">Tất cả</button>
-              <button class="chip" data-status="open" onclick="setTicketFilter('open', this)">open</button>
-              <button class="chip" data-status="closed" onclick="setTicketFilter('closed', this)">closed</button>
-            </div>
-            <div id="admin-tickets-list"></div>
-          </div>
-
-          <div class="card">
-            <div class="card-title"><span>🎟️ Mã Giảm Giá (/admin-coupons & /admin-coupon-create)</span></div>
-            <div class="form-group">
-              <input type="text" id="ad-coupon-code" class="form-control" placeholder="Mã coupon (VD: SALE10)" style="margin-bottom:8px;" />
-              <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
-                <select id="ad-coupon-type" class="form-control">
-                  <option value="percent">Giảm theo % (percent)</option>
-                  <option value="fixed">Giảm tiền mặt (fixed)</option>
-                </select>
-                <input type="number" id="ad-coupon-value" class="form-control" placeholder="Giá trị (VD: 10 hoặc 10000)" />
-              </div>
-              <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
-                <input type="number" id="ad-coupon-min" class="form-control" placeholder="Đơn tối thiểu (VD: 20000)" value="0" />
-                <input type="number" id="ad-coupon-max" class="form-control" placeholder="Lượt dùng tối đa (VD: 50)" value="50" />
-              </div>
-              <input type="date" id="ad-coupon-exp" class="form-control" style="margin-bottom:8px;" />
-              <button class="btn btn-primary btn-sm" style="width:100%;" onclick="createAdminCoupon()">Tạo Coupon</button>
-            </div>
-            <div id="admin-coupons-list" class="muted"></div>
-          </div>
+            <button class="btn" type="submit">Gửi Yêu Cầu</button>
+          </form>
         </div>
       </div>
     </section>
 
+    <!-- TAB 4: QUẢN TRỊ ADMIN -->
+    <section id="tab-admin" class="tab-panel hidden">
+      <div class="card" id="adminLoginCard">
+        <h2>Đăng Nhập Quản Trị</h2>
+        <div class="row">
+          <input id="adminTokenInput" type="password" placeholder="Nhập ADMIN_TOKEN..." />
+          <button type="button" id="adminLoginBtn" class="btn" style="max-width:160px;">Xác thực</button>
+        </div>
+      </div>
+
+      <div id="adminPanel" class="hidden">
+        <div class="card" style="margin-bottom:16px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <h2 style="margin:0;">Danh Sách Đơn Hàng (Đã giải mã RSA)</h2>
+            <button type="button" id="adminReloadBtn" class="btn btn-sm btn-sec">Tải lại dữ liệu</button>
+          </div>
+          <div style="overflow:auto;">
+            <table>
+              <thead>
+                <tr><th>Mã</th><th>Khách</th><th>Gói</th><th>Tài khoản Roblox</th><th>Trạng thái</th><th>Hành động</th></tr>
+              </thead>
+              <tbody id="adminOrdersBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="grid">
+          <div class="card">
+            <h2>Cộng Tiền Thành Viên</h2>
+            <form id="adminCreditForm">
+              <div class="field">
+                <label>Username khách</label>
+                <input id="crUser" required placeholder="Username..." />
+              </div>
+              <div class="field">
+                <label>Số tiền cộng (VNĐ)</label>
+                <input id="crAmount" type="number" min="1000" step="1000" required placeholder="50000" />
+              </div>
+              <div class="field">
+                <label>Ghi chú</label>
+                <input id="crNote" value="Admin cộng tiền" />
+              </div>
+              <button class="btn" type="submit">Cộng Tiền</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <h2>Tạo / Cập Nhật Mã Giảm Giá</h2>
+            <form id="adminCouponForm">
+              <div class="row">
+                <div class="field">
+                  <label>Mã Code</label>
+                  <input id="cpCode" required placeholder="GIAM10K" />
+                </div>
+                <div class="field">
+                  <label>Loại</label>
+                  <select id="cpType">
+                    <option value="fixed">Giảm tiền (VNĐ)</option>
+                    <option value="percent">Giảm %</option>
+                  </select>
+                </div>
+              </div>
+              <div class="row">
+                <div class="field">
+                  <label>Giá trị giảm</label>
+                  <input id="cpValue" type="number" min="1" required placeholder="10000" />
+                </div>
+                <div class="field">
+                  <label>Đơn tối thiểu</label>
+                  <input id="cpMin" type="number" min="0" value="0" />
+                </div>
+              </div>
+              <div class="row">
+                <div class="field">
+                  <label>Hạn dùng (YYYY-MM-DD)</label>
+                  <input id="cpExp" type="date" />
+                </div>
+                <div class="field">
+                  <label>Giới hạn lượt (0 = vô hạn)</label>
+                  <input id="cpMax" type="number" min="0" value="0" />
+                </div>
+              </div>
+              <button class="btn" type="submit">Lưu Mã Giảm Giá</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
 
-  <!-- ==================== MODAL ĐĂNG NHẬP / ĐĂNG KÝ (/account-login, /account-register) ==================== -->
-  <div id="auth-modal" class="modal-backdrop">
-    <div class="modal-box">
-      <div class="card-title">
-        <span id="auth-modal-title">Đăng Nhập Tài Khoản</span>
-        <button class="btn btn-outline btn-sm" onclick="closeModal('auth-modal')">✕</button>
-      </div>
-      <form id="auth-form" onsubmit="handleLocalAuthSubmit(event)">
-        <div class="form-group" id="auth-email-group" style="display:none;">
-          <label class="form-label">Email</label>
-          <input type="email" id="auth-email" class="form-control" placeholder="you@example.com" />
-        </div>
-        <div class="form-group">
-          <label class="form-label">Tên đăng nhập (Username)</label>
-          <input type="text" id="auth-username" class="form-control" placeholder="Nhập username..." required />
-        </div>
-        <div class="form-group">
-          <label class="form-label">Mật khẩu</label>
-          <input type="password" id="auth-password" class="form-control" placeholder="Nhập mật khẩu..." required />
-        </div>
-        <button type="submit" id="auth-submit-btn" class="btn btn-primary" style="width:100%;">Đăng Nhập</button>
-      </form>
-      <div style="margin-top:10px;">
-        <button type="button" class="btn btn-outline" style="width:100%; border-color:#3b82f6; color:#93c5fd;" onclick="handleGoogleLogin()">
-          🔵 Tiếp tục với Google (Firebase Auth)
-        </button>
-      </div>
-      <div style="margin-top:12px; text-align:center;">
-        <button type="button" class="btn btn-outline btn-sm" id="auth-switch-btn" onclick="toggleAuthMode()">
-          Chưa có tài khoản? Đăng ký ngay
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ==================== MODAL ĐẶT ĐƠN (/order-create & /balance-check {total}) ==================== -->
-  <div id="order-modal" class="modal-backdrop">
-    <div class="modal-box">
-      <div class="card-title">
-        <span id="order-modal-title">Đặt Dịch Vụ</span>
-        <button class="btn btn-outline btn-sm" onclick="closeModal('order-modal')">✕</button>
-      </div>
-      <form onsubmit="handleOrderCreate(event)">
-        <input type="hidden" id="order-service-key" />
-        <input type="hidden" id="order-package-key" />
-        <input type="hidden" id="order-unit-price" />
-
-        <div class="form-group">
-          <label class="form-label">Gói dịch vụ</label>
-          <input type="text" id="order-display-name" class="form-control" readonly />
-        </div>
-        <div class="form-group">
-          <label class="form-label">Số lượng (quantity)</label>
-          <input type="number" id="order-quantity" class="form-control" value="1" min="1" max="50" oninput="onOrderQtyChange()" required />
-        </div>
-        <div class="form-group">
-          <label class="form-label">Tài khoản Game</label>
-          <input type="text" id="order-game-user" class="form-control" placeholder="Username / Email game..." required />
-        </div>
-        <div class="form-group">
-          <label class="form-label">Mật khẩu Game</label>
-          <input type="password" id="order-game-pass" class="form-control" placeholder="Mật khẩu game..." required />
-        </div>
-        <div class="form-group">
-          <label class="form-label">Ghi chú / Mã 2FA Backup</label>
-          <input type="text" id="order-note" class="form-control" placeholder="Mã dự phòng 2FA hoặc lưu ý..." />
-        </div>
-        <div class="form-group">
-          <label class="form-label">Mã giảm giá (coupon)</label>
-          <input type="text" id="order-coupon" class="form-control" placeholder="Nhập mã giảm giá (nếu có)..." oninput="recalcOrderTotal()" />
-        </div>
-
-        <div class="price-summary">
-          <div><span>Tạm tính (subtotal):</span> <span id="sum-subtotal">0đ</span></div>
-          <div><span>Giảm giá (discount):</span> <span id="sum-discount">0đ</span></div>
-          <div class="total-row"><span>Thành tiền (total):</span> <span id="sum-total">0đ</span></div>
-        </div>
-
-        <div id="order-balance-status" class="balance-check-banner">Đang kiểm tra số dư khả dụng...</div>
-
-        <button type="submit" id="btn-submit-order" class="btn btn-success" style="width:100%;">
-          🔒 Mã Hóa RSA-OAEP+AES-256-GCM & Đặt Đơn
-        </button>
-      </form>
-    </div>
-  </div>
-
-  <!-- ==================== MODAL HỦY ĐƠN CÓ LÝ DO (#ad-cancel-modal) ==================== -->
-  <div id="ad-cancel-modal" class="modal-backdrop">
-    <div class="modal-box">
-      <div class="card-title">
-        <span>Hủy Đơn Hàng <span id="ad-cancel-order-id" style="color:#fbbf24;"></span></span>
-        <button class="btn btn-outline btn-sm" onclick="closeModal('ad-cancel-modal')">✕</button>
-      </div>
-      <p class="muted" style="margin-bottom:12px;">
-        Chuyển trạng thái sang <code>cancel</code>, tự động hoàn tiền cho khách và xóa sạch credentials.
-      </p>
-      <div class="form-group">
-        <label class="form-label">Lý do hủy (cancelReason)</label>
-        <input type="text" id="ad-cancel-reason" class="form-control" placeholder="VD: Sai mật khẩu, chưa tắt 2FA..." />
-      </div>
-      <div style="display:flex; gap:10px; justify-content:flex-end;">
-        <button class="btn btn-outline" onclick="closeModal('ad-cancel-modal')">Đóng</button>
-        <button class="btn btn-danger" onclick="confirmCancelOrder()">Xác Nhận Hủy (cancel)</button>
-      </div>
-    </div>
-  </div>
-
-  <div id="toast" class="toast"></div>
+  <div id="toast" class="toast hidden"></div>
 
   <script>
-    /* ============================================================================
-       1. CẤU HÌNH API & DANH MỤC GÓI KHỚP SERVICE_PRICES CỦA WORKER B2
-          (service dùng key tiếng Việt: "Cày Level", "Kiếm & Vật phẩm",
-           "V4 – Gear", "Tộc & Haki", "Trái Ác Quỷ & Raid")
-       ============================================================================ */
-    const API_BASE = ""; // Cùng domain Worker
+    const API_BASE = 'https://bloxboost-api.nguyentranlamcr72013.workers.dev';
+    let currentUser = JSON.parse(localStorage.getItem('shop_user') || 'null');
+    let adminToken = sessionStorage.getItem('shop_admin_token') || '';
+    let isRegisterMode = false;
+    let appliedCoupon = null;
 
-    // Map trực tiếp cấu trúc SERVICE_PRICES từ Worker B2 để không bao giờ lệch key -> /order-create luôn chuẩn 200
-    const SERVICE_PRICES_MAP = {
-      "Cày Level": {
-        "Lv 1 → 700": { price: 15000, desc: "Cày nhanh Sea 1, tặng toàn bộ Beli & vũ khí rơi ra" },
-        "Lv 700 → 1500": { price: 20000, desc: "Cày Sea 2 tốc độ cao, bảo hành 100%" },
-        "Lv 1500 → Max": { price: 25000, desc: "Lên thẳng cấp tối đa Sea 3, giữ nguyên trái & vật phẩm" },
-        "Level 1 – Max": { price: 50000, desc: "Combo trọn gói từ cấp 1 lên Max cấp" },
-        "Làm nhiệm vụ ẩn 2800–3000": { price: 35000, desc: "Hoàn thành chuỗi nhiệm vụ ẩn cấp 2800–3000" }
-      },
-      "Cày Mastery": {
-        "1 → 300 (vũ khí)": { price: 15000, desc: "Cày thông thạo vũ khí / kiếm / súng từ 1 lên 300" },
-        "1 → 600 (vũ khí)": { price: 30000, desc: "Cày thông thạo vũ khí / kiếm / súng từ 1 lên 600" },
-        "1 → 300 (cày trái)": { price: 15000, desc: "Cày thông thạo Trái Ác Quỷ từ 1 lên 300" },
-        "1 → 600 (cày trái)": { price: 35000, desc: "Cày thông thạo Trái Ác Quỷ từ 1 lên 600" }
-      },
-      "Kiếm & Vật phẩm": {
-        "Yama": { price: 25000, desc: "Hoàn thành 30 Elite Hunter & rút kiếm Yama" },
-        "Tushita": { price: 25000, desc: "Triệu hồi rip_indra & giải đố lấy kiếm Tushita" },
-        "CDK": { price: 45000, desc: "Lấy Song Kiếm Oden (Cursed Dual Katana)" },
-        "Mỏ neo": { price: 50000, desc: "Săn Terror Shark lấy Shark Anchor" },
-        "Tam bảo kiếm": { price: 55000, desc: "Săn đủ 3 thanh kiếm huyền thoại & hợp nhất TTK" },
-        "Soul Guitar": { price: 40000, desc: "Giải đố Trăng Tròn lấy Đàn Linh Hồn" },
-        "Fox Lamp": { price: 45000, desc: "Săn Kitsune Shrine lấy Đèn Cáo" },
-        "Full đảo cáo": { price: 70000, desc: "Farm trọn bộ vật phẩm & phụ kiện Đảo Cáo Kitsune" },
-        "Yoru V2": { price: 20000, desc: "Hoàn thành nhiệm vụ nâng cấp Dark Blade V2" },
-        "Yoru V3": { price: 60000, desc: "Săn đủ 2 Fist of Darkness nâng cấp Yoru V3" }
-      },
-      "Lấy Tộc V2 / V3": {
-        "Người – V2": { price: 10000, desc: "Nâng cấp Tộc Human lên V2" },
-        "Người – V3": { price: 15000, desc: "Hoàn thành nhiệm vụ nâng cấp Tộc Human V3" },
-        "Thỏ – V2": { price: 10000, desc: "Nâng cấp Tộc Mink lên V2" },
-        "Thỏ – V3": { price: 15000, desc: "Hoàn thành nhiệm vụ nâng cấp Tộc Mink V3" },
-        "Cá – V2": { price: 10000, desc: "Nâng cấp Tộc Shark lên V2" },
-        "Cá – V3": { price: 15000, desc: "Hoàn thành nhiệm vụ nâng cấp Tộc Shark V3" },
-        "Thiên Thần – V2": { price: 10000, desc: "Nâng cấp Tộc Angel lên V2" },
-        "Thiên Thần – V3": { price: 15000, desc: "Hoàn thành nhiệm vụ nâng cấp Tộc Angel V3" },
-        "Lấy Cyborg V1": { price: 40000, desc: "Săn Fist of Darkness & Core Brain mở Tộc Cyborg" },
-        "Cyborg – V2": { price: 15000, desc: "Nâng cấp Tộc Cyborg lên V2" },
-        "Cyborg – V3": { price: 20000, desc: "Hoàn thành nhiệm vụ nâng cấp Tộc Cyborg V3" },
-        "Lấy tộc Quỷ V1": { price: 35000, desc: "Săn Hellfire Torch & 100 Ectoplasm lấy Tộc Ghoul" },
-        "Quỷ – V2": { price: 15000, desc: "Nâng cấp Tộc Ghoul lên V2" },
-        "Quỷ – V3": { price: 20000, desc: "Hoàn thành nhiệm vụ nâng cấp Tộc Ghoul V3" }
-      },
-      "V4 – Gear": {
-        "Gạt cần A–Z": { price: 35000, desc: "Tìm đảo bí ẩn Mirage & gạt cần mở khóa đền V4" },
-        "1 Gear": { price: 25000, desc: "Hoàn thành 1 ải Trial & nâng 1 Gear V4" },
-        "2 Gear": { price: 45000, desc: "Hoàn thành 2 ải Trial & nâng 2 Gear V4" },
-        "3 Gear": { price: 65000, desc: "Hoàn thành 3 ải Trial & nâng 3 Gear V4" },
-        "Full Gear (tộc thường)": { price: 85000, desc: "Thức tỉnh Full Gear Tộc thường V4 (bao gồm tập luyện)" },
-        "Full Gear (tộc Cyborg)": { price: 95000, desc: "Thức tỉnh Full Gear Tộc Cyborg V4 (bao gồm tập luyện)" },
-        "Đánh Dough King": { price: 30000, desc: "Triệu hồi & tiêu diệt Dough King lấy Mirror Fractal" },
-        "Đánh Rip Indra": { price: 20000, desc: "Triệu hồi & tiêu diệt boss Rip Indra" }
-      },
-      "Raid Trái Ác Quỷ": {
-        "Thức tỉnh trái thường (Full chiêu)": { price: 25000, desc: "Gánh full ải Raid & thức tỉnh toàn bộ chiêu trái thường" },
-        "Thức tỉnh Mochi / Dough (Full chiêu)": { price: 45000, desc: "Gánh full 6 ải Raid Dough & thức tỉnh 100% chiêu" },
-        "Thức tỉnh Phoenix (Full chiêu)": { price: 45000, desc: "Gánh full ải Raid Phoenix & thức tỉnh toàn bộ chiêu" },
-        "Thức tỉnh Gravity (Full chiêu)": { price: 45000, desc: "Gánh full ải Raid Gravity & thức tỉnh toàn bộ chiêu" },
-        "Thức tỉnh Lightning (Full chiêu)": { price: 45000, desc: "Gánh full ải Raid Lightning / Rumble & thức tỉnh toàn bộ chiêu" }
-      },
-      "Nhiệm vụ – Vật phẩm": {
-        "Godhuman": { price: 45000, desc: "Mở khóa võ Godhuman" },
-        "Sanguine Art": { price: 60000, desc: "Săn Leviathan lấy tim & mở khóa võ Sanguine Art" },
-        "Kéo tim về Tiki": { price: 45000, desc: "Săn Leviathan & kéo tim về đảo Tiki Outpost" },
-        "Kéo tim về Hydra": { price: 50000, desc: "Săn Leviathan & kéo tim về đảo Hydra" },
-        "Lấy nguyệt thạch (bóng tối) / 1 cái": { price: 35000, desc: "Hoàn thành nhiệm vụ lấy 1 Nguyệt Thạch (bóng tối)" }
-      },
-      "Draco": {
-        "Draco V1": { price: 50000, desc: "Hoàn thành chuỗi nhiệm vụ mở khóa Tộc Draco V1" },
-        "Draco V2": { price: 25000, desc: "Nâng cấp Tộc Draco lên V2" },
-        "Draco V3": { price: 35000, desc: "Nâng cấp Tộc Draco lên V3" },
-        "Draco V4 Full Gear": { price: 110000, desc: "Thức tỉnh Tộc Draco V4 Full Gear" },
-        "Lấy full 8 đai": { price: 65000, desc: "Hoàn thành đủ 8 đai Dojo Belt" }
-      }
-    };
+    const $ = (id) => document.getElementById(id);
+    const fmtMoney = (n) => Number(n || 0).toLocaleString('vi-VN') + 'đ';
 
-    const CATALOG_SERVICES = Object.entries(SERVICE_PRICES_MAP).flatMap(([service, packages]) =>
-      Object.entries(packages).map(([pkg, info]) => ({
-        service,
-        package: pkg,
-        price: info.price,
-        desc: info.desc
-      }))
-    );
+    function showToast(msg) {
+      const t = $('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.add('hidden'), 3200);
+    }
 
-    /* ============================================================================
-       2. LOCALAUTH & SESSION TOKEN HMAC (AUTHORIZATION: BEARER <SESSIONTOKEN>)
-       ============================================================================ */
-    const localAuth = {
-      TOKEN_KEY: "shoplaam_session_token",
-      USER_KEY: "shoplaam_user",
-      ADMIN_KEY: "shoplaam_admin_token",
+    async function api(path, body = null, token = '') {
+      const headers = { 'Content-Type': 'application/json' };
+      if (token) headers['Authorization'] = `Bearer ${token}`;
+      const res = await fetch(API_BASE + path, {
+        method: body ? 'POST' : 'GET',
+        headers,
+        body: body ? JSON.stringify(body) : undefined
+      });
+      const data = await res.json().catch(() => ({ ok: false, error: 'Lỗi phản hồi máy chủ' }));
+      if (!res.ok || !data.ok) throw new Error(data.error || `HTTP ${res.status}`);
+      return data;
+    }
 
-      getToken() {
-        return localStorage.getItem(this.TOKEN_KEY) || "";
-      },
-      getUser() {
-        try {
-          return JSON.parse(localStorage.getItem(this.USER_KEY) || "null");
-        } catch {
-          return null;
-        }
-      },
-      setSession(sessionToken, user) {
-        if (sessionToken) localStorage.setItem(this.TOKEN_KEY, sessionToken);
-        if (user) localStorage.setItem(this.USER_KEY, JSON.stringify(user));
-        renderNavUser();
-      },
-      updateUser(patch) {
-        const cur = this.getUser() || {};
-        const next = { ...cur, ...patch };
-        localStorage.setItem(this.USER_KEY, JSON.stringify(next));
-        renderNavUser();
-      },
-      logout() {
-        localStorage.removeItem(this.TOKEN_KEY);
-        localStorage.removeItem(this.USER_KEY);
-        renderNavUser();
-        showToast("Đã đăng xuất.");
-      },
-      getAdminToken() {
-        return sessionStorage.getItem(this.ADMIN_KEY) || "";
-      },
-      setAdminToken(token) {
-        sessionStorage.setItem(this.ADMIN_KEY, token);
-      },
-      clearAdminToken() {
-        sessionStorage.removeItem(this.ADMIN_KEY);
-      }
-    };
-
-    async function hashPasswordWithSalt(password, existingSaltHex = null) {
+    // PBKDF2 SHA-256 giống Worker
+    async function hashPassword(password, salt) {
       const enc = new TextEncoder();
-      let saltBytes;
-      if (existingSaltHex) {
-        saltBytes = new Uint8Array(existingSaltHex.match(/.{1,2}/g).map((b) => parseInt(b, 16)));
-      } else {
-        saltBytes = crypto.getRandomValues(new Uint8Array(16));
-      }
-      const keyMaterial = await crypto.subtle.importKey("raw", enc.encode(password), "PBKDF2", false, ["deriveBits"]);
+      const keyMaterial = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveBits']);
       const bits = await crypto.subtle.deriveBits(
-        { name: "PBKDF2", salt: saltBytes, iterations: 100000, hash: "SHA-256" },
+        { name: 'PBKDF2', salt: enc.encode(salt), iterations: 100000, hash: 'SHA-256' },
         keyMaterial,
         256
       );
-      const toHex = (buf) => Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
-      return { salt: toHex(saltBytes), hash: toHex(bits) };
+      return Array.from(new Uint8Array(bits)).map(b => b.toString(16).padStart(2, '0')).join('');
     }
 
-    async function userFetch(path, options = {}) {
-      const token = localAuth.getToken();
-      if (!token) {
-        openAuthModal("login");
-        throw new Error("Vui lòng đăng nhập để tiếp tục.");
-      }
-
-      const headers = new Headers(options.headers || {});
-      if (options.body && !headers.has("Content-Type")) headers.set("Content-Type", "application/json");
-      headers.set("Authorization", `Bearer ${token}`);
-
-      const res = await fetch(API_BASE + path, { ...options, headers });
-      const data = await res.json().catch(() => ({}));
-
-      if (res.status === 401) {
-        localAuth.logout();
-        openAuthModal("login");
-        throw new Error(data.error || "Phiên đăng nhập hết hạn, vui lòng đăng nhập lại.");
-      }
-      if (!res.ok || data.ok === false) {
-        throw new Error(data.error || data.message || `Lỗi HTTP ${res.status}`);
-      }
-      return data;
-    }
-
-    async function adminFetch(path, options = {}) {
-      const adminToken = localAuth.getAdminToken();
-      if (!adminToken) throw new Error("Chưa nhập ADMIN_TOKEN.");
-
-      const headers = new Headers(options.headers || {});
-      if (options.body && !headers.has("Content-Type")) headers.set("Content-Type", "application/json");
-      headers.set("Authorization", `Bearer ${adminToken}`);
-
-      const res = await fetch(API_BASE + path, { ...options, headers });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok || data.ok === false) {
-        throw new Error(data.error || data.message || `Lỗi Admin HTTP ${res.status}`);
-      }
-      return data;
-    }
-
-    /* ============================================================================
-       3. LẤY PUBLIC KEY ĐỘNG TỪ GET /public-key & MÃ HÓA LAI RSA-OAEP+AES-256-GCM
-       ============================================================================ */
-    let CACHED_RSA_PUBLIC_KEY_PEM = null;
-
-    async function fetchDynamicPublicKey() {
-      const badge = document.getElementById("pubkey-status");
-      try {
-        const res = await fetch(API_BASE + "/public-key", { method: "GET" });
-        const data = await res.json();
-        const pem = data.publicKey || data.pem || data.key || "";
-        if (!pem || !pem.includes("PUBLIC KEY")) {
-          throw new Error("Response /public-key không chứa PEM hợp lệ");
-        }
-        CACHED_RSA_PUBLIC_KEY_PEM = pem;
-        if (badge) {
-          badge.className = "badge status-done";
-          badge.textContent = "RSA Public Key: Sẵn sàng";
-        }
-        return pem;
-      } catch (err) {
-        console.error("Lỗi lấy /public-key:", err);
-        if (badge) {
-          badge.className = "badge status-cancel";
-          badge.textContent = "Lỗi tải /public-key";
-        }
-        throw err;
-      }
-    }
-
-    function pemToArrayBuffer(pem) {
-      const b64 = pem
-        .replace(/-----BEGIN [^-]+-----/g, "")
-        .replace(/-----END [^-]+-----/g, "")
-        .replace(/\s+/g, "");
-      const binary = atob(b64);
-      const bytes = new Uint8Array(binary.length);
-      for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
-      return bytes.buffer;
+    function randomHex(len = 16) {
+      const arr = new Uint8Array(len);
+      crypto.getRandomValues(arr);
+      return Array.from(arr).map(b => b.toString(16).padStart(2, '0')).join('');
     }
 
     function bufToB64(buf) {
       const bytes = new Uint8Array(buf);
-      let str = "";
-      for (let i = 0; i < bytes.byteLength; i++) str += String.fromCharCode(bytes[i]);
-      return btoa(str);
+      let bin = '';
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin);
     }
 
-    async function encryptCreds(plainObj) {
-      const pem = CACHED_RSA_PUBLIC_KEY_PEM || (await fetchDynamicPublicKey());
-      const rsaPubKey = await crypto.subtle.importKey(
-        "spki",
-        pemToArrayBuffer(pem),
-        { name: "RSA-OAEP", hash: "SHA-256" },
+    function pemToBuf(pem) {
+      const b64 = String(pem || '').replace(/-----[^-]+-----/g, '').replace(/\s+/g, '');
+      const bin = atob(b64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return bytes.buffer;
+    }
+
+    // Mã hóa Hybrid RSA-OAEP + AES-256-GCM khớp decryptCredentials() của Worker
+    async function encryptCredentials(payloadObj) {
+      const { publicKey: pem } = await api('/public-key');
+      const rsaKey = await crypto.subtle.importKey(
+        'spki',
+        pemToBuf(pem),
+        { name: 'RSA-OAEP', hash: 'SHA-256' },
         false,
-        ["encrypt"]
+        ['encrypt']
       );
-
-      const aesKey = await crypto.subtle.generateKey({ name: "AES-GCM", length: 256 }, true, ["encrypt"]);
+      const aesKey = await crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, true, ['encrypt']);
       const iv = crypto.getRandomValues(new Uint8Array(12));
-
-      const encodedData = new TextEncoder().encode(JSON.stringify(plainObj));
-      const ctBuf = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, aesKey, encodedData);
-
-      const rawAesKey = await crypto.subtle.exportKey("raw", aesKey);
-      const ekBuf = await crypto.subtle.encrypt({ name: "RSA-OAEP" }, rsaPubKey, rawAesKey);
-
+      const encoded = new TextEncoder().encode(JSON.stringify(payloadObj));
+      const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, aesKey, encoded);
+      const rawAes = await crypto.subtle.exportKey('raw', aesKey);
+      const ek = await crypto.subtle.encrypt({ name: 'RSA-OAEP' }, rsaKey, rawAes);
       return {
-        alg: "RSA-OAEP+AES-256-GCM",
-        ek: bufToB64(ekBuf),
+        alg: 'RSA-OAEP+AES-256-GCM',
+        ek: bufToB64(ek),
         iv: bufToB64(iv),
-        ct: bufToB64(ctBuf),
+        ct: bufToB64(ct)
       };
     }
 
-    /* ============================================================================
-       4. UI HELPERS, TICKER & TOP 5 NẠP
-       ============================================================================ */
-    function esc(str) {
-      return String(str ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#39;");
-    }
-
-    function fmtVND(n) {
-      return Number(n || 0).toLocaleString("vi-VN") + "đ";
-    }
-
-    function showToast(msg) {
-      const t = document.getElementById("toast");
-      t.textContent = msg;
-      t.classList.add("show");
-      clearTimeout(t._timer);
-      t._timer = setTimeout(() => t.classList.remove("show"), 3500);
-    }
-
-    function switchTab(tabName) {
-      document.querySelectorAll(".section").forEach((s) => s.classList.remove("active"));
-      document.querySelectorAll(".nav-btn").forEach((b) => {
-        b.classList.toggle("active", b.dataset.tab === tabName);
+    // Tabs
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+        btn.classList.add('active');
+        $('tab-' + btn.dataset.tab).classList.remove('hidden');
+        if (btn.dataset.tab === 'deposit') loadTopDeposits();
+        if (btn.dataset.tab === 'history') loadMyOrders();
       });
-      document.getElementById("sec-" + tabName)?.classList.add("active");
+    });
 
-      if (tabName === "orders" && localAuth.getToken()) loadMyOrders();
-      if (tabName === "deposit" && localAuth.getToken()) refreshBalance();
-      if (tabName === "admin" && localAuth.getAdminToken()) {
-        loadAllAdminData().catch(() => {});
-      }
-    }
-
-    function openModal(id) { document.getElementById(id)?.classList.add("open"); }
-    function closeModal(id) { document.getElementById(id)?.classList.remove("open"); }
-
-    function renderNavUser() {
-      const area = document.getElementById("nav-user-area");
-      const user = localAuth.getUser();
-      const token = localAuth.getToken();
-
-      if (user && token) {
-        area.innerHTML = `
-          <span class="balance-pill" id="nav-balance">${fmtVND(user.balance || 0)}</span>
-          <span style="font-size:0.88rem; font-weight:600;">👤 ${esc(user.username || user.email)}</span>
-          <button class="btn btn-outline btn-sm" onclick="localAuth.logout()">Thoát</button>
-        `;
-      } else {
-        area.innerHTML = `
-          <button class="btn btn-outline btn-sm" onclick="openAuthModal('login')">Đăng nhập</button>
-          <button class="btn btn-primary btn-sm" onclick="openAuthModal('register')">Đăng ký</button>
-        `;
-      }
-    }
-
-    let activeServiceCategory = "ALL";
-
-    function renderServiceFilterChips() {
-      const cats = ["ALL", ...new Set(CATALOG_SERVICES.map((s) => s.service))];
-      const box = document.getElementById("service-filter-chips");
-      if (!box) return;
-      box.innerHTML = cats
-        .map(
-          (c) => `<button class="chip ${activeServiceCategory === c ? "active" : ""}" onclick="filterServicesByCat('${esc(c)}')">${c === "ALL" ? "Tất cả" : esc(c)}</button>`
-        )
-        .join("");
-    }
-
-    function filterServicesByCat(cat) {
-      activeServiceCategory = cat;
-      renderServiceFilterChips();
-      renderServices();
-    }
-
-    function renderServices() {
-      const wrap = document.getElementById("services-list");
-      wrap.innerHTML = CATALOG_SERVICES.map((s, idx) => ({ ...s, idx }))
-        .filter((s) => activeServiceCategory === "ALL" || s.service === activeServiceCategory)
-        .map(
-          (s) => `
-          <div class="service-card">
-            <div>
-              <span class="service-tag">${esc(s.service)}</span>
-              <h3 style="font-size:1rem; margin-bottom:6px;">${esc(s.package)}</h3>
-              <p class="muted">${esc(s.desc)}</p>
-            </div>
-            <div>
-              <div class="service-price" style="margin-bottom:10px;">${fmtVND(s.price)}</div>
-              <button class="btn btn-primary" style="width:100%;" onclick="openOrderModal(${s.idx})">Đặt Cày Ngay</button>
-            </div>
-          </div>
-        `
-        )
-        .join("");
-    }
-
-    function renderTicker(orders = []) {
-      const track = document.getElementById("recent-orders-track");
-      if (!orders.length) {
-        track.innerHTML = `<span class="ticker-item">Chào mừng bạn đến với ShopLaamCayThue!</span>`;
+    async function syncUserUI() {
+      if (!currentUser) {
+        $('userDisplay').textContent = 'Khách';
+        $('balanceDisplay').textContent = '0đ';
+        $('logoutBtn').classList.add('hidden');
+        $('authCard').classList.remove('hidden');
         return;
       }
-      const html = orders
-        .slice(0, 10)
-        .map((o) => {
-          const name = o.account || o.name || o.username || "Khách hàng";
-          const pkg = o.package || o.service || "Dịch vụ cày thuê";
-          const amtText = fmtVND(o.total ?? o.amount);
-          return `<span class="ticker-item">⚡ <strong>${esc(name)}</strong> vừa đặt <span style="color:#a78bfa;">${esc(pkg)}</span> (<b>${esc(amtText)}</b>)</span>`;
-        })
-        .join("");
-      track.innerHTML = html + html;
-    }
-
-    function renderTop5Depositors(list = []) {
-      const box = document.getElementById("top5-depositors");
-      if (!list.length) {
-        box.innerHTML = `<div class="muted">Chưa có dữ liệu nạp.</div>`;
-        return;
-      }
-      const medals = ["🥇", "🥈", "🥉", "4.", "5."];
-      box.innerHTML = list
-        .slice(0, 5)
-        .map(
-          (u, idx) => `
-          <div class="top5-row">
-            <span class="top5-rank">${medals[idx] || idx + 1}</span>
-            <span class="top5-name">${esc(u.username || u.name || "Ẩn danh")}</span>
-            <span class="top5-amount">${fmtVND(u.totalDeposited ?? u.amount ?? u.total ?? 0)}</span>
-          </div>
-        `
-        )
-        .join("");
-    }
-
-    async function loadPublicWidgets() {
+      $('userDisplay').textContent = currentUser.username;
+      $('logoutBtn').classList.remove('hidden');
+      $('authCard').classList.add('hidden');
       try {
-        const resOrders = await fetch(API_BASE + "/recent-orders").then((r) => r.json());
-        renderTicker(resOrders.orders || resOrders || []);
-      } catch (e) { console.warn("widget err:", e); }
-
-      try {
-        const resTop = await fetch(API_BASE + "/top-deposits").then((r) => r.json());
-        renderTop5Depositors(resTop.top || resTop.users || resTop || []);
-      } catch (e) { console.warn("widget err:", e); }
+        const res = await api('/balance', { account: currentUser.username });
+        currentUser.balance = res.balance;
+        localStorage.setItem('shop_user', JSON.stringify(currentUser));
+      } catch {}
+      $('balanceDisplay').textContent = fmtMoney(currentUser.balance);
     }
 
-    /* ============================================================================
-       5. ĐĂNG KÝ (/account-register - chỉ gửi { username, email, salt, hash }),
-          ĐĂNG NHẬP (/account-login), SỐ DƯ (/balance & /balance-check { total }),
-          NẠP THẺ (/card-submit), ĐẶT ĐƠN (/order-create), ĐƠN CỦA TÔI (/my-orders),
-          TICKET (/ticket-create), ĐỔI MẬT KHẨU (/account-password)
-       ============================================================================ */
-    let currentAuthMode = "login";
-
-    function openAuthModal(mode = "login") {
-      currentAuthMode = mode;
-      document.getElementById("auth-modal-title").textContent =
-        mode === "register" ? "Đăng Ký Tài Khoản Mới" : "Đăng Nhập Tài Khoản";
-      document.getElementById("auth-email-group").style.display =
-        mode === "register" ? "block" : "none";
-      document.getElementById("auth-submit-btn").textContent =
-        mode === "register" ? "Đăng Ký" : "Đăng Nhập";
-      document.getElementById("auth-switch-btn").textContent =
-        mode === "register" ? "Đã có tài khoản? Đăng nhập" : "Chưa có tài khoản? Đăng ký ngay";
-      openModal("auth-modal");
-    }
-
-    function toggleAuthMode() {
-      openAuthModal(currentAuthMode === "login" ? "register" : "login");
-    }
-
-    // Đăng nhập Google qua Firebase Auth (projectId: shoplaamcaythue) -> gửi idToken về Worker B2
-    const FIREBASE_CONFIG = {
-      apiKey: "AIzaSyBn-zOLF7sSrmQtNhGtC1LcapiE6XxKEPY",
-      authDomain: "shoplaamcaythue.firebaseapp.com",
-      projectId: "shoplaamcaythue",
-      storageBucket: "shoplaamcaythue.firebasestorage.app",
-      messagingSenderId: "190688480047",
-      appId: "1:190688480047:web:f24afbb6fb7d60be3efda",
-      measurementId: "G-7KZNFZ63V0"
+    $('modeLoginBtn').onclick = () => {
+      isRegisterMode = false;
+      $('emailWrap').classList.add('hidden');
+      $('authSubmitBtn').textContent = 'Đăng nhập';
+      $('modeLoginBtn').classList.remove('btn-sec');
+      $('modeRegBtn').classList.add('btn-sec');
+    };
+    $('modeRegBtn').onclick = () => {
+      isRegisterMode = true;
+      $('emailWrap').classList.remove('hidden');
+      $('authSubmitBtn').textContent = 'Tạo tài khoản';
+      $('modeRegBtn').classList.remove('btn-sec');
+      $('modeLoginBtn').classList.add('btn-sec');
     };
 
-    async function handleGoogleLogin() {
-      try {
-        if (!window.firebase) {
-          throw new Error("Không tải được Firebase SDK.");
-        }
-        if (!FIREBASE_CONFIG.apiKey) {
-          throw new Error("Chưa cấu hình FIREBASE_CONFIG.apiKey trong HTML (hoặc dùng Đăng nhập/Đăng ký tài khoản thường).");
-        }
-        if (!firebase.apps.length) {
-          firebase.initializeApp(FIREBASE_CONFIG);
-        }
-        const provider = new firebase.auth.GoogleAuthProvider();
-        const result = await firebase.auth().signInWithPopup(provider);
-        const idToken = await result.user.getIdToken();
-
-        const res = await fetch(API_BASE + "/account-register", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "Authorization": `Bearer ${idToken}`
-          },
-          body: JSON.stringify({
-            username: result.user.displayName || result.user.email.split("@")[0],
-            email: result.user.email,
-            provider: "google"
-          })
-        });
-        const data = await res.json();
-        if (!res.ok || data.ok === false) {
-          throw new Error(data.error || "Xác thực Google thất bại.");
-        }
-
-        localAuth.setSession(data.sessionToken, data.user || {
-          username: result.user.displayName || result.user.email,
-          email: result.user.email,
-          balance: data.balance || 0
-        });
-        closeModal("auth-modal");
-        showToast("Đăng nhập Google thành công!");
-        await refreshBalance();
-      } catch (err) {
-        alert(err.message);
-      }
-    }
-
-    async function handleLocalAuthSubmit(e) {
+    $('authForm').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const username = document.getElementById("auth-username").value.trim();
-      const password = document.getElementById("auth-password").value;
-      const email = document.getElementById("auth-email").value.trim();
-
+      const username = $('authUser').value.trim();
+      const password = $('authPass').value;
       try {
-        if (currentAuthMode === "register") {
-          // Chỉ gửi { username, email, salt, hash }, không gửi password plaintext
-          const { salt, hash } = await hashPasswordWithSalt(password);
-          const res = await fetch(API_BASE + "/account-register", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ username, email, salt, hash }),
+        if (isRegisterMode) {
+          const salt = randomHex(16);
+          const hash = await hashPassword(password, salt);
+          const res = await api('/account-register', {
+            username,
+            email: $('authEmail').value.trim(),
+            salt,
+            hash
           });
-          const data = await res.json();
-          if (!res.ok || data.ok === false) throw new Error(data.error || "Đăng ký thất bại.");
-
-          localAuth.setSession(data.sessionToken, data.user || { username, email, balance: 0 });
-          closeModal("auth-modal");
-          showToast("Đăng ký thành công!");
-          await refreshBalance();
+          currentUser = res.user;
+          showToast('Đăng ký thành công!');
         } else {
-          const res = await fetch(API_BASE + "/account-login", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ username, password }),
-          });
-          const data = await res.json();
-          if (!res.ok || data.ok === false) throw new Error(data.error || "Sai tài khoản hoặc mật khẩu.");
-
-          localAuth.setSession(data.sessionToken, data.user || { username, balance: data.balance || 0 });
-          closeModal("auth-modal");
-          showToast("Đăng nhập thành công!");
-          await refreshBalance();
+          const res = await api('/account-login', { username, password });
+          currentUser = res.user;
+          showToast('Đăng nhập thành công!');
         }
+        localStorage.setItem('shop_user', JSON.stringify(currentUser));
+        await syncUserUI();
+        loadMyOrders();
       } catch (err) {
-        alert(err.message);
+        showToast(err.message);
       }
-    }
+    });
 
-    async function refreshBalance() {
-      try {
-        const data = await userFetch("/balance", {
-          method: "POST",
-          body: JSON.stringify({}),
-        });
-        const bal = data.balance ?? data.user?.balance ?? 0;
-        localAuth.updateUser({ balance: bal });
-      } catch (err) {
-        console.warn("Lỗi /balance:", err.message);
-      }
-    }
+    $('logoutBtn').onclick = () => {
+      currentUser = null;
+      localStorage.removeItem('shop_user');
+      syncUserUI();
+      showToast('Đã đăng xuất.');
+    };
 
-    // Gửi POST /balance-check kèm { total } để Worker trả về { balance, enough } chính xác
-    async function checkBalanceWithTotal(total = 0) {
-      const banner = document.getElementById("order-balance-status");
-      try {
-        const data = await userFetch("/balance-check", {
-          method: "POST",
-          body: JSON.stringify({ total: Number(total || 0) }),
-        });
-        const bal = data.balance ?? localAuth.getUser()?.balance ?? 0;
-        localAuth.updateUser({ balance: bal });
-
-        if (total > 0 && banner) {
-          if (data.enough !== undefined ? data.enough === true : bal >= total) {
-            banner.className = "balance-check-banner ok";
-            banner.textContent = `✅ Số dư hiện tại: ${fmtVND(bal)} (Đủ thanh toán ${fmtVND(total)})`;
-          } else {
-            banner.className = "balance-check-banner low";
-            banner.textContent = `⚠️ Số dư hiện tại: ${fmtVND(bal)} — Còn thiếu ${fmtVND(total - bal)} để đặt đơn này!`;
-          }
-        } else {
-          showToast(`Số dư khả dụng: ${fmtVND(bal)}`);
-        }
-        return data;
-      } catch (err) {
-        if (banner && total > 0) {
-          banner.className = "balance-check-banner low";
-          banner.textContent = `Lỗi kiểm tra số dư: ${err.message}`;
-        } else {
-          alert("Lỗi kiểm tra số dư: " + err.message);
-        }
-        return null;
-      }
-    }
-
-    async function handleCardSubmit(e) {
-      e.preventDefault();
-      const telco = document.getElementById("card-telco").value;
-      const amount = Number(document.getElementById("card-amount").value);
-      const serial = document.getElementById("card-serial").value.trim();
-      const code = document.getElementById("card-code").value.trim();
-
-      try {
-        const data = await userFetch("/card-submit", {
-          method: "POST",
-          body: JSON.stringify({ telco, amount, serial, code }),
-        });
-        showToast(data.message || "Gửi thẻ thành công!");
-        document.getElementById("form-card-submit").reset();
-        await refreshBalance();
-      } catch (err) {
-        alert("Lỗi nạp thẻ: " + err.message);
-      }
-    }
-
-    function openOrderModal(idx) {
-      if (!localAuth.getToken()) {
-        openAuthModal("login");
-        return;
-      }
-      const item = CATALOG_SERVICES[idx];
-      if (!item) return;
-
-      document.getElementById("order-service-key").value = item.service;
-      document.getElementById("order-package-key").value = item.package;
-      document.getElementById("order-unit-price").value = item.price;
-      document.getElementById("order-display-name").value = `${item.service} - ${item.package} (${fmtVND(item.price)})`;
-      document.getElementById("order-quantity").value = 1;
-      document.getElementById("order-game-user").value = "";
-      document.getElementById("order-game-pass").value = "";
-      document.getElementById("order-note").value = "";
-      document.getElementById("order-coupon").value = "";
-
-      const { total } = recalcOrderTotal();
-      openModal("order-modal");
-      checkBalanceWithTotal(total);
-    }
-
-    let qtyCheckTimer = null;
-    function onOrderQtyChange() {
-      const { total } = recalcOrderTotal();
-      clearTimeout(qtyCheckTimer);
-      qtyCheckTimer = setTimeout(() => checkBalanceWithTotal(total), 250);
-    }
-
-    function recalcOrderTotal() {
-      const unitPrice = Number(document.getElementById("order-unit-price").value || 0);
-      const qty = Math.max(1, Number(document.getElementById("order-quantity").value || 1));
+    function calcOrderTotal() {
+      const opt = $('ordPackage').selectedOptions[0];
+      const unitPrice = Number(opt?.dataset.price || 0);
+      const qty = Math.max(1, Number($('ordQty').value || 1));
       const subtotal = unitPrice * qty;
-      const discount = 0; // Worker B2 xác thực giá từ SERVICE_PRICES + coupon
+      let discount = 0;
+      if (appliedCoupon) {
+        discount = appliedCoupon.type === 'percent'
+          ? Math.floor(subtotal * (Number(appliedCoupon.value) / 100))
+          : Number(appliedCoupon.value || 0);
+        if (discount > subtotal) discount = subtotal;
+      }
       const total = Math.max(0, subtotal - discount);
-
-      document.getElementById("sum-subtotal").textContent = fmtVND(subtotal);
-      document.getElementById("sum-discount").textContent = fmtVND(discount);
-      document.getElementById("sum-total").textContent = fmtVND(total);
-      return { subtotal, discount, total, quantity: qty };
+      $('sumSub').textContent = fmtMoney(subtotal);
+      $('sumDisc').textContent = '-' + fmtMoney(discount);
+      $('sumTotal').textContent = fmtMoney(total);
+      return { subtotal, discount, total, qty };
     }
 
-    async function handleOrderCreate(e) {
-      e.preventDefault();
-      const btn = document.getElementById("btn-submit-order");
-      btn.disabled = true;
+    $('ordPackage').onchange = calcOrderTotal;
+    $('ordQty').oninput = calcOrderTotal;
 
+    $('applyCouponBtn').onclick = async () => {
+      const code = $('couponInput').value.trim().toUpperCase();
+      if (!code) return showToast('Vui lòng nhập mã giảm giá.');
+      const { subtotal } = calcOrderTotal();
       try {
-        const user = localAuth.getUser();
-        if (!user) { localAuth.logout(); openAuthModal("login"); return; }
-        const service = document.getElementById("order-service-key").value;
-        const pkg = document.getElementById("order-package-key").value;
-        const gameUser = document.getElementById("order-game-user").value.trim();
-        const gamePass = document.getElementById("order-game-pass").value;
-        const note = document.getElementById("order-note").value.trim();
-        const coupon = document.getElementById("order-coupon").value.trim().toUpperCase();
-        const { subtotal, discount, total, quantity } = recalcOrderTotal();
-
-        // Kiểm tra số dư trước với { total }
-        const balCheck = await checkBalanceWithTotal(total);
-        if (balCheck && (balCheck.enough === false || (balCheck.enough === undefined && balCheck.balance < total))) {
-          throw new Error(`Số dư không đủ (${fmtVND(balCheck.balance)} / cần ${fmtVND(total)}). Vui lòng nạp thêm thẻ!`);
-        }
-
-        const credentials = await encryptCreds({
-          username: gameUser,
-          password: gamePass,
-          note,
-        });
-
-        const data = await userFetch("/order-create", {
-          method: "POST",
-          body: JSON.stringify({
-            service,
-            package: pkg,
-            username: user?.username || "",
-            quantity,
-            subtotal,
-            discount,
-            coupon,
-            total,
-            note,
-            credentials,
-          }),
-        });
-
-        closeModal("order-modal");
-        showToast("Đặt đơn thành công! Mã đơn: " + (data.order?.id || data.id || ""));
-        await refreshBalance();
-        switchTab("orders");
-        loadPublicWidgets();
+        const res = await api('/coupon-check', { code, total: subtotal });
+        appliedCoupon = res.coupon;
+        calcOrderTotal();
+        showToast(`Áp dụng mã ${code} thành công!`);
       } catch (err) {
-        alert("Đặt đơn thất bại: " + err.message);
-      } finally {
-        btn.disabled = false;
+        appliedCoupon = null;
+        calcOrderTotal();
+        showToast(err.message);
+      }
+    };
+
+    $('orderForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!currentUser) return showToast('Vui lòng đăng nhập trước khi đặt đơn.');
+      const { subtotal, discount, total, qty } = calcOrderTotal();
+      try {
+        showToast('Đang mã hóa thông tin và tạo đơn...');
+        const credentials = await encryptCredentials({
+          username: $('rbxUser').value.trim(),
+          password: $('rbxPass').value,
+          backup: $('rbxBackup').value.trim()
+        });
+        const res = await api('/order-create', {
+          account: currentUser.username,
+          service: $('ordService').value,
+          package: $('ordPackage').value,
+          username: $('rbxUser').value.trim(),
+          quantity: qty,
+          subtotal,
+          discount,
+          coupon: appliedCoupon ? appliedCoupon.code : '',
+          total,
+          note: $('ordNote').value.trim(),
+          credentials
+        });
+        currentUser.balance = res.balance;
+        localStorage.setItem('shop_user', JSON.stringify(currentUser));
+        $('balanceDisplay').textContent = fmtMoney(res.balance);
+        $('rbxPass').value = '';
+        appliedCoupon = null;
+        $('couponInput').value = '';
+        calcOrderTotal();
+        showToast(`Tạo đơn ${res.id} thành công!`);
+      } catch (err) {
+        showToast(err.message);
+      }
+    });
+
+    $('cardForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!currentUser) return showToast('Vui lòng đăng nhập trước khi nạp thẻ.');
+      const amount = Number($('cardAmount').value);
+      const fee = Math.round(amount * 0.2);
+      const net = amount - fee;
+      try {
+        const res = await api('/card-submit', {
+          account: currentUser.username,
+          telco: $('cardTelco').value,
+          amount,
+          fee,
+          net,
+          serial: $('cardSerial').value.trim(),
+          code: $('cardCode').value.trim()
+        });
+        $('cardForm').reset();
+        showToast(`Đã gửi thẻ (${res.id}), chờ duyệt!`);
+      } catch (err) {
+        showToast(err.message);
+      }
+    });
+
+    async function loadTopDeposits() {
+      try {
+        const res = await api('/top-deposits');
+        const rows = res.top || [];
+        $('topDepositBody').innerHTML = rows.length
+          ? rows.map((r, i) => `<tr><td>#${i + 1}</td><td>${r.name}</td><td><b>${fmtMoney(r.amount)}</b></td></tr>`).join('')
+          : '<tr><td colspan="3">Chưa có dữ liệu top nạp.</td></tr>';
+      } catch {
+        $('topDepositBody').innerHTML = '<tr><td colspan="3">Không tải được bảng xếp hạng.</td></tr>';
       }
     }
 
     async function loadMyOrders() {
-      const tbody = document.getElementById("my-orders-tbody");
+      if (!currentUser) {
+        $('myOrdersBody').innerHTML = '<tr><td colspan="5">Đăng nhập để xem đơn hàng.</td></tr>';
+        return;
+      }
       try {
-        const data = await userFetch("/my-orders", {
-          method: "POST",
-          body: JSON.stringify({}),
-        });
-        const list = data.orders || [];
-        if (!list.length) {
-          tbody.innerHTML = `<tr><td colspan="7" class="muted">Bạn chưa có đơn hàng nào.</td></tr>`;
-          return;
-        }
-        tbody.innerHTML = list
-          .map((o) => {
-            const st = String(o.status || "pending").toLowerCase();
-            return `
+        const res = await api('/my-orders', { account: currentUser.username });
+        const list = (res.orders || []).slice(0, 10);
+        $('myOrdersBody').innerHTML = list.length
+          ? list.map(o => `
               <tr>
-                <td><code>#${esc(o.id)}</code></td>
-                <td>${esc(o.service)} / <b>${esc(o.package)}</b></td>
-                <td>${esc(o.quantity || 1)}</td>
-                <td><b>${fmtVND(o.total ?? o.amount)}</b></td>
-                <td><span class="badge status-${esc(st)}">${esc(st)}</span></td>
-                <td>${esc(o.cancelReason || o.note || "-")}</td>
-                <td class="muted">${esc(o.createdAt || "")}</td>
+                <td><b>${o.id}</b></td>
+                <td>${o.service}<br><small style="color:#94a3b8">${o.package} (x${o.quantity})</small></td>
+                <td>${o.username || '-'}</td>
+                <td>${fmtMoney(o.total)}</td>
+                <td><span class="status st-${o.status}">${o.status}</span></td>
               </tr>
-            `;
-          })
-          .join("");
+            `).join('')
+          : '<tr><td colspan="5">Bạn chưa có đơn hàng nào.</td></tr>';
       } catch (err) {
-        tbody.innerHTML = `<tr><td colspan="7" class="muted">${esc(err.message)}</td></tr>`;
+        showToast(err.message);
       }
     }
 
-    async function handleTicketCreate(e) {
+    $('refreshMyOrders').onclick = loadMyOrders;
+
+    $('ticketForm').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const title = document.getElementById("ticket-title").value.trim();
-      const cat = document.getElementById("ticket-cat").value;
-      const msg = document.getElementById("ticket-msg").value.trim();
-
+      if (!currentUser) return showToast('Vui lòng đăng nhập để gửi hỗ trợ.');
       try {
-        await userFetch("/ticket-create", {
-          method: "POST",
-          body: JSON.stringify({ title, cat, msg }),
+        const res = await api('/ticket-create', {
+          account: currentUser.username,
+          cat: $('tkCat').value,
+          title: $('tkTitle').value.trim(),
+          msg: $('tkMsg').value.trim()
         });
-        showToast("Đã gửi Ticket hỗ trợ!");
-        e.target.reset();
+        $('ticketForm').reset();
+        showToast(`Đã gửi ticket ${res.id}!`);
       } catch (err) {
-        alert("Lỗi gửi ticket: " + err.message);
-      }
-    }
-
-    async function handleChangePassword(e) {
-      e.preventDefault();
-      const newPass = document.getElementById("acc-new-pass").value;
-      const confirmPass = document.getElementById("acc-confirm-pass").value;
-      if (newPass !== confirmPass) {
-        return alert("Mật khẩu nhập lại không khớp.");
-      }
-
-      try {
-        const { salt, hash } = await hashPasswordWithSalt(newPass);
-        await userFetch("/account-password", {
-          method: "POST",
-          body: JSON.stringify({ salt, hash }),
-        });
-        showToast("Đổi mật khẩu thành công!");
-        e.target.reset();
-      } catch (err) {
-        alert("Lỗi đổi mật khẩu: " + err.message);
-      }
-    }
-
-    /* ============================================================================
-       6. ADMIN DASHBOARD (WORKER B2:
-          - /admin-orders trả order.credentials = { username, password, note } đã giải mã
-          - /admin-coupons (list) & /admin-coupon-create ({ code, type, value, min, exp, max }))
-       ============================================================================ */
-    const AdminB = {
-      orders: [],
-      users: [],
-      tickets: [],
-      coupons: [],
-      hideCreds: true,
-      ticketFilter: "ALL",
-      cancelingOrderId: null,
-    };
-
-    function saveAdminTokenAndLoad() {
-      const token = document.getElementById("admin-token-input").value.trim();
-      if (!token) return alert("Vui lòng nhập ADMIN_TOKEN.");
-      localAuth.setAdminToken(token);
-      document.getElementById("admin-token-input").value = "";
-      loadAllAdminData();
-    }
-
-    function clearAdminToken() {
-      localAuth.clearAdminToken();
-      document.getElementById("admin-panel").style.display = "none";
-      showToast("Đã thoát phiên Admin.");
-    }
-
-    async function loadAllAdminData() {
-      try {
-        const [ordRes, usrRes, tktRes, cpnRes] = await Promise.all([
-          adminFetch("/admin-orders", { method: "POST", body: JSON.stringify({}) }),
-          adminFetch("/admin-users", { method: "POST", body: JSON.stringify({}) }),
-          adminFetch("/admin-tickets", { method: "POST", body: JSON.stringify({}) }),
-          adminFetch("/admin-coupons", { method: "POST", body: JSON.stringify({}) }),
-        ]);
-
-        AdminB.orders = ordRes.orders || [];
-        AdminB.users = usrRes.users || [];
-        AdminB.tickets = tktRes.tickets || [];
-        AdminB.coupons = cpnRes.coupons || [];
-
-        document.getElementById("admin-panel").style.display = "block";
-        renderAdminKPIs();
-        renderAdminOrders();
-        renderAdminUsers();
-        renderAdminTickets();
-        renderAdminCoupons();
-      } catch (err) {
-        alert("Lỗi tải Admin: " + err.message);
-      }
-    }
-
-    function renderAdminKPIs() {
-      const rev = AdminB.orders
-        .filter((o) => ["done", "processing"].includes(String(o.status).toLowerCase()))
-        .reduce((s, o) => s + Number(o.total ?? o.amount ?? 0), 0);
-      document.getElementById("kpi-revenue").textContent = fmtVND(rev);
-      document.getElementById("kpi-pending").textContent = AdminB.orders.filter((o) => String(o.status).toLowerCase() === "pending").length;
-      document.getElementById("kpi-processing").textContent = AdminB.orders.filter((o) => String(o.status).toLowerCase() === "processing").length;
-      document.getElementById("kpi-users").textContent = AdminB.users.length;
-      document.getElementById("kpi-tickets").textContent = AdminB.tickets.filter((t) => String(t.status || "open").toLowerCase() === "open").length;
-    }
-
-    function toggleAdminCredentials() {
-      AdminB.hideCreds = !AdminB.hideCreds;
-      document.getElementById("btn-toggle-creds").textContent = AdminB.hideCreds
-        ? "👁️ Hiện Credentials"
-        : "🙈 Ẩn Credentials";
-      renderAdminOrders();
-    }
-
-    function getFilteredAdminOrders() {
-      const q = (document.getElementById("ad-order-search")?.value || "").trim().toLowerCase();
-      const st = (document.getElementById("ad-order-status")?.value || "ALL").toLowerCase();
-      const sort = document.getElementById("ad-order-sort")?.value || "newest";
-
-      let list = AdminB.orders.filter((o) => {
-        const curSt = String(o.status || "pending").toLowerCase();
-        if (st !== "all" && curSt !== st) return false;
-        if (!q) return true;
-        return (
-          String(o.id || "").toLowerCase().includes(q) ||
-          String(o.username || "").toLowerCase().includes(q) ||
-          String(o.service || "").toLowerCase().includes(q) ||
-          String(o.package || "").toLowerCase().includes(q)
-        );
-      });
-
-      list.sort((a, b) => {
-        const amtA = Number(a.total ?? a.amount ?? 0);
-        const amtB = Number(b.total ?? b.amount ?? 0);
-        if (sort === "oldest") return new Date(a.createdAt || 0) - new Date(b.createdAt || 0);
-        if (sort === "amount_desc") return amtB - amtA;
-        if (sort === "amount_asc") return amtA - amtB;
-        return new Date(b.createdAt || 0) - new Date(a.createdAt || 0);
-      });
-      return list;
-    }
-
-    function renderAdminOrders() {
-      const tbody = document.getElementById("admin-orders-tbody");
-      const list = getFilteredAdminOrders();
-      if (!list.length) {
-        tbody.innerHTML = `<tr><td colspan="7" class="muted">Không có đơn hàng nào.</td></tr>`;
-        return;
-      }
-
-      tbody.innerHTML = list
-        .map((o) => {
-          const st = String(o.status || "pending").toLowerCase();
-          const c = o.credentials;
-          const isDeleted = !c || c === "[REDACTED]" || c.deleted === true;
-          const isFinal = st === "done" || st === "cancel";
-          let credHtml = "";
-
-          if (isDeleted) {
-            credHtml = `<span class="muted">[Đã xóa credentials (${esc(st)})]</span>`;
-          } else if (typeof c === "object" && c.error) {
-            credHtml = `<span style="color:#f87171; font-size:0.8rem;">⚠️ Lỗi giải mã: ${esc(c.error)}</span>`;
-          } else if (AdminB.hideCreds) {
-            credHtml = `<span class="muted">•••••••• / ••••••••</span>`;
-          } else if (typeof c === "object") {
-            credHtml = `
-              <div class="cred-box">
-                <div>TK: <code>${esc(c.username || "-")}</code></div>
-                <div>MK: <code>${esc(c.password || "-")}</code></div>
-                ${c.note ? `<div>Note/2FA: <code>${esc(c.note)}</code></div>` : ""}
-              </div>
-            `;
-          } else {
-            credHtml = `<code class="muted">${esc(String(c))}</code>`;
-          }
-
-          return `
-            <tr>
-              <td><code>#${esc(o.id)}</code><br/><span class="muted">${esc(o.createdAt || "")}</span></td>
-              <td>${esc(o.username || "-")}</td>
-              <td>${esc(o.service)} / <b>${esc(o.package)}</b> (x${esc(o.quantity || 1)})</td>
-              <td>${credHtml}</td>
-              <td><b>${fmtVND(o.total ?? o.amount)}</b></td>
-              <td>
-                <span class="badge status-${esc(st)}">${esc(st)}</span>
-                ${o.cancelReason ? `<div style="color:#f87171; font-size:0.78rem; margin-top:4px;">Lý do: ${esc(o.cancelReason)}</div>` : ""}
-              </td>
-              <td style="display:flex; gap:5px; flex-wrap:wrap;">
-                <button class="btn btn-primary btn-sm" ${isFinal ? "disabled" : ""} onclick="updateAdminOrderStatus('${esc(o.id)}', 'processing')">processing</button>
-                <button class="btn btn-success btn-sm" ${isFinal ? "disabled" : ""} onclick="updateAdminOrderStatus('${esc(o.id)}', 'done')">done</button>
-                <button class="btn btn-danger btn-sm" ${isFinal ? "disabled" : ""} onclick="openCancelModal('${esc(o.id)}')">cancel</button>
-              </td>
-            </tr>
-          `;
-        })
-        .join("");
-    }
-
-    async function updateAdminOrderStatus(id, status, cancelReason = "") {
-      try {
-        await adminFetch("/admin-order-status", {
-          method: "POST",
-          body: JSON.stringify({ id, status, cancelReason }),
-        });
-        showToast(`Đã cập nhật đơn #${id} → ${status}`);
-        await loadAllAdminData();
-      } catch (err) {
-        alert("Lỗi cập nhật trạng thái đơn: " + err.message);
-      }
-    }
-
-    function openCancelModal(id) {
-      AdminB.cancelingOrderId = id;
-      document.getElementById("ad-cancel-order-id").textContent = "#" + id;
-      document.getElementById("ad-cancel-reason").value = "";
-      openModal("ad-cancel-modal");
-    }
-
-    async function confirmCancelOrder() {
-      const id = AdminB.cancelingOrderId;
-      if (!id) return;
-      const cancelReason = document.getElementById("ad-cancel-reason").value.trim() || "Hủy bởi Admin & hoàn tiền";
-      closeModal("ad-cancel-modal");
-      await updateAdminOrderStatus(id, "cancel", cancelReason);
-    }
-
-    function exportOrdersCSV() {
-      const list = getFilteredAdminOrders();
-      if (!list.length) return alert("Không có đơn để xuất.");
-      const rows = [
-        ["ID", "Username", "Service", "Package", "Quantity", "Total", "Status", "CancelReason", "CreatedAt"],
-        ...list.map((o) => [
-          o.id,
-          o.username || "",
-          o.service || "",
-          o.package || "",
-          o.quantity || 1,
-          o.total ?? o.amount ?? 0,
-          o.status || "",
-          o.cancelReason || "",
-          o.createdAt || "",
-        ]),
-      ];
-      const csv = "\uFEFF" + rows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""').replace(/\n/g, " ")}"`).join(",")).join("\n");
-      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = `shoplaam_orders_${Date.now()}.csv`;
-      a.click();
-    }
-
-    function renderAdminUsers() {
-      const q = (document.getElementById("ad-user-search")?.value || "").trim().toLowerCase();
-      const datalist = document.getElementById("ad-users-datalist");
-      datalist.innerHTML = AdminB.users
-        .map((u) => `<option value="${esc(u.username || u.email)}">${esc(u.email || "")} (${fmtVND(u.balance)})</option>`)
-        .join("");
-
-      const filtered = AdminB.users.filter(
-        (u) =>
-          !q ||
-          String(u.username || "").toLowerCase().includes(q) ||
-          String(u.email || "").toLowerCase().includes(q)
-      );
-
-      document.getElementById("admin-users-tbody").innerHTML = filtered
-        .slice(0, 50)
-        .map(
-          (u) => `
-          <tr>
-            <td><b>${esc(u.username)}</b><br/><span class="muted">${esc(u.email || "")}</span></td>
-            <td>${fmtVND(u.balance)}</td>
-            <td>${fmtVND(u.totalDeposited)}</td>
-            <td><button class="btn btn-outline btn-sm" onclick="document.getElementById('ad-credit-user').value='${esc(u.username)}'">Chọn</button></td>
-          </tr>
-        `
-        )
-        .join("");
-    }
-
-    function setCreditPreset(val) {
-      document.getElementById("ad-credit-amount").value = val;
-    }
-
-    async function submitAdminCredit() {
-      const username = document.getElementById("ad-credit-user").value.trim();
-      const amount = Number(document.getElementById("ad-credit-amount").value);
-      const note = document.getElementById("ad-credit-note").value.trim();
-      if (!username || !amount) return alert("Nhập đủ User và số tiền.");
-
-      try {
-        const res = await adminFetch("/admin-credit", {
-          method: "POST",
-          body: JSON.stringify({ username, amount, note }),
-        });
-        showToast(`Đã cập nhật số dư cho ${username}: ${fmtVND(res.balance)}`);
-        await loadAllAdminData();
-      } catch (err) {
-        alert("Lỗi cộng tiền: " + err.message);
-      }
-    }
-
-    function setTicketFilter(status, btn) {
-      AdminB.ticketFilter = status;
-      document.querySelectorAll(".chip").forEach((c) => c.classList.remove("active"));
-      btn.classList.add("active");
-      renderAdminTickets();
-    }
-
-    function renderAdminTickets() {
-      const list = AdminB.tickets.filter((t) =>
-        AdminB.ticketFilter === "ALL" ? true : String(t.status || "open").toLowerCase() === AdminB.ticketFilter
-      );
-      const box = document.getElementById("admin-tickets-list");
-      if (!list.length) {
-        box.innerHTML = `<div class="muted">Không có ticket nào.</div>`;
-        return;
-      }
-      box.innerHTML = list
-        .map((t) => {
-          const st = String(t.status || "open").toLowerCase();
-          return `
-            <div style="background:#0d1322; border:1px solid var(--border); padding:12px; border-radius:10px; margin-bottom:10px;">
-              <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
-                <strong>#${esc(t.id)} [${esc(t.cat || "general")}] - ${esc(t.title || t.subject)}</strong>
-                <span class="badge status-${esc(st)}">${esc(st)}</span>
-              </div>
-              <p style="font-size:0.88rem; margin-bottom:6px;">${esc(t.msg || t.message)}</p>
-              <div class="muted" style="margin-bottom:8px;">User: ${esc(t.username || "")} • ${esc(t.createdAt || "")}</div>
-              ${t.reply ? `<div style="color:#34d399; font-size:0.85rem; margin-bottom:8px;">Admin: ${esc(t.reply)}</div>` : ""}
-              <div style="display:flex; gap:6px;">
-                <input type="text" id="tkt-reply-${esc(t.id)}" class="form-control" placeholder="Nhập phản hồi..." />
-                <button class="btn btn-primary btn-sm" onclick="replyAdminTicket('${esc(t.id)}')">Trả Lời</button>
-              </div>
-            </div>
-          `;
-        })
-        .join("");
-    }
-
-    async function replyAdminTicket(id) {
-      const reply = document.getElementById(`tkt-reply-${id}`).value.trim();
-      if (!reply) return alert("Vui lòng nhập nội dung trả lời.");
-      try {
-        await adminFetch("/admin-ticket-reply", {
-          method: "POST",
-          body: JSON.stringify({ id, ticketId: id, reply, status: "closed" }),
-        });
-        showToast("Đã phản hồi Ticket!");
-        await loadAllAdminData();
-      } catch (err) {
-        alert("Lỗi phản hồi ticket: " + err.message);
-      }
-    }
-
-    function renderAdminCoupons() {
-      const box = document.getElementById("admin-coupons-list");
-      if (!AdminB.coupons.length) {
-        box.textContent = "Chưa có mã giảm giá nào.";
-        return;
-      }
-      box.innerHTML = AdminB.coupons
-        .map((c) => {
-          const valText = c.type === "fixed" ? fmtVND(c.value) : `${esc(c.value ?? c.discount ?? 0)}%`;
-          return `<div>• <b>${esc(c.code)}</b>: Giảm ${valText} (Đơn tối thiểu ${fmtVND(c.min || 0)} • Còn ${esc(c.usesLeft ?? c.max ?? "∞")} lượt${c.exp ? ` • HSD: ${esc(c.exp)}` : ""})</div>`;
-        })
-        .join("");
-    }
-
-    // Gọi POST /admin-coupon-create với { code, type, value, min, exp, max }
-    async function createAdminCoupon() {
-      const code = document.getElementById("ad-coupon-code").value.trim().toUpperCase();
-      const type = document.getElementById("ad-coupon-type").value;
-      const value = Number(document.getElementById("ad-coupon-value").value);
-      const min = Number(document.getElementById("ad-coupon-min").value || 0);
-      const max = Number(document.getElementById("ad-coupon-max").value || 50);
-      const exp = document.getElementById("ad-coupon-exp").value || "";
-      if (!code || !value) return alert("Nhập mã và giá trị giảm.");
-      try {
-        await adminFetch("/admin-coupon-create", {
-          method: "POST",
-          body: JSON.stringify({ code, type, value, min, exp, max }),
-        });
-        showToast("Đã tạo mã giảm giá " + code);
-        await loadAllAdminData();
-      } catch (err) {
-        alert("Lỗi tạo coupon: " + err.message);
-      }
-    }
-
-    /* ============================================================================
-       7. KHỞI TẠO ỨNG DỤNG
-       ============================================================================ */
-    document.addEventListener("DOMContentLoaded", () => {
-      renderNavUser();
-      renderServiceFilterChips();
-      renderServices();
-      fetchDynamicPublicKey().catch(() => {});
-      loadPublicWidgets();
-      if (localAuth.getToken()) {
-        refreshBalance();
+        showToast(err.message);
       }
     });
+
+    // ADMIN
+    async function initAdmin() {
+      if (!adminToken) return;
+      try {
+        await api('/admin-check', {}, adminToken);
+        $('adminLoginCard').classList.add('hidden');
+        $('adminPanel').classList.remove('hidden');
+        await loadAdminOrders();
+      } catch {
+        adminToken = '';
+        sessionStorage.removeItem('shop_admin_token');
+      }
+    }
+
+    $('adminLoginBtn').onclick = async () => {
+      const tk = $('adminTokenInput').value.trim();
+      if (!tk) return showToast('Nhập ADMIN_TOKEN.');
+      try {
+        await api('/admin-check', {}, tk);
+        adminToken = tk;
+        sessionStorage.setItem('shop_admin_token', tk);
+        $('adminLoginCard').classList.add('hidden');
+        $('adminPanel').classList.remove('hidden');
+        showToast('Xác thực Admin thành công!');
+        loadAdminOrders();
+      } catch (err) {
+        showToast(err.message);
+      }
+    };
+
+    async function loadAdminOrders() {
+      try {
+        const res = await api('/admin-orders', {}, adminToken);
+        const orders = res.orders || [];
+        $('adminOrdersBody').innerHTML = orders.length
+          ? orders.map(o => `
+              <tr>
+                <td><b>${o.id}</b></td>
+                <td>${o.account}</td>
+                <td>${o.service}<br><small>${o.package} - ${fmtMoney(o.total)}</small></td>
+                <td>${o.credentials ? `<code class="cred">${JSON.stringify(o.credentials)}</code>` : '<span style="color:#94a3b8">Đã xóa sau hoàn tất</span>'}</td>
+                <td><span class="status st-${o.status}">${o.status}</span></td>
+                <td>
+                  <button class="btn btn-sm btn-ok" onclick="updateOrderStatus('${o.id}','done')">Done</button>
+                  <button class="btn btn-sm btn-danger" onclick="updateOrderStatus('${o.id}','cancel')">Hủy &amp; Hoàn</button>
+                </td>
+              </tr>
+            `).join('')
+          : '<tr><td colspan="6">Chưa có đơn hàng nào.</td></tr>';
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    window.updateOrderStatus = async (id, status) => {
+      try {
+        await api('/admin-order-status', { id, status }, adminToken);
+        showToast(`Đã cập nhật đơn ${id} -> ${status}`);
+        loadAdminOrders();
+      } catch (err) {
+        showToast(err.message);
+      }
+    };
+
+    $('adminReloadBtn').onclick = loadAdminOrders;
+
+    $('adminCreditForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try {
+        const res = await api('/admin-credit', {
+          username: $('crUser').value.trim(),
+          amount: Number($('crAmount').value),
+          note: $('crNote').value.trim()
+        }, adminToken);
+        $('adminCreditForm').reset();
+        showToast(`Cộng tiền xong! Số dư mới: ${fmtMoney(res.balance)}`);
+      } catch (err) {
+        showToast(err.message);
+      }
+    });
+
+    $('adminCouponForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try {
+        await api('/admin-coupon-create', {
+          code: $('cpCode').value.trim().toUpperCase(),
+          type: $('cpType').value,
+          value: Number($('cpValue').value),
+          min: Number($('cpMin').value),
+          exp: $('cpExp').value,
+          max: Number($('cpMax').value)
+        }, adminToken);
+        $('adminCouponForm').reset();
+        showToast('Đã lưu mã giảm giá!');
+      } catch (err) {
+        showToast(err.message);
+      }
+    });
+
+    // Init
+    $('emailWrap').classList.add('hidden');
+    calcOrderTotal();
+    syncUserUI();
+    initAdmin();
   </script>
 </body>
 </html>
