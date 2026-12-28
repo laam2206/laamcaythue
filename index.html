@@ -26,7 +26,7 @@
       color: var(--text);
       line-height: 1.5;
     }
-    .container { max-width: 1140px; margin: 0 auto; padding: 16px; }
+    .container { max-width: 1180px; margin: 0 auto; padding: 16px; }
     header {
       background: var(--card);
       border-bottom: 1px solid var(--border);
@@ -119,6 +119,8 @@
     .st-pending { background: rgba(245, 158, 11, 0.15); color: var(--warn); }
     .st-done { background: rgba(16, 185, 129, 0.15); color: var(--success); }
     .st-cancel { background: rgba(239, 68, 68, 0.15); color: var(--danger); }
+    .delta-plus { color: var(--success); font-weight: 700; }
+    .delta-minus { color: var(--danger); font-weight: 700; }
     .toast {
       position: fixed;
       right: 16px;
@@ -129,7 +131,7 @@
       border-radius: 10px;
       font-size: 14px;
       z-index: 50;
-      max-width: 340px;
+      max-width: 360px;
     }
     .summary-box {
       background: #090f1d;
@@ -150,6 +152,29 @@
       word-break: break-all;
       font-size: 12px;
     }
+    .top5-list { list-style: none; margin: 0; padding: 0; }
+    .top5-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      background: #090f1d;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 8px;
+    }
+    .rank {
+      display: inline-flex;
+      width: 24px;
+      height: 24px;
+      align-items: center;
+      justify-content: center;
+      border-radius: 999px;
+      background: var(--card-2);
+      font-weight: 800;
+      margin-right: 8px;
+      font-size: 12px;
+    }
   </style>
 </head>
 <body>
@@ -157,9 +182,9 @@
     <div class="container nav">
       <div class="brand">ShopLaamCayThue.cc.cd</div>
       <div class="tabs">
-        <button class="tab-btn active" data-tab="order">Đặt Đơn</button>
-        <button class="tab-btn" data-tab="deposit">Nạp Thẻ &amp; Top Nạp</button>
-        <button class="tab-btn" data-tab="history">Lịch Sử &amp; Hỗ Trợ</button>
+        <button class="tab-btn active" data-tab="order">Đặt Đơn &amp; Top 5</button>
+        <button class="tab-btn" data-tab="deposit">Nạp Thẻ</button>
+        <button class="tab-btn" data-tab="history">Lịch Sử &amp; Biến Động Số Dư</button>
         <button class="tab-btn" data-tab="admin">Quản Trị (Admin)</button>
       </div>
       <div class="user-bar">
@@ -171,30 +196,42 @@
   </header>
 
   <main class="container">
-    <!-- TAB 1: ĐẶT ĐƠN -->
+    <!-- TAB 1: ĐẶT ĐƠN & TOP 5 -->
     <section id="tab-order" class="tab-panel">
       <div class="grid">
-        <div class="card" id="authCard">
-          <h2>Tài Khoản Shop</h2>
-          <div class="row" style="margin-bottom:12px;">
-            <button type="button" class="btn btn-sm" id="modeLoginBtn">Đăng nhập</button>
-            <button type="button" class="btn btn-sm btn-sec" id="modeRegBtn">Đăng ký</button>
+        <div>
+          <div class="card" id="authCard" style="margin-bottom:16px;">
+            <h2>Tài Khoản Shop</h2>
+            <div class="row" style="margin-bottom:12px;">
+              <button type="button" class="btn btn-sm" id="modeLoginBtn">Đăng nhập</button>
+              <button type="button" class="btn btn-sm btn-sec" id="modeRegBtn">Đăng ký</button>
+            </div>
+            <form id="authForm">
+              <div class="field">
+                <label>Tên đăng nhập</label>
+                <input id="authUser" required minlength="3" placeholder="Nhập username..." />
+              </div>
+              <div class="field hidden" id="emailWrap">
+                <label>Email (tùy chọn)</label>
+                <input id="authEmail" type="email" placeholder="email@example.com" />
+              </div>
+              <div class="field">
+                <label>Mật khẩu</label>
+                <input id="authPass" type="password" required minlength="4" placeholder="••••••••" />
+              </div>
+              <button class="btn" type="submit" id="authSubmitBtn">Đăng nhập</button>
+            </form>
           </div>
-          <form id="authForm">
-            <div class="field">
-              <label>Tên đăng nhập</label>
-              <input id="authUser" required minlength="3" placeholder="Nhập username..." />
+
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+              <h2 style="margin:0;">Top 5 Người Nạp Tiền Nhiều Nhất</h2>
+              <button type="button" id="refreshTop5" class="btn btn-sm btn-sec">Làm mới</button>
             </div>
-            <div class="field" id="emailWrap" class="hidden">
-              <label>Email (tùy chọn)</label>
-              <input id="authEmail" type="email" placeholder="email@example.com" />
-            </div>
-            <div class="field">
-              <label>Mật khẩu</label>
-              <input id="authPass" type="password" required minlength="4" placeholder="••••••••" />
-            </div>
-            <button class="btn" type="submit" id="authSubmitBtn">Đăng nhập</button>
-          </form>
+            <ul class="top5-list" id="top5List">
+              <li class="top5-item">Đang tải bảng xếp hạng...</li>
+            </ul>
+          </div>
         </div>
 
         <div class="card">
@@ -267,7 +304,7 @@
       </div>
     </section>
 
-    <!-- TAB 2: NẠP THẺ & TOP NẠP -->
+    <!-- TAB 2: NẠP THẺ -->
     <section id="tab-deposit" class="tab-panel hidden">
       <div class="grid">
         <div class="card">
@@ -308,20 +345,15 @@
         </div>
 
         <div class="card">
-          <h2>Top Nạp Tháng</h2>
-          <table>
-            <thead>
-              <tr><th>#</th><th>Thành viên</th><th>Tổng nạp</th></tr>
-            </thead>
-            <tbody id="topDepositBody">
-              <tr><td colspan="3">Đang tải...</td></tr>
-            </tbody>
-          </table>
+          <h2>Lưu Ý Khi Nâng Cấp / Deploy</h2>
+          <p style="color:var(--muted);font-size:14px;margin-top:0;">
+            Số dư của khách được lưu trực tiếp ở <b>Cloudflare KV</b> (<code>USER:&lt;username&gt;</code>) và mọi lần cộng tiền, trừ tiền đặt đơn, hoàn tiền hủy đơn đều ghi vào sổ cái <code>LEDGER:&lt;username&gt;</code>. Update giao diện không làm mất tiền trong KV.
+          </p>
         </div>
       </div>
     </section>
 
-    <!-- TAB 3: LỊCH SỬ & HỖ TRỢ -->
+    <!-- TAB 3: LỊCH SỬ & BIẾN ĐỘNG SỐ DƯ -->
     <section id="tab-history" class="tab-panel hidden">
       <div class="grid">
         <div class="card">
@@ -342,8 +374,27 @@
         </div>
 
         <div class="card">
-          <h2>Gửi Ticket Hỗ Trợ</h2>
-          <form id="ticketForm">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <h2 style="margin:0;">Lịch Sử Tăng / Giảm Số Dư</h2>
+            <button type="button" id="refreshLedger" class="btn btn-sm btn-sec">Làm mới</button>
+          </div>
+          <div style="overflow:auto;">
+            <table>
+              <thead>
+                <tr><th>Biến động</th><th>Trước</th><th>Sau</th><th>Nội dung</th></tr>
+              </thead>
+              <tbody id="myLedgerBody">
+                <tr><td colspan="4">Đăng nhập để xem biến động số dư.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:16px;">
+        <h2>Gửi Ticket Hỗ Trợ</h2>
+        <form id="ticketForm">
+          <div class="row">
             <div class="field">
               <label>Danh mục</label>
               <select id="tkCat">
@@ -357,13 +408,13 @@
               <label>Tiêu đề</label>
               <input id="tkTitle" required placeholder="Tóm tắt vấn đề..." />
             </div>
-            <div class="field">
-              <label>Nội dung chi tiết</label>
-              <textarea id="tkMsg" rows="4" required placeholder="Mô tả chi tiết kèm mã đơn nếu có..."></textarea>
-            </div>
-            <button class="btn" type="submit">Gửi Yêu Cầu</button>
-          </form>
-        </div>
+          </div>
+          <div class="field">
+            <label>Nội dung chi tiết</label>
+            <textarea id="tkMsg" rows="3" required placeholder="Mô tả chi tiết kèm mã đơn nếu có..."></textarea>
+          </div>
+          <button class="btn" type="submit">Gửi Yêu Cầu</button>
+        </form>
       </div>
     </section>
 
@@ -395,7 +446,7 @@
 
         <div class="grid">
           <div class="card">
-            <h2>Cộng Tiền Thành Viên</h2>
+            <h2>Cộng Tiền Thành Viên (Tự tạo hồ sơ nếu chưa có trong KV)</h2>
             <form id="adminCreditForm">
               <div class="field">
                 <label>Username khách</label>
@@ -414,44 +465,59 @@
           </div>
 
           <div class="card">
-            <h2>Tạo / Cập Nhật Mã Giảm Giá</h2>
-            <form id="adminCouponForm">
-              <div class="row">
-                <div class="field">
-                  <label>Mã Code</label>
-                  <input id="cpCode" required placeholder="GIAM10K" />
-                </div>
-                <div class="field">
-                  <label>Loại</label>
-                  <select id="cpType">
-                    <option value="fixed">Giảm tiền (VNĐ)</option>
-                    <option value="percent">Giảm %</option>
-                  </select>
-                </div>
-              </div>
-              <div class="row">
-                <div class="field">
-                  <label>Giá trị giảm</label>
-                  <input id="cpValue" type="number" min="1" required placeholder="10000" />
-                </div>
-                <div class="field">
-                  <label>Đơn tối thiểu</label>
-                  <input id="cpMin" type="number" min="0" value="0" />
-                </div>
-              </div>
-              <div class="row">
-                <div class="field">
-                  <label>Hạn dùng (YYYY-MM-DD)</label>
-                  <input id="cpExp" type="date" />
-                </div>
-                <div class="field">
-                  <label>Giới hạn lượt (0 = vô hạn)</label>
-                  <input id="cpMax" type="number" min="0" value="0" />
-                </div>
-              </div>
-              <button class="btn" type="submit">Lưu Mã Giảm Giá</button>
-            </form>
+            <h2>Tra Cứu Biến Động Số Dư Khách</h2>
+            <div class="row" style="margin-bottom:12px;">
+              <input id="ledgerLookupUser" placeholder="Nhập username khách..." />
+              <button type="button" id="ledgerLookupBtn" class="btn btn-sec" style="max-width:120px;">Xem</button>
+            </div>
+            <div id="ledgerLookupBalance" style="margin-bottom:8px;color:#60a5fa;font-weight:700;"></div>
+            <div style="overflow:auto;max-height:240px;">
+              <table>
+                <thead><tr><th>Delta</th><th>Trước</th><th>Sau</th><th>Ghi chú</th></tr></thead>
+                <tbody id="adminLedgerBody"><tr><td colspan="4">Chưa tra cứu.</td></tr></tbody>
+              </table>
+            </div>
           </div>
+        </div>
+
+        <div class="card" style="margin-top:16px;">
+          <h2>Tạo / Cập Nhật Mã Giảm Giá</h2>
+          <form id="adminCouponForm">
+            <div class="row">
+              <div class="field">
+                <label>Mã Code</label>
+                <input id="cpCode" required placeholder="GIAM10K" />
+              </div>
+              <div class="field">
+                <label>Loại</label>
+                <select id="cpType">
+                  <option value="fixed">Giảm tiền (VNĐ)</option>
+                  <option value="percent">Giảm %</option>
+                </select>
+              </div>
+            </div>
+            <div class="row">
+              <div class="field">
+                <label>Giá trị giảm</label>
+                <input id="cpValue" type="number" min="1" required placeholder="10000" />
+              </div>
+              <div class="field">
+                <label>Đơn tối thiểu</label>
+                <input id="cpMin" type="number" min="0" value="0" />
+              </div>
+            </div>
+            <div class="row">
+              <div class="field">
+                <label>Hạn dùng (YYYY-MM-DD)</label>
+                <input id="cpExp" type="date" />
+              </div>
+              <div class="field">
+                <label>Giới hạn lượt (0 = vô hạn)</label>
+                <input id="cpMax" type="number" min="0" value="0" />
+              </div>
+            </div>
+            <button class="btn" type="submit">Lưu Mã Giảm Giá</button>
+          </form>
         </div>
       </div>
     </section>
@@ -468,13 +534,14 @@
 
     const $ = (id) => document.getElementById(id);
     const fmtMoney = (n) => Number(n || 0).toLocaleString('vi-VN') + 'đ';
+    const escapeHtml = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
 
     function showToast(msg) {
       const t = $('toast');
       t.textContent = msg;
       t.classList.remove('hidden');
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => t.classList.add('hidden'), 3200);
+      window._toastTimer = setTimeout(() => t.classList.add('hidden'), 3600);
     }
 
     async function api(path, body = null, token = '') {
@@ -490,7 +557,6 @@
       return data;
     }
 
-    // PBKDF2 SHA-256 giống Worker
     async function hashPassword(password, salt) {
       const enc = new TextEncoder();
       const keyMaterial = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveBits']);
@@ -523,7 +589,6 @@
       return bytes.buffer;
     }
 
-    // Mã hóa Hybrid RSA-OAEP + AES-256-GCM khớp decryptCredentials() của Worker
     async function encryptCredentials(payloadObj) {
       const { publicKey: pem } = await api('/public-key');
       const rsaKey = await crypto.subtle.importKey(
@@ -547,15 +612,14 @@
       };
     }
 
-    // Tabs
     document.querySelectorAll('.tab-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
         document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
         btn.classList.add('active');
         $('tab-' + btn.dataset.tab).classList.remove('hidden');
-        if (btn.dataset.tab === 'deposit') loadTopDeposits();
-        if (btn.dataset.tab === 'history') loadMyOrders();
+        if (btn.dataset.tab === 'order') loadTop5();
+        if (btn.dataset.tab === 'history') { loadMyOrders(); loadMyLedger(); }
       });
     });
 
@@ -617,6 +681,7 @@
         localStorage.setItem('shop_user', JSON.stringify(currentUser));
         await syncUserUI();
         loadMyOrders();
+        loadMyLedger();
       } catch (err) {
         showToast(err.message);
       }
@@ -628,6 +693,24 @@
       syncUserUI();
       showToast('Đã đăng xuất.');
     };
+
+    async function loadTop5() {
+      try {
+        const res = await api('/top-deposits');
+        const list = (res.top || []).slice(0, 5);
+        $('top5List').innerHTML = list.length
+          ? list.map((r, i) => `
+              <li class="top5-item">
+                <div><span class="rank">${i + 1}</span><b>${escapeHtml(r.name)}</b></div>
+                <span class="badge">${fmtMoney(r.amount)}</span>
+              </li>
+            `).join('')
+          : '<li class="top5-item">Chưa có dữ liệu nạp tiền.</li>';
+      } catch {
+        $('top5List').innerHTML = '<li class="top5-item">Không tải được Top 5.</li>';
+      }
+    }
+    $('refreshTop5').onclick = loadTop5;
 
     function calcOrderTotal() {
       const opt = $('ordPackage').selectedOptions[0];
@@ -727,18 +810,6 @@
       }
     });
 
-    async function loadTopDeposits() {
-      try {
-        const res = await api('/top-deposits');
-        const rows = res.top || [];
-        $('topDepositBody').innerHTML = rows.length
-          ? rows.map((r, i) => `<tr><td>#${i + 1}</td><td>${r.name}</td><td><b>${fmtMoney(r.amount)}</b></td></tr>`).join('')
-          : '<tr><td colspan="3">Chưa có dữ liệu top nạp.</td></tr>';
-      } catch {
-        $('topDepositBody').innerHTML = '<tr><td colspan="3">Không tải được bảng xếp hạng.</td></tr>';
-      }
-    }
-
     async function loadMyOrders() {
       if (!currentUser) {
         $('myOrdersBody').innerHTML = '<tr><td colspan="5">Đăng nhập để xem đơn hàng.</td></tr>';
@@ -750,11 +821,11 @@
         $('myOrdersBody').innerHTML = list.length
           ? list.map(o => `
               <tr>
-                <td><b>${o.id}</b></td>
-                <td>${o.service}<br><small style="color:#94a3b8">${o.package} (x${o.quantity})</small></td>
-                <td>${o.username || '-'}</td>
+                <td><b>${escapeHtml(o.id)}</b></td>
+                <td>${escapeHtml(o.service)}<br><small style="color:#94a3b8">${escapeHtml(o.package)} (x${Number(o.quantity || 1)})</small></td>
+                <td>${escapeHtml(o.username || '-')}</td>
                 <td>${fmtMoney(o.total)}</td>
-                <td><span class="status st-${o.status}">${o.status}</span></td>
+                <td><span class="status st-${escapeHtml(o.status)}">${escapeHtml(o.status)}</span></td>
               </tr>
             `).join('')
           : '<tr><td colspan="5">Bạn chưa có đơn hàng nào.</td></tr>';
@@ -763,7 +834,38 @@
       }
     }
 
+    function renderLedgerRows(rows) {
+      if (!rows || !rows.length) return '<tr><td colspan="4">Chưa có biến động số dư.</td></tr>';
+      return rows.map(r => {
+        const d = Number(r.delta || 0);
+        const cls = d >= 0 ? 'delta-plus' : 'delta-minus';
+        const sign = d >= 0 ? '+' : '';
+        return `
+          <tr>
+            <td class="${cls}">${sign}${fmtMoney(d)}</td>
+            <td>${fmtMoney(r.before)}</td>
+            <td>${fmtMoney(r.after)}</td>
+            <td>${escapeHtml(r.note || r.type || '')}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    async function loadMyLedger() {
+      if (!currentUser) {
+        $('myLedgerBody').innerHTML = '<tr><td colspan="4">Đăng nhập để xem biến động số dư.</td></tr>';
+        return;
+      }
+      try {
+        const res = await api('/my-ledger', { account: currentUser.username });
+        $('myLedgerBody').innerHTML = renderLedgerRows(res.ledger);
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
     $('refreshMyOrders').onclick = loadMyOrders;
+    $('refreshLedger').onclick = loadMyLedger;
 
     $('ticketForm').addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -782,7 +884,6 @@
       }
     });
 
-    // ADMIN
     async function initAdmin() {
       if (!adminToken) return;
       try {
@@ -819,14 +920,14 @@
         $('adminOrdersBody').innerHTML = orders.length
           ? orders.map(o => `
               <tr>
-                <td><b>${o.id}</b></td>
-                <td>${o.account}</td>
-                <td>${o.service}<br><small>${o.package} - ${fmtMoney(o.total)}</small></td>
-                <td>${o.credentials ? `<code class="cred">${JSON.stringify(o.credentials)}</code>` : '<span style="color:#94a3b8">Đã xóa sau hoàn tất</span>'}</td>
-                <td><span class="status st-${o.status}">${o.status}</span></td>
+                <td><b>${escapeHtml(o.id)}</b></td>
+                <td>${escapeHtml(o.account)}</td>
+                <td>${escapeHtml(o.service)}<br><small>${escapeHtml(o.package)} - ${fmtMoney(o.total)}</small></td>
+                <td>${o.credentials ? `<code class="cred">${escapeHtml(JSON.stringify(o.credentials))}</code>` : '<span style="color:#94a3b8">Đã xóa sau hoàn tất</span>'}</td>
+                <td><span class="status st-${escapeHtml(o.status)}">${escapeHtml(o.status)}</span>${o.refunded ? '<br><small style="color:#10b981">Đã hoàn</small>' : ''}</td>
                 <td>
-                  <button class="btn btn-sm btn-ok" onclick="updateOrderStatus('${o.id}','done')">Done</button>
-                  <button class="btn btn-sm btn-danger" onclick="updateOrderStatus('${o.id}','cancel')">Hủy &amp; Hoàn</button>
+                  <button class="btn btn-sm btn-ok" data-action="done" data-id="${escapeHtml(o.id)}">Done</button>
+                  <button class="btn btn-sm btn-danger" data-action="cancel" data-id="${escapeHtml(o.id)}">Hủy &amp; Hoàn</button>
                 </td>
               </tr>
             `).join('')
@@ -836,15 +937,24 @@
       }
     }
 
-    window.updateOrderStatus = async (id, status) => {
+    $('adminOrdersBody').addEventListener('click', async (e) => {
+      const btn = e.target.closest('button[data-action]');
+      if (!btn) return;
+      const { id, action } = btn.dataset;
       try {
-        await api('/admin-order-status', { id, status }, adminToken);
-        showToast(`Đã cập nhật đơn ${id} -> ${status}`);
+        const res = await api('/admin-order-status', { id, status: action }, adminToken);
+        if (action === 'cancel' && res.refunded > 0) {
+          showToast(`Đã hủy đơn ${id} & hoàn ${fmtMoney(res.refunded)}!`);
+        } else {
+          showToast(`Đã cập nhật đơn ${id} -> ${action}`);
+        }
         loadAdminOrders();
+        syncUserUI();
+        loadMyLedger();
       } catch (err) {
         showToast(err.message);
       }
-    };
+    });
 
     $('adminReloadBtn').onclick = loadAdminOrders;
 
@@ -858,10 +968,24 @@
         }, adminToken);
         $('adminCreditForm').reset();
         showToast(`Cộng tiền xong! Số dư mới: ${fmtMoney(res.balance)}`);
+        loadTop5();
+        syncUserUI();
       } catch (err) {
         showToast(err.message);
       }
     });
+
+    $('ledgerLookupBtn').onclick = async () => {
+      const username = $('ledgerLookupUser').value.trim();
+      if (!username) return showToast('Nhập username khách.');
+      try {
+        const res = await api('/admin-user-ledger', { username }, adminToken);
+        $('ledgerLookupBalance').textContent = `Số dư hiện tại: ${fmtMoney(res.balance)}`;
+        $('adminLedgerBody').innerHTML = renderLedgerRows(res.ledger);
+      } catch (err) {
+        showToast(err.message);
+      }
+    };
 
     $('adminCouponForm').addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -881,11 +1005,10 @@
       }
     });
 
-    // Init
-    $('emailWrap').classList.add('hidden');
     calcOrderTotal();
     syncUserUI();
     initAdmin();
+    loadTop5();
   </script>
 </body>
 </html>
