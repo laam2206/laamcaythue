@@ -1,1014 +1,2555 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ShopLaamCayThue - Dịch Vụ Cày Thuê Blox Fruits</title>
-  <style>
-    :root {
-      --bg: #0b1120;
-      --card: #111827;
-      --card-2: #1e293b;
-      --border: #273549;
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --primary: #3b82f6;
-      --primary-hover: #2563eb;
-      --success: #10b981;
-      --warn: #f59e0b;
-      --danger: #ef4444;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.5;
-    }
-    .container { max-width: 1180px; margin: 0 auto; padding: 16px; }
-    header {
-      background: var(--card);
-      border-bottom: 1px solid var(--border);
-      position: sticky;
-      top: 0;
-      z-index: 20;
-    }
-    .nav {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 12px;
-    }
-    .brand { font-size: 18px; font-weight: 800; color: #60a5fa; }
-    .tabs { display: flex; gap: 8px; flex-wrap: wrap; }
-    .tab-btn {
-      background: var(--card-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      padding: 8px 14px;
-      border-radius: 8px;
-      cursor: pointer;
-      font-weight: 600;
-    }
-    .tab-btn.active { background: var(--primary); border-color: var(--primary); }
-    .user-bar { display: flex; align-items: center; gap: 10px; font-size: 14px; }
-    .badge {
-      background: rgba(16, 185, 129, 0.15);
-      color: var(--success);
-      border: 1px solid rgba(16, 185, 129, 0.3);
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-weight: 700;
-    }
-    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
-    @media (max-width: 820px) { .grid { grid-template-columns: 1fr; } }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 18px;
-    }
-    .card h2 { margin: 0 0 14px; font-size: 17px; }
-    .field { margin-bottom: 12px; }
-    label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 5px; }
-    input, select, textarea {
-      width: 100%;
-      background: #090f1d;
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 10px 12px;
-      font-size: 14px;
-    }
-    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary); }
-    .row { display: flex; gap: 10px; }
-    .row > * { flex: 1; }
-    .btn {
-      background: var(--primary);
-      color: #fff;
-      border: none;
-      border-radius: 8px;
-      padding: 10px 16px;
-      font-weight: 700;
-      cursor: pointer;
-      width: 100%;
-    }
-    .btn:hover { background: var(--primary-hover); }
-    .btn-sm { padding: 6px 10px; font-size: 12px; width: auto; }
-    .btn-sec { background: var(--card-2); border: 1px solid var(--border); }
-    .btn-ok { background: var(--success); }
-    .btn-danger { background: var(--danger); }
-    .hidden { display: none !important; }
-    table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th, td {
-      padding: 10px 8px;
-      border-bottom: 1px solid var(--border);
-      text-align: left;
-      vertical-align: top;
-    }
-    th { color: var(--muted); font-weight: 600; }
-    .status {
-      display: inline-block;
-      padding: 2px 8px;
-      border-radius: 6px;
-      font-size: 12px;
-      font-weight: 700;
-    }
-    .st-pending { background: rgba(245, 158, 11, 0.15); color: var(--warn); }
-    .st-done { background: rgba(16, 185, 129, 0.15); color: var(--success); }
-    .st-cancel { background: rgba(239, 68, 68, 0.15); color: var(--danger); }
-    .delta-plus { color: var(--success); font-weight: 700; }
-    .delta-minus { color: var(--danger); font-weight: 700; }
-    .toast {
-      position: fixed;
-      right: 16px;
-      bottom: 16px;
-      background: #1e293b;
-      border: 1px solid var(--primary);
-      padding: 12px 16px;
-      border-radius: 10px;
-      font-size: 14px;
-      z-index: 50;
-      max-width: 360px;
-    }
-    .summary-box {
-      background: #090f1d;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px;
-      margin-bottom: 12px;
-      font-size: 14px;
-    }
-    .summary-line { display: flex; justify-content: space-between; margin: 4px 0; }
-    .total-line { font-weight: 800; color: #60a5fa; font-size: 16px; border-top: 1px solid var(--border); padding-top: 8px; margin-top: 8px; }
-    code.cred {
-      display: block;
-      background: #090f1d;
-      padding: 6px 8px;
-      border-radius: 6px;
-      white-space: pre-wrap;
-      word-break: break-all;
-      font-size: 12px;
-    }
-    .top5-list { list-style: none; margin: 0; padding: 0; }
-    .top5-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 10px 12px;
-      background: #090f1d;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      margin-bottom: 8px;
-    }
-    .rank {
-      display: inline-flex;
-      width: 24px;
-      height: 24px;
-      align-items: center;
-      justify-content: center;
-      border-radius: 999px;
-      background: var(--card-2);
-      font-weight: 800;
-      margin-right: 8px;
-      font-size: 12px;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cày thuê Blox Fruit | Shoplaamcaythue.cc.cd</title>
+<meta name="description" content="Bảng giá và đặt đơn cày thuê Blox Fruit: Beli, Level, Raid, Race V4.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="vi_VN">
+<meta property="og:title" content="Cày thuê Blox Fruit | Shoplaamcaythue.cc.cd">
+<meta property="og:description" content="Bảng giá và đặt đơn cày thuê Blox Fruit.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Cày Thuê Blox Fruit">
+<meta name="twitter:description" content="Bảng giá và đặt đơn cày thuê Blox Fruit.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script>try{if(localStorage.getItem('bb_theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}</script>
+<!-- Firebase SDK (Google Auth) -->
+<script type="module">
+  import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.0/firebase-app.js';
+  import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged }
+    from 'https://www.gstatic.com/firebasejs/10.7.0/firebase-auth.js';
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyBn-zOLF7sSrmQtNhGtC1LcapiE6XxKEPY",
+    authDomain: "shoplaamcaythue.firebaseapp.com",
+    projectId: "shoplaamcaythue",
+    storageBucket: "shoplaamcaythue.firebasestorage.app",
+    messagingSenderId: "190688480047",
+    appId: "1:190688480047:web:541273b017a0ec66e3efda",
+    measurementId: "G-FLMGLJC0JN"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  window.firebaseAuth = { auth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged };
+  window.dispatchEvent(new Event('firebase-ready'));
+</script>
+<style>
+/* ========== 0. BIẾN MÀU (SÁNG / TỐI) & RESET ========== */
+:root{
+  --bg:#f3efe7;--bg2:#ffffff;--card:#ffffff;--glass:#ffffff;--soft:#faf7f2;--soft2:#efe9df;--hover:#f3efe7;
+  --line:#ddd7cc;--input-line:#cfc7b8;--text:#1b1a17;--muted:#6b675f;--ink:#17151f;
+  --accent:#c2410c;--accent-bg:#fdf1ea;--accent-line:#e8c9b8;--green:#15803d;--purple:#c2410c;--fire:#b91c1c;
+  --note-bg:#fdf1ea;--note-text:#9a3412;--r:12px;
+  --h:'Be Vietnam Pro',system-ui,sans-serif;--b:'Be Vietnam Pro',system-ui,sans-serif;--c:'Be Vietnam Pro',system-ui,sans-serif;
+  --ease:cubic-bezier(.22,1,.36,1);--sh:0 10px 28px rgba(23,21,31,.12);
+}
+:root[data-theme="dark"]{
+  --bg:#0f0e14;--bg2:#181622;--card:#1b1926;--glass:#1b1926;--soft:#221f30;--soft2:#262336;--hover:#2a263b;
+  --line:#312d44;--input-line:#3e3954;--text:#f1eef7;--muted:#a9a3b8;--ink:#0c0b10;
+  --accent:#ff7b3d;--accent-bg:rgba(255,123,61,.16);--accent-line:rgba(255,123,61,.42);--green:#22c55e;--purple:#ff7b3d;--fire:#ef4444;
+  --note-bg:rgba(255,123,61,.12);--note-text:#ffb088;--sh:0 12px 32px rgba(0,0,0,.45);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:116px}
+body{background:var(--bg);color:var(--text);font-family:var(--b);font-size:16px;line-height:1.65;overflow-x:hidden;transition:background .25s,color .25s}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--green);outline-offset:3px}
+.wrap{max-width:1160px;margin:0 auto;padding:0 20px}
+section{padding:72px 0;position:relative}
+h2.title{font-family:var(--h);font-weight:800;letter-spacing:-.01em;font-size:clamp(1.6rem,3.5vw,2.1rem);text-align:left;margin-bottom:8px;border-left:5px solid var(--accent);padding-left:14px}
+p.sub{text-align:left;color:var(--muted);margin-bottom:32px;padding-left:19px}
+.glass,.card,.panel,.qa,.od-row,.rule-sec{background:var(--card);border:1px solid var(--line);border-radius:var(--r)}
+
+/* ========== 1. NAVBAR & THANH CHẠY TOP NẠP THÁNG ========== */
+nav{position:fixed;top:0;left:0;right:0;z-index:50;background:var(--ink);border-bottom:1px solid rgba(255,255,255,.06);transition:box-shadow .3s}
+nav.scrolled{box-shadow:0 6px 22px rgba(0,0,0,.35)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;height:62px;gap:12px}
+.logo{display:flex;align-items:center;gap:9px;font-family:var(--c);font-weight:700;font-size:1.08rem;letter-spacing:.2px;color:#fff;white-space:nowrap}
+.logo-t{color:#fff}.logo-t em{font-style:normal;color:#ff8a4c;opacity:1}
+.links{display:flex;gap:22px;font-family:var(--c);font-weight:500;white-space:nowrap}
+.links a{color:#b9b4c4;position:relative;transition:color .2s}
+.links a:hover,.links a.on{color:#fff}
+.links a::after{content:"";position:absolute;left:0;bottom:-4px;height:2px;width:100%;background:#ff8a4c;transform:scaleX(0);transform-origin:left;transition:transform .3s var(--ease)}
+.links a:hover::after,.links a.on::after{transform:scaleX(1)}
+.nav-r{display:flex;gap:10px;align-items:center}
+.theme-btn{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:8px;border:1px solid #4a4658;background:#23202e;color:#f4f1fa;font-family:var(--c);font-weight:600;font-size:.84rem;white-space:nowrap;transition:background .2s,border-color .2s,transform .2s}
+.theme-btn:hover{background:#302c40;border-color:#ff8a4c;transform:translateY(-1px)}
+@media(max-width:900px){.links{display:none}}
+
+/* Thanh chạy Top Nạp Của Tháng */
+.top-ticker{position:fixed;top:62px;left:0;right:0;z-index:45;height:40px;background:var(--bg2);border-bottom:2px solid #38bdf8;overflow:hidden;display:flex;align-items:center;box-shadow:0 4px 12px rgba(0,0,0,.06)}
+:root[data-theme="dark"] .top-ticker{background:#15131f;border-bottom-color:#0284c7}
+.ticker-label{flex:none;height:100%;display:inline-flex;align-items:center;gap:6px;padding:0 14px;background:linear-gradient(90deg,#c2410c,#ea580c);color:#fff;font-family:var(--c);font-weight:800;font-size:.82rem;letter-spacing:.3px;text-transform:uppercase;z-index:2;box-shadow:4px 0 12px rgba(0,0,0,.12);white-space:nowrap}
+.ticker-viewport{flex:1;overflow:hidden;display:flex;align-items:center}
+.ticker-track{display:flex;align-items:center;gap:34px;width:max-content;padding-left:20px;animation:tickerMove 30s linear infinite;white-space:nowrap}
+.top-ticker:hover .ticker-track{animation-play-state:paused}
+.tk-item{display:inline-flex;align-items:center;gap:8px;font-family:var(--c);font-size:.9rem;color:var(--text)}
+.tk-badge{padding:2px 9px;border-radius:4px;font-weight:700;font-size:.8rem}
+.tk-1{background:#fecaca;color:#b91c1c}
+.tk-2{background:#fde68a;color:#b45309}
+.tk-3{background:#bbf7d0;color:#15803d}
+.tk-other{background:var(--soft2);color:var(--muted)}
+:root[data-theme="dark"] .tk-1{background:rgba(239,68,68,.24);color:#fca5a5}
+:root[data-theme="dark"] .tk-2{background:rgba(245,158,11,.24);color:#fcd34d}
+:root[data-theme="dark"] .tk-3{background:rgba(34,197,94,.24);color:#86efac}
+.tk-name{font-style:italic;font-weight:700;color:#ea580c}
+:root[data-theme="dark"] .tk-name{color:#fb923c}
+.tk-amt{font-weight:700;text-decoration:underline;text-underline-offset:2px}
+@keyframes tickerMove{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+/* ========== 2. NÚT ========== */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 20px;border-radius:10px;font-family:var(--c);font-weight:600;font-size:.95rem;border:1px solid var(--text);position:relative;overflow:hidden;transition:background .2s,border-color .2s,color .2s,transform .25s var(--ease),box-shadow .25s}
+.btn:not(:disabled):hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(0,0,0,.22)}
+.btn:not(:disabled):active{transform:translateY(0) scale(.97);box-shadow:none}
+.btn-g,.btn-p{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn-g:hover,.btn-p:not(:disabled):hover{background:#9a3412;border-color:#9a3412}
+:root[data-theme="dark"] .btn-g:hover,:root[data-theme="dark"] .btn-p:not(:disabled):hover{background:#ff945e;border-color:#ff945e;color:#140c07}
+nav .btn-o{border-color:#5b566a;color:#fff}nav .btn-o:hover{background:#2a2733}
+nav .btn-g{background:#ff6a2b;border-color:#ff6a2b;color:#17151f}
+nav .btn-g:hover{background:#ff8a4c;border-color:#ff8a4c;color:#17151f}
+.btn-o{background:transparent;color:var(--text);border-color:var(--input-line)}.btn-o:hover{background:var(--hover)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.link-btn{background:none;border:0;color:var(--green);text-decoration:underline;font-family:var(--c);font-weight:600}
+.link-btn:disabled{opacity:.4;cursor:not-allowed;text-decoration:none}
+.view-top{padding-top:134px}
+
+/* ========== 3. HERO BANNER + SOCIAL BAR ========== */
+#hero{padding:118px 0 42px;background:linear-gradient(180deg,rgba(56,189,248,.12) 0%,var(--bg) 100%)}
+:root[data-theme="dark"] #hero{background:linear-gradient(180deg,rgba(14,116,144,.2) 0%,var(--bg) 100%)}
+.hero-banner{border-radius:18px;overflow:hidden;border:2px solid var(--line);box-shadow:var(--sh);background:#0c1428;position:relative;min-height:240px;display:grid;place-items:center}
+.hero-banner img{width:100%;height:auto;max-height:480px;object-fit:cover;display:block;image-rendering:-webkit-optimize-contrast}
+.hero-banner.no-img img{display:none}
+.hero-fallback{display:none;text-align:center;padding:36px 24px;color:#fff;width:100%;height:100%;background:radial-gradient(circle at 20% 25%,rgba(56,189,248,.35),transparent 42%),radial-gradient(circle at 80% 70%,rgba(245,158,11,.28),transparent 45%),linear-gradient(135deg,#071324 0%,#122544 50%,#1f152e 100%);align-content:center;justify-items:center;gap:10px}
+.hero-banner.no-img .hero-fallback{display:grid}
+.hero-fallback .hf-brand{font-family:var(--h);font-weight:800;font-size:clamp(1.6rem,4.5vw,3.1rem);letter-spacing:-.02em;color:#fff;text-shadow:0 4px 20px rgba(56,189,248,.65)}
+.hero-fallback .hf-sub{background:linear-gradient(90deg,#0ea5e9,#f59e0b);color:#fff;padding:6px 20px;border-radius:999px;font-weight:800;letter-spacing:.8px;font-size:clamp(.85rem,2vw,1.1rem)}
+.hero-fallback .hf-tag{color:#cbd5e1;font-size:.95rem;font-weight:600;letter-spacing:1.2px}
+
+.social-bar{margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 20px;display:grid;grid-template-columns:repeat(4,1fr);gap:14px;box-shadow:0 6px 20px rgba(0,0,0,.07)}
+.soc-item{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:8px 6px;border-radius:12px;transition:background .2s,transform .2s;text-align:center}
+.soc-item:hover{background:var(--hover);transform:translateY(-2px)}
+.soc-ic{width:48px;height:48px;border-radius:12px;display:grid;place-items:center;font-weight:800}
+.soc-ic svg{width:28px;height:28px}
+.soc-zalo{background:#e0f2fe;color:#0284c7}
+.soc-tiktok{background:#09090b;color:#fff}
+.soc-discord{background:#5865f2;color:#fff}
+.soc-fb{background:#1877f2;color:#fff}
+.soc-lbl{font-family:var(--c);font-weight:700;font-size:.9rem;color:var(--text)}
+@media(max-width:640px){.social-bar{grid-template-columns:repeat(2,1fr);gap:8px}.hero-banner{aspect-ratio:16/9;min-height:180px}}
+
+.hero-subgrid{margin-top:20px;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:20px;align-items:stretch}
+.hero-intro{padding:24px;display:flex;flex-direction:column;justify-content:center;gap:12px}
+.hero-intro h1{font-family:var(--h);font-weight:800;font-size:clamp(1.4rem,2.6vw,1.95rem);line-height:1.2}
+.hero-intro p{color:var(--muted);font-size:.96rem}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:4px}
+.quick{padding:20px 22px}
+.quick h3{font-size:.95rem;font-weight:700;color:var(--muted);margin-bottom:6px}
+.quick a.q{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px dashed var(--line);transition:padding-left .2s,color .2s}
+.quick a.q:hover{padding-left:6px;color:var(--accent)}
+.quick a.more{display:inline-block;margin-top:12px;color:var(--accent);font-weight:700}
+@media(max-width:820px){.hero-subgrid{grid-template-columns:1fr}}
+
+/* ========== 4. KHUNG LƯU Ý QUAN TRỌNG + VIDEO ========== */
+.imp-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:22px;align-items:stretch;margin-bottom:44px}
+.imp-card{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:var(--sh);display:flex;flex-direction:column}
+.imp-head{background:linear-gradient(90deg,#b91c1c 0%,#dc2626 55%,#ef4444 100%);color:#fff;font-family:var(--h);font-weight:800;font-size:1.2rem;padding:14px 24px;letter-spacing:.2px}
+.imp-body{padding:20px 24px 18px;display:flex;flex-direction:column;justify-content:space-between;flex:1;gap:14px}
+.imp-body ol{padding-left:20px;display:grid;gap:8px;font-size:.96rem;color:var(--text)}
+.imp-foot{font-size:.86rem;color:var(--text);padding-top:10px;border-top:1px dashed var(--line);opacity:.88}
+.imp-vid{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px;box-shadow:var(--sh);display:flex;align-items:center}
+.vid-wrap{position:relative;width:100%;height:100%;min-height:220px;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000}
+.vid-wrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+@media(max-width:860px){.imp-grid{grid-template-columns:1fr}.vid-wrap{height:auto}}
+
+/* ========== 5. PRICING CARDS, QUY TRÌNH, FAQ, LUẬT ========== */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
+.card{padding:22px 22px 24px;position:relative;display:flex;flex-direction:column;cursor:pointer;border-top:4px solid var(--c1);transition:transform .35s var(--ease),box-shadow .35s,border-color .2s}
+.card:hover{transform:translateY(-6px);box-shadow:var(--sh);border-color:var(--c1)}
+.card .ic{font-size:1.5rem;margin-bottom:6px}
+.card .ic:empty{display:none}
+.card h3{font-family:var(--c);font-size:1.1rem}
+.card p{color:var(--muted);font-size:.93rem;margin:8px 0 18px;flex:1}
+.price,.price.range{font-family:var(--h);font-size:1.25rem;font-weight:700;color:var(--c1)}
+.price small{font-family:var(--b);font-size:.8rem;color:var(--muted);font-weight:400}
+.time{color:var(--muted);font-size:.85rem;margin:4px 0 18px}
+.card.hot{--c1:var(--fire);border:2px solid var(--fire)}
+.card .btn-o{border-color:var(--c1);color:var(--c1)}.card .btn-o:hover{background:var(--c1);color:#fff}
+.card .btn-g{background:var(--c1);border-color:var(--c1);color:#fff}
+.tag{position:absolute;top:-12px;left:16px;background:var(--c1);color:#fff;font-family:var(--c);font-weight:700;font-size:.75rem;padding:3px 10px;border-radius:999px;white-space:nowrap}
+
+#process{background:var(--bg2);border-block:1px solid var(--line)}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.step{text-align:left}
+.step .dot{display:block;font-size:2.8rem;font-weight:800;line-height:1;color:var(--line);margin-bottom:6px;transition:color .3s,transform .35s var(--ease)}
+.step:hover .dot{color:var(--accent);transform:translateX(4px)}
+.step h3{font-family:var(--c);font-size:1.05rem}.step p{color:var(--muted);font-size:.88rem}
+@media(max-width:760px){.steps{grid-template-columns:1fr 1fr;row-gap:30px}}
+
+.faq{display:grid;gap:14px}
+.qa{overflow:hidden;transition:border-color .2s}
+.qa button{width:100%;background:none;border:0;text-align:left;padding:20px 24px;font-family:var(--c);font-size:1.05rem;font-weight:600;display:flex;justify-content:space-between;gap:12px}
+.qa button span{color:var(--green);transition:transform .35s var(--ease);font-size:1.4rem;line-height:1}
+.ans{display:grid;grid-template-rows:0fr;transition:grid-template-rows .4s var(--ease)}
+.ans>div{overflow:hidden;color:var(--muted);padding:0 24px}
+.qa.open{border-color:var(--green)}.qa.open .ans{grid-template-rows:1fr}.qa.open .ans>div{padding-bottom:20px}.qa.open button span{transform:rotate(45deg)}
+
+.rules-wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:14px;align-items:start}
+.rule-sec{padding:18px 20px;margin:0;transition:box-shadow .3s}
+.rule-sec:hover,.panel:hover,.ac-card:hover{box-shadow:var(--sh)}
+.rule-sec h3{font-family:var(--c);margin-bottom:10px}
+.rule-sec ul{padding-left:20px;display:grid;gap:8px;color:var(--muted)}.rule-sec li b{color:var(--text)}
+.rule-sec a,.rule-note a{color:var(--green);text-decoration:underline;word-break:break-all}
+.rule-note{grid-column:1/-1;margin:0;padding:14px 16px;border:1px dashed var(--accent-line);border-radius:14px;background:var(--note-bg);color:var(--note-text);font-weight:500}
+@media(max-width:480px){.rules-wrap{grid-template-columns:1fr}}
+
+/* ========== 6. POSTER BẢNG GIÁ ========== */
+.poster{columns:3 300px;column-gap:20px}
+.panel{break-inside:avoid;margin-bottom:20px;padding:18px;border-top:4px solid var(--c1);transition:box-shadow .3s}
+.ph{display:flex;align-items:center;gap:10px;font-family:var(--c);font-weight:700;font-size:1rem;margin-bottom:8px;color:var(--text)}
+.ph span:empty{display:none}
+.pcols{display:flex;justify-content:flex-end;gap:6px;color:var(--muted);font-family:var(--c);font-size:.8rem}.pcols b{min-width:58px;text-align:center}
+.pr{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line)}
+.pr:last-child{border-bottom:0}
+.pn{flex:1;position:relative;padding-left:16px}
+.pn::before{content:"";position:absolute;left:0;top:.65em;width:7px;height:7px;border-radius:50%;background:var(--c1)}
+.pps{display:flex;gap:6px}
+.pp{min-width:58px;padding:3px 10px;border-radius:6px;font-family:var(--c);font-weight:700;color:var(--c1);background:transparent;border:1px solid var(--c1);transition:background .2s,color .2s,transform .2s;display:inline-flex;align-items:center;justify-content:center}
+.pp:hover{background:var(--c1);color:#fff;transform:scale(1.06)}
+.pp.na{opacity:.4;cursor:default;pointer-events:none}
+.pshort{display:flex;gap:8px;margin:12px 0 4px}
+.pshort .btn{flex:1;padding:8px 10px;font-size:.88rem;border-color:var(--c1)}
+
+/* ========== 7. FOOTER & CHAT NỔI ========== */
+footer{background:var(--ink);border-top:1px solid rgba(255,255,255,.06);padding:56px 0 30px;color:#c9c4d6}
+.fgrid{display:grid;grid-template-columns:2fr 1fr 1.3fr;gap:36px}
+footer h4{font-family:var(--c);margin-bottom:12px;color:#fff}
+footer li{list-style:none;margin:6px 0;color:#b9b4c4}
+footer li a{display:inline-block;transition:color .2s,padding-left .2s var(--ease)}footer li a:hover{color:#ff8a4c;padding-left:5px}
+@media(max-width:760px){.fgrid{grid-template-columns:1fr}}
+
+.fab{position:fixed;right:20px;bottom:20px;z-index:60;display:flex;flex-direction:column;gap:10px;align-items:flex-end}
+.fab-menu{display:none;flex-direction:column;gap:8px}
+.fab.open .fab-menu{display:flex}
+.fab-menu a{padding:10px 18px;border-radius:12px;font-family:var(--c);font-weight:600;background:var(--card);border:1px solid var(--line);color:var(--text)}
+.fab-main{border-radius:999px;padding:12px 20px;border:0;background:var(--ink);color:#fff;font-family:var(--c);font-weight:600;font-size:.95rem;position:relative;box-shadow:0 8px 20px rgba(0,0,0,.28)}
+.fab-main::after{content:"";position:absolute;inset:0;border-radius:999px;border:2px solid var(--accent);animation:mRing 2.6s ease-out infinite;pointer-events:none}
+
+/* ========== 8. MODAL & FORM ========== */
+.modal{position:fixed;inset:0;z-index:100;display:none;place-items:center;padding:16px;background:rgba(15,14,20,.65)}
+.modal.show{display:grid;animation:mFade .25s both}
+.modal.show .box{animation:mPop .35s var(--ease) both}
+.box{width:100%;max-width:480px;max-height:92vh;overflow:auto;padding:28px;background:var(--card);border:1px solid var(--line);border-radius:16px}
+.box h3{font-family:var(--h);margin-bottom:16px;color:var(--text)}
+label{display:block;font-family:var(--c);font-weight:600;margin:14px 0 6px;font-size:.92rem}
+input,select,textarea{width:100%;padding:12px 14px;border-radius:10px;background:var(--bg2);border:1px solid var(--input-line);color:var(--text);font:inherit;transition:border-color .2s,outline-color .2s}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accent-line);border-color:var(--accent)}
+.err{color:var(--fire);font-size:.82rem;min-height:1em;margin-top:4px}
+.row{display:flex;gap:10px;margin-top:20px}.row .btn{flex:1;padding:12px}
+.total{margin-top:12px;font-family:var(--c);color:var(--muted)}.total b{color:var(--green);font-size:1.15rem}
+.notice{margin-top:14px;padding:10px 12px;border-radius:8px;border:1px solid var(--line);background:var(--soft);color:var(--muted);font-size:.84rem}
+.ok{text-align:center;display:none}.ok .big{font-size:3.2rem;color:var(--green)}
+.tiers{display:grid;gap:10px}
+.tier{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;padding:14px 16px;border-radius:12px;background:var(--soft);border:1px solid var(--line);text-align:left;transition:transform .2s,border-color .2s}
+.tier em{font-style:normal;font-family:var(--c);font-weight:700;color:var(--green);white-space:nowrap}
+.tier:hover{transform:translateX(4px);border-color:var(--green)}
+.tabs{display:flex;gap:6px;border-bottom:1px solid var(--line);margin-bottom:14px}
+.tab{background:none;border:0;padding:10px 18px;font-family:var(--c);font-weight:700;font-size:1.02rem;color:var(--muted);position:relative}
+.tab:hover{color:var(--text)}.tab.on{color:var(--accent)}
+.tab::after{content:"";position:absolute;left:10px;right:10px;bottom:-1px;height:3px;border-radius:3px;background:var(--accent);transform:scaleX(0);transition:transform .3s}
+.tab.on::after{transform:scaleX(1)}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.pill{padding:6px 16px;border-radius:999px;font-family:var(--c);font-weight:700;background:var(--soft);border:1px solid var(--line);color:var(--text)}
+.pill:hover,.pill.on{border-color:var(--accent);background:var(--accent-bg);color:var(--accent)}
+.cc-sum{margin-top:16px;padding:14px 16px;border-radius:12px;border:1px solid var(--line);background:var(--soft)}
+.cc-sum strong{display:block;font-family:var(--h);font-size:1.8rem;font-weight:900;color:var(--green)}
+.cline{margin-top:14px;padding:10px 12px;border-radius:10px;border:1px solid var(--green);display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.pwrow{display:flex;gap:10px;align-items:center}.pwrow input{flex:1}
+.chk{display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:.85rem;color:var(--muted)}
+.chk input{width:auto;margin-top:4px;accent-color:var(--green)}
+.cpmsg{font-size:.84rem;min-height:1.2em;margin-top:6px;color:var(--muted)}.cpmsg.ok{color:var(--green)}.cpmsg.bad{color:var(--fire)}
+.auth-sep{display:flex;align-items:center;gap:10px;margin:14px 0 10px;color:var(--muted);font-size:.8rem}
+.auth-sep::before,.auth-sep::after{content:"";flex:1;height:1px;background:var(--line)}
+
+/* ========== 9. USER MENU, NẠP THẺ, TÀI KHOẢN, ADMIN ========== */
+.usermenu{position:relative;display:flex;gap:8px;align-items:center}
+.wallet{padding:7px 14px;border-radius:10px;border:1px solid #ff6a2b;background:#fdf1ea;color:#c2410c;font-family:var(--c);font-weight:700;white-space:nowrap}
+:root[data-theme="dark"] .wallet{background:rgba(255,106,43,.16);color:#ff9b6e}
+.chip{font-family:var(--c);font-weight:600;color:var(--text);padding:7px 14px;white-space:nowrap;background:var(--card);border:1px solid var(--line);border-radius:999px;transition:border-color .2s}
+.chip:hover,.chip[aria-expanded="true"]{border-color:var(--green)}
+.chip small{color:var(--muted)}.chip.on{background:var(--text);color:var(--bg2);border-color:var(--text)}.chip.on small{color:var(--muted)}
+nav .chip{background:#23202e;border-color:#4a4658;color:#fff}
+.dropdown{position:absolute;right:0;top:calc(100% + 12px);width:230px;padding:8px;border-radius:16px;background:var(--card);border:1px solid var(--line);box-shadow:0 12px 34px rgba(0,0,0,.25)}
+.dd-item{display:flex;align-items:center;gap:12px;width:100%;padding:10px;border:0;border-radius:12px;background:none;font-family:var(--c);font-weight:600;font-size:1rem;text-align:left;color:var(--text)}
+.dd-item:hover{background:var(--hover)}
+.dd-ic{width:36px;height:36px;flex:none;border-radius:10px;display:grid;place-items:center;background:var(--soft2);color:var(--text)}
+.dd-ic svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.dd-item.danger{color:var(--fire)}.dd-item.danger .dd-ic{background:rgba(185,28,28,.14);color:var(--fire)}
+.dd-sep{height:1px;background:var(--line);margin:6px 8px}
+.dd-head{display:flex;gap:12px;align-items:center;margin-bottom:6px}
+.dd-head b{display:block;font-family:var(--c);font-size:1.1rem}.dd-head small{color:var(--muted);word-break:break-all}
+.dd-av{width:44px;height:44px;flex:none;border-radius:50%;display:grid;place-items:center;font-family:var(--c);font-weight:700;color:var(--bg2);background:var(--text)}
+.dd-empty{color:var(--muted);font-size:.86rem}
+
+.eyebrow{font-family:var(--c);font-weight:600;font-size:.88rem;color:var(--accent)}
+.cd-title{font-family:var(--h);font-size:clamp(1.8rem,5vw,2.6rem);margin:4px 0 6px}
+.cd-top{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;margin-bottom:24px}
+.cd-bal{padding:18px 22px;min-width:240px;border-color:var(--accent-line)}
+.cd-bal small{display:block;color:var(--muted)}.cd-bal strong{display:block;font-family:var(--h);font-size:1.9rem;margin:2px 0 6px}
+.cd-grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start}
+.cd-step{padding:20px;margin-bottom:16px}
+.cd-step h3,.cd-side h3,.cd-history h3{display:flex;align-items:center;gap:10px;font-family:var(--c);margin-bottom:14px}
+.num{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--accent-bg);color:var(--accent);font-size:.8rem}
+.cd-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.cd-tile{position:relative;padding:16px 12px;border-radius:8px;border:1px solid var(--line);background:var(--card);font-family:var(--c);font-size:1rem;color:var(--text)}
+.cd-tile small{display:block;color:var(--muted);font-size:.75rem;font-weight:400}
+.cd-tile:hover{border-color:var(--accent)}.cd-tile.on{border-color:var(--accent);background:var(--accent-bg)}
+.tick{display:none;position:absolute;top:8px;right:8px;width:20px;height:20px;border-radius:50%;background:var(--accent);color:#fff;font-size:.7rem;font-style:normal;place-items:center}
+.on>.tick{display:grid}
+.cd-notes{padding-left:20px;color:var(--muted);display:grid;gap:6px;font-size:.92rem}
+.cd-side{padding:20px;position:sticky;top:116px}
+.cd-side .btn-p{width:100%;margin-top:16px}
+.cd-srow{display:flex;justify-content:space-between;gap:12px;padding:6px 0;color:var(--muted)}.cd-srow b{color:var(--text);text-align:right}
+.cd-history{padding:22px;margin-top:20px}
+.ch-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:14px}
+.ch-btns{display:flex;gap:10px}.ch-btns .btn{flex:1;padding:10px}
+.ch-table{overflow-x:auto}
+.ch-row{display:grid;grid-template-columns:1.4fr 1.2fr 1fr 1fr 1fr;gap:10px;align-items:center;padding:10px 4px;border-bottom:1px dashed var(--line);min-width:600px}
+.ch-row6{grid-template-columns:1.2fr 1.1fr 1.4fr 1fr .9fr .9fr;min-width:680px}
+.ch-head{color:var(--muted);font-size:.85rem}
+.st{padding:2px 10px;border-radius:99px;font-size:.8rem;border:1px solid;width:fit-content}.st.sent{color:#b45309}
+.ch-sum{text-align:right;font-weight:600;margin-top:12px}
+.ch-pg{display:flex;gap:14px;justify-content:center;align-items:center;margin-top:10px;color:var(--muted)}
+@media(max-width:900px){.cd-grid{grid-template-columns:1fr}.cd-side{position:static}}
+
+.cd-methods{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:18px 0 20px}
+.cd-method{position:relative;display:flex;align-items:center;gap:12px;padding:14px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--text)}
+.cd-method small{display:block;color:var(--muted);font-weight:400}
+.cd-method:hover{border-color:var(--accent)}.cd-method.on{border-color:var(--accent);background:var(--accent-bg)}
+.bk-box{text-align:center;padding:34px 22px}
+.bk-ic{width:64px;height:64px;margin:0 auto 14px;border-radius:18px}.bk-ic svg{width:32px;height:32px}
+.bk-box h3{justify-content:center}
+.bk-box p{color:var(--muted);margin:0 0 18px}.bk-box p b{color:var(--green);font-family:var(--c);font-size:1.15rem}
+.bk-url{margin:16px 0 0!important;word-break:break-all}.bk-url a{color:var(--green);text-decoration:underline}
+
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.od-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px;margin-bottom:10px}
+.od-row small{display:block;color:var(--muted)}.od-r{text-align:right}.od-r .st{border:0;padding:0;display:block}
+.ac-grid{display:grid;grid-template-columns:260px minmax(0,1fr);gap:20px;align-items:start}
+.ac-side{padding:16px;position:sticky;top:116px;display:grid;gap:4px}
+.ac-lbl{font-family:var(--c);font-size:.72rem;letter-spacing:1.5px;color:var(--muted);margin:12px 6px 4px}
+.ac-item{display:block;width:100%;padding:10px 12px;border:1px solid transparent;border-radius:12px;background:none;text-align:left;font-family:var(--c);font-weight:600;color:var(--text)}
+.ac-item:hover{background:var(--hover)}.ac-item.on{background:var(--accent-bg);border-color:var(--accent);color:var(--accent)}
+.ac-item.danger{color:var(--fire);border-color:rgba(185,28,28,.4);margin-top:10px}
+.ac-hero,.ac-card{padding:20px;margin-bottom:16px}
+.ac-hero{border-color:var(--accent-line);background:var(--accent-bg)}
+.ac-hero small,.ac-fields small{display:block;color:var(--muted)}.ac-hero>strong{display:block;font-family:var(--h);font-size:2.2rem;margin:2px 0 14px}
+.ac-stats,.ac-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:14px}
+.ac-stats>div,.ac-fields>div{padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--soft)}
+.ac-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}.ac-head h3{margin:0}
+.ac-f{display:block}.ac-fields input:disabled{opacity:.75;cursor:default;background:transparent;border-color:transparent;padding-left:0}
+.ac-banner{display:flex;justify-content:space-between;gap:10px;padding:14px 16px;border:1px solid var(--accent-line);border-radius:12px;background:var(--accent-bg);margin-bottom:14px}
+.wl-ic{width:36px;height:36px;flex:none;border-radius:10px;display:grid;place-items:center;font-size:1.1rem}
+.wl-in{background:rgba(21,128,61,.16);color:var(--green)}.wl-out{background:rgba(185,28,28,.16);color:var(--fire)}
+.btn-sm{padding:8px 16px;font-size:.9rem}
+.badge-new{display:inline-block;padding:2px 8px;border-radius:999px;background:#dc2626;color:#fff;font-size:.72rem;font-weight:700;margin-left:6px}
+.cred-box{margin-top:10px;padding:12px 14px;border-radius:10px;background:var(--soft);border:1px solid var(--accent-line);display:grid;gap:6px;font-size:.9rem}
+.cred-box code{font-family:monospace;background:var(--bg2);padding:2px 6px;border-radius:4px;border:1px solid var(--line);user-select:all}
+
+/* ========== ADMIN DASHBOARD NÂNG CẤP ========== */
+.ad-kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin:16px 0 18px}
+.ad-kpi{padding:16px 18px;border-radius:14px;border:1px solid var(--line);background:var(--card);border-left:4px solid var(--accent)}
+.ad-kpi small{display:block;color:var(--muted);font-size:.82rem}
+.ad-kpi strong{display:block;font-family:var(--h);font-size:1.55rem;margin-top:4px}
+.ad-kpi span{display:block;color:var(--muted);font-size:.78rem;margin-top:2px}
+.ad-toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.ad-toolbar .ch-filters{flex:1;margin-bottom:0;min-width:260px}
+.ad-order-card{padding:18px;margin-bottom:12px;border-left:4px solid var(--line)}
+.ad-order-card.st-pending{border-left-color:#f59e0b}
+.ad-order-card.st-processing{border-left-color:#0284c7}
+.ad-order-card.st-done{border-left-color:#16a34a}
+.ad-order-card.st-cancel{border-left-color:#dc2626}
+.ad-meta{display:flex;flex-wrap:wrap;gap:8px 16px;color:var(--muted);font-size:.88rem;margin-top:8px}
+.ad-meta b{color:var(--text)}
+.ad-pill{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;font-size:.78rem;font-weight:700;border:1px solid var(--line);background:var(--soft)}
+.ad-pill.pending{color:#b45309;border-color:rgba(245,158,11,.45);background:rgba(245,158,11,.12)}
+.ad-pill.processing{color:#0369a1;border-color:rgba(2,132,199,.45);background:rgba(2,132,199,.12)}
+.ad-pill.done{color:#15803d;border-color:rgba(22,163,74,.45);background:rgba(22,163,74,.12)}
+.ad-pill.cancel{color:#b91c1c;border-color:rgba(220,38,38,.45);background:rgba(220,38,38,.12)}
+.ad-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ad-table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.ad-tbl{width:100%;border-collapse:collapse;min-width:640px;font-size:.9rem}
+.ad-tbl th,.ad-tbl td{padding:11px 14px;border-bottom:1px dashed var(--line);text-align:left;vertical-align:middle}
+.ad-tbl th{background:var(--soft);color:var(--muted);font-size:.82rem;font-weight:700}
+.ad-tbl tr:last-child td{border-bottom:0}
+.ad-cred-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px;margin-top:10px}
+.ad-cred-item{padding:9px 12px;border-radius:8px;background:var(--soft);border:1px solid var(--accent-line);display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ad-cred-item code{font-family:monospace;background:var(--bg2);padding:2px 6px;border-radius:4px;border:1px solid var(--line);user-select:all;word-break:break-all}
+
+@media(max-width:900px){.ac-grid{grid-template-columns:1fr}.ac-side{position:static}}
+
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:120;width:min(460px,calc(100vw - 32px));padding:16px 18px;border-radius:var(--r);background:var(--card);border:1px solid var(--green);box-shadow:0 12px 34px rgba(0,0,0,.28)}
+.toast p{color:var(--muted);font-size:.85rem;margin:6px 0 4px}
+.toast-id b{color:var(--green);font-family:var(--c);font-size:1.1rem;word-break:break-all}
+.toast-btns{display:flex;gap:18px}
+
+#bar{display:block;position:fixed;top:0;left:0;right:0;height:3px;z-index:70;background:#ff6a2b;transform-origin:left;transform:scaleX(0)}
+.rev{opacity:0;transform:translateY(24px);transition:opacity .65s,transform .65s}.rev.in{opacity:1;transform:none}
+.view-in{animation:mView .45s var(--ease) both}
+[hidden]{display:none!important}
+@media(max-width:560px){
+  nav .wrap{padding:0 10px}
+  .logo{font-size:.82rem}
+  .nav-r{gap:5px}
+  .theme-btn{padding:6px 7px;font-size:.75rem}
+  nav .btn{padding:6px 9px!important;font-size:.76rem!important;white-space:nowrap}
+  .wallet{padding:5px 8px;font-size:.75rem}
+  .chip{max-width:92px;padding:6px 9px;font-size:.78rem;overflow:hidden;text-overflow:ellipsis}
+  .ticker-label{padding:0 9px;font-size:.74rem}
+  section{padding:54px 0}
+}
+@keyframes mFade{from{opacity:0}}
+@keyframes mPop{from{opacity:0;transform:translateY(12px) scale(.96)}}
+@keyframes mView{from{opacity:0;transform:translateY(16px)}}
+@keyframes mRing{0%{transform:scale(.85);opacity:.55}100%{transform:scale(1.7);opacity:0}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}.rev{opacity:1!important;transform:none!important}#bar{display:none}}
+</style>
 </head>
 <body>
-  <header>
-    <div class="container nav">
-      <div class="brand">ShopLaamCayThue.cc.cd</div>
-      <div class="tabs">
-        <button class="tab-btn active" data-tab="order">Đặt Đơn &amp; Top 5</button>
-        <button class="tab-btn" data-tab="deposit">Nạp Thẻ</button>
-        <button class="tab-btn" data-tab="history">Lịch Sử &amp; Biến Động Số Dư</button>
-        <button class="tab-btn" data-tab="admin">Quản Trị (Admin)</button>
+<div id="bar" aria-hidden="true"></div>
+
+<!-- ========== NAVBAR ========== -->
+<nav>
+  <div class="wrap">
+    <a href="#hero" class="logo" aria-label="Shoplaamcaythue.cc.cd"><span class="logo-t">Shoplaamcaythue<em>.cc.cd</em></span></a>
+    <div class="links"><a href="#pricing">Dịch vụ</a><a href="#process">Quy trình</a><a href="#bang-gia">Bảng giá</a><a href="#faq">Hỏi đáp</a><a href="#luat">Luật cày thuê</a></div>
+    <div class="nav-r">
+      <button type="button" class="theme-btn" id="themeBtn" aria-label="Đổi giao diện sáng hoặc tối" title="Đổi giao diện sáng / tối">🌙 Tối</button>
+      <div class="usermenu" id="userMenu" hidden>
+        <button type="button" class="wallet" id="walletBtn" aria-label="Nạp thẻ cào"><span id="walletAmt">0 đ</span></button>
+        <button type="button" class="chip" id="navUser" aria-haspopup="menu" aria-expanded="false" aria-controls="ddMenu"></button>
+        <div class="dropdown" id="ddMenu" role="menu" hidden>
+          <button type="button" class="dd-item" id="dd-profile" role="menuitem"><span class="dd-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></span>Hồ sơ</button>
+          <button type="button" class="dd-item" id="dd-card" role="menuitem"><span class="dd-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/></svg></span>Nạp thẻ cào</button>
+          <button type="button" class="dd-item" id="dd-bank" role="menuitem"><span class="dd-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10l9-6 9 6"/><path d="M5 10v8M9 10v8M15 10v8M19 10v8"/><path d="M3 20h18"/></svg></span>Nạp ngân hàng</button>
+          <div class="dd-sep"></div>
+          <button type="button" class="dd-item danger" id="dd-logout" role="menuitem"><span class="dd-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg></span>Đăng xuất</button>
+        </div>
       </div>
-      <div class="user-bar">
-        <span id="userDisplay">Khách</span>
-        <span id="balanceDisplay" class="badge">0đ</span>
-        <button id="logoutBtn" class="btn btn-sm btn-sec hidden">Đăng xuất</button>
+      <button class="btn btn-o" id="navAdmin" hidden style="padding:8px 16px;font-size:.9rem">Quản trị</button>
+      <button class="btn btn-o" id="navAuth" style="padding:8px 16px;font-size:.9rem">Đăng nhập</button>
+      <button class="btn btn-g" style="padding:8px 16px;font-size:.9rem" data-order>Đặt ngay</button>
+    </div>
+  </div>
+</nav>
+
+<!-- ========== THANH CHẠY TOP NẠP CỦA THÁNG (TOP 5 NGƯỜI ĐỨNG ĐẦU) ========== -->
+<div class="top-ticker" aria-label="Bảng xếp hạng Top nạp của tháng">
+  <div class="ticker-label" id="tickerLabel">🏆 TOP NẠP THÁNG</div>
+  <div class="ticker-viewport">
+    <div class="ticker-track" id="tickerTrack"></div>
+  </div>
+</div>
+
+<noscript><style>.rev{opacity:1!important;transform:none!important}.noscript{padding:14px;text-align:center;background:#b91c1c;color:#fff;position:fixed;top:102px;left:0;right:0;z-index:49}</style><div class="noscript">Trang cần bật JavaScript để xem bảng giá và đặt đơn. Vui lòng bật JavaScript hoặc liên hệ trực tiếp qua Zalo/Discord.</div></noscript>
+
+<main>
+<div id="view-home">
+<!-- ========== HERO BANNER + SOCIAL BAR ========== -->
+<section id="hero">
+  <div class="wrap">
+    <div class="hero-banner" id="heroBanner">
+      <img id="heroBannerImg" alt="Shoplaamcaythue.cc.cd - Cày thuê Blox Fruits nhanh chóng, uy tín, chất lượng">
+      <div class="hero-fallback">
+        <div class="hf-brand">Shoplaamcaythue.cc.cd</div>
+        <div class="hf-sub">CÀY THUÊ BLOX FRUITS</div>
+        <div class="hf-tag">NHANH CHÓNG - UY TÍN - CHẤT LƯỢNG</div>
       </div>
     </div>
-  </header>
 
-  <main class="container">
-    <!-- TAB 1: ĐẶT ĐƠN & TOP 5 -->
-    <section id="tab-order" class="tab-panel">
-      <div class="grid">
-        <div>
-          <div class="card" id="authCard" style="margin-bottom:16px;">
-            <h2>Tài Khoản Shop</h2>
-            <div class="row" style="margin-bottom:12px;">
-              <button type="button" class="btn btn-sm" id="modeLoginBtn">Đăng nhập</button>
-              <button type="button" class="btn btn-sm btn-sec" id="modeRegBtn">Đăng ký</button>
-            </div>
-            <form id="authForm">
-              <div class="field">
-                <label>Tên đăng nhập</label>
-                <input id="authUser" required minlength="3" placeholder="Nhập username..." />
-              </div>
-              <div class="field hidden" id="emailWrap">
-                <label>Email (tùy chọn)</label>
-                <input id="authEmail" type="email" placeholder="email@example.com" />
-              </div>
-              <div class="field">
-                <label>Mật khẩu</label>
-                <input id="authPass" type="password" required minlength="4" placeholder="••••••••" />
-              </div>
-              <button class="btn" type="submit" id="authSubmitBtn">Đăng nhập</button>
-            </form>
-          </div>
+    <div class="social-bar" id="socialBar"></div>
 
-          <div class="card">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-              <h2 style="margin:0;">Top 5 Người Nạp Tiền Nhiều Nhất</h2>
-              <button type="button" id="refreshTop5" class="btn btn-sm btn-sec">Làm mới</button>
-            </div>
-            <ul class="top5-list" id="top5List">
-              <li class="top5-item">Đang tải bảng xếp hạng...</li>
-            </ul>
-          </div>
-        </div>
+    <div class="hero-subgrid">
+      <div class="hero-intro glass">
+        <p class="eyebrow">Dịch vụ cày thuê Blox Fruit</p>
+        <h1>Cày Beli, Level, Raid và Race V4 cho tài khoản của bạn</h1>
+        <p>Xem bảng giá trước, chọn đúng gói rồi đặt đơn. Shop nhận cày từ 7h00 đến 23h00 mỗi ngày. Hãy đọc mục luật cày thuê trước khi giao tài khoản.</p>
+        <div class="cta"><button class="btn btn-g" data-order>Đặt đơn</button><a class="btn btn-o" href="#bang-gia">Xem bảng giá</a></div>
+      </div>
+      <div class="quick glass"><h3>Giá một số dịch vụ</h3><div id="quick"></div><a class="more" href="#bang-gia">Xem toàn bộ bảng giá →</a></div>
+    </div>
+  </div>
+</section>
 
-        <div class="card">
-          <h2>Tạo Đơn Cày Thuê (Mã hóa RSA-OAEP + AES-GCM)</h2>
-          <form id="orderForm">
-            <div class="row">
-              <div class="field">
-                <label>Dịch vụ</label>
-                <select id="ordService">
-                  <option value="Cày Level Blox Fruits">Cày Level Blox Fruits</option>
-                  <option value="Up Tộc V4 Full Gear">Up Tộc V4 Full Gear</option>
-                  <option value="Lấy Song Kiếm / CDK">Lấy Song Kiếm / CDK</option>
-                  <option value="Săn Leviathan / Tim">Săn Leviathan / Tim</option>
-                </select>
-              </div>
-              <div class="field">
-                <label>Gói cày</label>
-                <select id="ordPackage">
-                  <option value="Gói Cơ Bản" data-price="20000">Gói Cơ Bản - 20.000đ</option>
-                  <option value="Gói Nhanh" data-price="50000">Gói Nhanh - 50.000đ</option>
-                  <option value="Gói VIP Trọn Gói" data-price="100000">Gói VIP Trọn Gói - 100.000đ</option>
-                </select>
-              </div>
-            </div>
+<!-- ========== DỊCH VỤ ========== -->
+<section id="pricing">
+  <div class="wrap">
+    <h2 class="title rev">Dịch vụ</h2>
+    <p class="sub rev">Những dịch vụ được đặt nhiều nhất. Bấm vào thẻ để xem từng gói và giá.</p>
+    <div class="cards" id="cards"></div>
+    <div class="rev" style="text-align:center;margin-top:36px"><a class="btn btn-o" href="#bang-gia">Xem bảng giá chi tiết</a></div>
+  </div>
+</section>
 
-            <div class="row">
-              <div class="field">
-                <label>Tài khoản Roblox</label>
-                <input id="rbxUser" required placeholder="Username Roblox" />
-              </div>
-              <div class="field">
-                <label>Mật khẩu Roblox (được mã hóa trước khi gửi)</label>
-                <input id="rbxPass" type="password" required placeholder="Password Roblox" />
-              </div>
-            </div>
+<!-- ========== QUY TRÌNH ========== -->
+<section id="process">
+  <div class="wrap">
+    <h2 class="title rev">Cách đặt đơn</h2>
+    <p class="sub rev">Bốn bước từ chọn gói đến nhận kết quả.</p>
+    <div class="steps rev">
+      <div class="step"><div class="dot">1</div><h3>Chọn dịch vụ</h3><p>Chọn gói cày phù hợp.</p></div>
+      <div class="step"><div class="dot">2</div><h3>Điền thông tin</h3><p>Nhập username và ghi chú.</p></div>
+      <div class="step"><div class="dot">3</div><h3>Thanh toán</h3><p>Nạp thẻ cào, hoặc liên hệ Zalo nếu muốn nạp bằng ngân hàng.</p></div>
+      <div class="step"><div class="dot">4</div><h3>Nhận kết quả</h3><p>Shop báo khi hoàn thành.</p></div>
+    </div>
+  </div>
+</section>
 
-            <div class="row">
-              <div class="field">
-                <label>Mã Backup / 2FA (nếu có)</label>
-                <input id="rbxBackup" placeholder="Mã dự phòng..." />
-              </div>
-              <div class="field">
-                <label>Số lượng</label>
-                <input id="ordQty" type="number" min="1" value="1" />
-              </div>
-            </div>
+<!-- ========== FAQ ========== -->
+<section id="faq">
+  <div class="wrap">
+    <h2 class="title rev">Câu hỏi thường gặp</h2>
+    <p class="sub rev">Chưa thấy câu trả lời? Nhắn Zalo hoặc Discord cho chúng tôi.</p>
+    <div class="faq rev" id="faqList"></div>
+  </div>
+</section>
 
-            <div class="field">
-              <label>Mã giảm giá</label>
-              <div class="row">
-                <input id="couponInput" placeholder="Nhập mã coupon..." />
-                <button type="button" id="applyCouponBtn" class="btn btn-sec" style="max-width:130px;">Áp dụng</button>
-              </div>
-            </div>
+<!-- ========== LUẬT CÀY THUÊ ========== -->
+<section id="luat"><div class="wrap"><h2 class="title rev">Luật khi cày thuê</h2><p class="sub rev">Vui lòng đọc kỹ trước khi giao tài khoản.</p><div class="rules-wrap rev" id="rules-list"></div></div></section>
+</div>
 
-            <div class="field">
-              <label>Ghi chú cho người cày</label>
-              <input id="ordNote" placeholder="Ví dụ: Đang ở Sea 3, không dùng trái..." />
-            </div>
-
-            <div class="summary-box">
-              <div class="summary-line"><span>Tạm tính:</span><span id="sumSub">20.000đ</span></div>
-              <div class="summary-line"><span>Giảm giá:</span><span id="sumDisc">0đ</span></div>
-              <div class="summary-line total-line"><span>Thanh toán:</span><span id="sumTotal">20.000đ</span></div>
-            </div>
-
-            <button class="btn" type="submit">Thanh Toán &amp; Tạo Đơn</button>
-          </form>
+<!-- ========== VIEW BẢNG GIÁ (#bang-gia) ========== -->
+<div id="view-price" hidden>
+<section id="bang-gia-view" class="view-top">
+  <div class="wrap">
+    <div class="imp-grid rev" aria-label="Lưu ý quan trọng và video hướng dẫn">
+      <div class="imp-card">
+        <div class="imp-head">Lưu ý quan trọng</div>
+        <div class="imp-body">
+          <ol>
+            <li><b>BẮT BUỘC CÓ MÃ DỰ PHÒNG (BACKUP CODE) HOẶC 2FA.</b></li>
+            <li>Không đăng nhập vào tài khoản trong lúc shop đang xử lý đơn.</li>
+            <li><b>KHÔNG ĐỔI MẬT KHẨU</b> khi shop đang xử lý đơn.</li>
+            <li>Vui lòng chờ shop hoàn thành đơn.</li>
+            <li>Có vấn đề hãy liên hệ shop để được hỗ trợ.</li>
+          </ol>
+          <p class="imp-foot">Thời gian hoàn thành: Đơn thông thường: 24–72h · Đặt đơn đồng nghĩa với việc bạn đã đọc và đồng ý với quy định trên.</p>
         </div>
       </div>
-    </section>
-
-    <!-- TAB 2: NẠP THẺ -->
-    <section id="tab-deposit" class="tab-panel hidden">
-      <div class="grid">
-        <div class="card">
-          <h2>Nạp Thẻ Cào Tự Động</h2>
-          <form id="cardForm">
-            <div class="row">
-              <div class="field">
-                <label>Nhà mạng</label>
-                <select id="cardTelco">
-                  <option value="VIETTEL">Viettel</option>
-                  <option value="VINAPHONE">Vinaphone</option>
-                  <option value="MOBIFONE">Mobifone</option>
-                  <option value="ZING">Zing</option>
-                </select>
-              </div>
-              <div class="field">
-                <label>Mệnh giá</label>
-                <select id="cardAmount">
-                  <option value="10000">10.000đ</option>
-                  <option value="20000">20.000đ</option>
-                  <option value="50000">50.000đ</option>
-                  <option value="100000">100.000đ</option>
-                  <option value="200000">200.000đ</option>
-                  <option value="500000">500.000đ</option>
-                </select>
-              </div>
-            </div>
-            <div class="field">
-              <label>Số Seri</label>
-              <input id="cardSerial" required placeholder="Nhập số seri trên thẻ..." />
-            </div>
-            <div class="field">
-              <label>Mã thẻ</label>
-              <input id="cardCode" required placeholder="Nhập mã cào..." />
-            </div>
-            <button class="btn" type="submit">Gửi Thẻ Nạp</button>
-          </form>
-        </div>
-
-        <div class="card">
-          <h2>Lưu Ý Khi Nâng Cấp / Deploy</h2>
-          <p style="color:var(--muted);font-size:14px;margin-top:0;">
-            Số dư của khách được lưu trực tiếp ở <b>Cloudflare KV</b> (<code>USER:&lt;username&gt;</code>) và mọi lần cộng tiền, trừ tiền đặt đơn, hoàn tiền hủy đơn đều ghi vào sổ cái <code>LEDGER:&lt;username&gt;</code>. Update giao diện không làm mất tiền trong KV.
-          </p>
+      <div class="imp-vid">
+        <div class="vid-wrap">
+          <iframe src="https://www.youtube.com/embed/zO7jFjIjLHE?rel=0" title="Cách tạo mã dự phòng Roblox" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen loading="lazy"></iframe>
         </div>
       </div>
-    </section>
+    </div>
 
-    <!-- TAB 3: LỊCH SỬ & BIẾN ĐỘNG SỐ DƯ -->
-    <section id="tab-history" class="tab-panel hidden">
-      <div class="grid">
-        <div class="card">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-            <h2 style="margin:0;">10 Đơn Hàng Gần Nhất Của Bạn</h2>
-            <button type="button" id="refreshMyOrders" class="btn btn-sm btn-sec">Làm mới</button>
-          </div>
-          <div style="overflow:auto;">
-            <table>
-              <thead>
-                <tr><th>Mã đơn</th><th>Dịch vụ</th><th>Roblox</th><th>Tiền</th><th>Trạng thái</th></tr>
-              </thead>
-              <tbody id="myOrdersBody">
-                <tr><td colspan="5">Đăng nhập để xem đơn hàng.</td></tr>
-              </tbody>
-            </table>
-          </div>
+    <h2 class="title rev">Bảng giá chi tiết</h2>
+    <p class="sub rev">Bấm vào mức giá để đặt đúng gói đó. Giá có thể thay đổi theo tiến độ tài khoản.</p>
+    <p class="rule-note rev" style="margin:-14px 0 26px">Lưu ý: Tất cả những đơn cày dưới đây không bao F (Fragment) nên thiếu F thì đơn sẽ bị từ chối và hoàn tiền.</p>
+    <div class="poster" id="poster"></div>
+    <div class="cta rev" style="margin-top:36px"><button class="btn btn-g" data-order>Đặt Ngay</button><a class="btn btn-o" href="#pricing">Về trang dịch vụ</a></div>
+  </div>
+</section>
+</div>
+
+<!-- ========== TRANG NẠP THẺ CÀO (#nap-the) ========== -->
+<div id="view-card" hidden>
+<section id="nap-the-view" class="view-top">
+  <div class="wrap">
+    <div class="cd-top">
+      <div>
+        <div class="eyebrow">VÍ SHOP</div>
+        <h2 class="cd-title">Nạp thẻ cào</h2>
+        <p style="color:var(--muted)">Gửi thẻ cào điện thoại để nạp số dư. Chọn đúng nhà mạng và mệnh giá.</p>
+      </div>
+      <div class="cd-bal glass"><small>Số dư hiện tại</small><strong id="cd-bal">0 đ</strong><button type="button" class="link-btn" id="cd-histlink">Lịch sử nạp thẻ →</button></div>
+    </div>
+    <div class="cd-methods">
+      <a class="cd-method on" href="#nap-the"><span class="dd-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/></svg></span><span><b>Thẻ cào</b><small>Viettel, Vinaphone, Mobifone</small></span><i class="tick">✓</i></a>
+      <a class="cd-method" href="#nap-ngan-hang"><span class="dd-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10l9-6 9 6"/><path d="M5 10v8M9 10v8M15 10v8M19 10v8"/><path d="M3 20h18"/></svg></span><span><b>Ngân hàng</b><small>Liên hệ Zalo để nạp</small></span></a>
+    </div>
+    <div class="cd-grid">
+      <div>
+        <div class="cd-step glass"><h3><span class="num">1</span>Chọn nhà mạng</h3><div class="cd-tiles" id="cd-telcos"></div></div>
+        <div class="cd-step glass"><h3><span class="num">2</span>Chọn mệnh giá</h3><div class="cd-tiles" id="cd-amounts"></div></div>
+        <div class="cd-step glass">
+          <h3><span class="num">3</span>Thông tin thẻ</h3>
+          <label for="cardCode">Mã thẻ</label>
+          <input id="cardCode" inputmode="numeric" autocomplete="off" placeholder="Nhập mã thẻ">
+          <label for="cardSerial">Số seri</label>
+          <input id="cardSerial" inputmode="numeric" autocomplete="off" placeholder="Nhập số seri">
+          <div class="err" id="cardErr" role="alert"></div>
         </div>
-
-        <div class="card">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-            <h2 style="margin:0;">Lịch Sử Tăng / Giảm Số Dư</h2>
-            <button type="button" id="refreshLedger" class="btn btn-sm btn-sec">Làm mới</button>
-          </div>
-          <div style="overflow:auto;">
-            <table>
-              <thead>
-                <tr><th>Biến động</th><th>Trước</th><th>Sau</th><th>Nội dung</th></tr>
-              </thead>
-              <tbody id="myLedgerBody">
-                <tr><td colspan="4">Đăng nhập để xem biến động số dư.</td></tr>
-              </tbody>
-            </table>
-          </div>
+        <div class="cd-step glass">
+          <h3>Lưu ý</h3>
+          <ul class="cd-notes">
+            <li>Chọn đúng nhà mạng và mệnh giá của thẻ. Chọn sai có thể khiến thẻ bị từ chối hoặc mất thẻ.</li>
+            <li>Thực nhận = mệnh giá × (100% − phí%). Số dư được cộng theo tiền thực nhận.</li>
+            <li>Mỗi lần gửi tạo một mã giao dịch. Hãy lưu lại mã này để hỏi hỗ trợ khi cần.</li>
+            <li>"Đã gửi" nghĩa là hệ thống đã nhận thẻ. Kết quả cộng tiền phụ thuộc vào việc kiểm tra thẻ.</li>
+          </ul>
         </div>
       </div>
+      <aside class="cd-side glass">
+        <h3>Thông tin nạp</h3>
+        <div class="cd-srow"><span>Nhà mạng</span><b id="cd-s-telco">—</b></div>
+        <div class="cd-srow"><span>Mệnh giá thẻ</span><b id="cd-s-amt">—</b></div>
+        <div class="cd-srow"><span>Phí</span><b id="cd-s-fee">—</b></div>
+        <div class="cd-srow"><span>Thực nhận</span><b id="cd-s-net" style="color:var(--green)">—</b></div>
+        <div class="cd-srow"><span>Mã giao dịch</span><b>Tạo khi gửi</b></div>
+        <button type="button" class="btn btn-p" id="cardSubmit">Nạp thẻ</button>
+      </aside>
+    </div>
+    <div class="cd-history glass" id="cd-history">
+      <h3>Lịch sử nạp thẻ</h3>
+      <div class="ch-filters">
+        <input id="ch-q" placeholder="Mã giao dịch" autocomplete="off">
+        <select id="ch-st"><option value="">-- Trạng thái --</option><option value="sent">Đã gửi</option></select>
+        <input id="ch-day" type="date" aria-label="Chọn ngày">
+        <div class="ch-btns"><button type="button" class="btn btn-o" id="ch-search">Tìm kiếm</button><button type="button" class="btn btn-o" id="ch-reset">Bỏ lọc</button></div>
+      </div>
+      <div class="ch-table" id="ch-table"></div>
+      <div class="ch-sum" id="ch-sum"></div>
+      <div class="ch-pg"><button type="button" class="link-btn" id="ch-prev">‹ Trước</button><span id="ch-page">Trang 1/1</span><button type="button" class="link-btn" id="ch-next">Sau ›</button></div>
+      <p class="dd-empty" style="margin-top:12px">Lịch sử lưu trên trình duyệt này và không lưu mã thẻ hay số seri.</p>
+    </div>
+  </div>
+</section>
+</div>
 
-      <div class="card" style="margin-top:16px;">
-        <h2>Gửi Ticket Hỗ Trợ</h2>
-        <form id="ticketForm">
-          <div class="row">
-            <div class="field">
-              <label>Danh mục</label>
-              <select id="tkCat">
-                <option value="Đơn hàng">Vấn đề đơn hàng</option>
-                <option value="Nạp tiền">Nạp thẻ / Cộng tiền</option>
-                <option value="Tài khoản">Tài khoản</option>
-                <option value="Khác">Khác</option>
-              </select>
-            </div>
-            <div class="field">
-              <label>Tiêu đề</label>
-              <input id="tkTitle" required placeholder="Tóm tắt vấn đề..." />
-            </div>
+<!-- ========== TRANG NẠP NGÂN HÀNG (#nap-ngan-hang) ========== -->
+<div id="view-bank" hidden>
+<section id="nap-bank-view" class="view-top">
+  <div class="wrap">
+    <div class="eyebrow">VÍ SHOP</div>
+    <h2 class="cd-title">Nạp ngân hàng</h2>
+    <div class="cd-methods">
+      <a class="cd-method" href="#nap-the"><span class="dd-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/></svg></span><span><b>Thẻ cào</b><small>Viettel, Vinaphone, Mobifone</small></span></a>
+      <a class="cd-method on" href="#nap-ngan-hang"><span class="dd-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10l9-6 9 6"/><path d="M5 10v8M9 10v8M15 10v8M19 10v8"/><path d="M3 20h18"/></svg></span><span><b>Ngân hàng</b><small>Liên hệ Zalo để nạp</small></span><i class="tick">✓</i></a>
+    </div>
+    <div class="cd-step glass bk-box">
+      <div class="dd-ic bk-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10l9-6 9 6"/><path d="M5 10v8M9 10v8M15 10v8M19 10v8"/><path d="M3 20h18"/></svg></div>
+      <h3>Nạp tiền bằng tài khoản ngân hàng</h3>
+      <p>Muốn nạp tiền bằng tài khoản ngân hàng, vui lòng liên hệ Zalo: <b id="bk-phone"></b></p>
+      <p id="bk-userline" hidden>Khi chuyển khoản, hãy ghi đúng tên đăng nhập của bạn: <b id="bk-user"></b> <button type="button" class="link-btn" id="bk-copy">Chép tên</button></p>
+      <p id="bk-loginline" hidden><button type="button" class="link-btn" id="bk-loginbtn">Đăng nhập</button> để xem tên đăng nhập cần ghi khi chuyển khoản.</p>
+      <a class="btn btn-g" id="bk-link" target="_blank" rel="noopener">Chat Zalo ngay</a>
+      <p class="bk-url">Liên kết Zalo: <a id="bk-url" target="_blank" rel="noopener"></a></p>
+    </div>
+  </div>
+</section>
+</div>
+
+<!-- ========== TRANG TÀI KHOẢN (#tai-khoan) ========== -->
+<div id="view-account" hidden>
+<section id="tai-khoan-view" class="view-top"><div class="wrap"><div class="ac-grid">
+  <aside class="ac-side glass">
+    <div class="dd-head"><div class="dd-av" id="ac-av">?</div><div><b id="ac-name"></b><small id="ac-bal-s"></small></div></div>
+    <div class="ac-lbl">TÀI KHOẢN</div>
+    <button type="button" class="ac-item on" data-p="info">Thông tin cá nhân</button>
+    <div class="ac-lbl">MUA HÀNG</div>
+    <button type="button" class="ac-item" data-p="orders">Đơn hàng của tôi</button>
+    <button type="button" class="ac-item" data-p="orderhist">Lịch sử đặt đơn</button>
+    <div class="ac-lbl">VÍ</div>
+    <button type="button" class="ac-item" data-p="wallet">Biến động số dư</button>
+    <button type="button" class="ac-item" data-p="cards">Lịch sử nạp thẻ</button>
+    <a class="ac-item" href="#nap-the">Nạp thẻ</a>
+    <div class="ac-lbl">KHÁC</div>
+    <button type="button" class="ac-item" data-p="support">Yêu cầu hỗ trợ</button>
+    <button type="button" class="ac-item danger" id="ac-logout">Đăng xuất</button>
+  </aside>
+  <div>
+    <!-- Thông tin cá nhân -->
+    <div id="ac-info" class="ac-panel">
+      <div class="ac-hero glass"><small>Số dư hiện tại</small><strong id="pf-bal">0 đ</strong>
+        <div class="ac-stats"><div><small>Tổng thẻ đã gửi</small><b id="ac-sum">0 đ</b></div><div><small>Số đơn đã đặt</small><b id="ac-cnt">0</b></div></div>
+        <a class="btn btn-p" href="#nap-the">Nạp thẻ</a></div>
+      <div class="ac-card glass">
+        <div class="ac-head"><h3>Thông tin cá nhân</h3><button type="button" class="btn btn-o btn-sm" id="pf-edit">Chỉnh sửa</button></div>
+        <form id="pfForm" novalidate>
+          <div class="ac-fields">
+            <div><small>Tên đăng nhập</small><b id="pf-user"></b></div>
+            <label class="ac-f"><small>Email</small><input id="pf-email" type="email" autocomplete="off" disabled></label>
+            <label class="ac-f"><small>Số điện thoại</small><input id="pf-phone" inputmode="tel" placeholder="Chưa cập nhật" autocomplete="off" disabled></label>
+            <label class="ac-f"><small>Họ và tên</small><input id="pf-name" placeholder="Chưa cập nhật" autocomplete="off" disabled></label>
+            <label class="ac-f"><small>Username Roblox</small><input id="pf-rb" placeholder="Chưa cập nhật" autocomplete="off" disabled></label>
+            <div><small>Mật khẩu</small><div class="pwrow"><input id="pf-pw" type="password" placeholder="Nhập mật khẩu mới để đổi" autocomplete="new-password" disabled><button type="button" class="link-btn" id="pf-eye">Hiện</button></div></div>
+            <div><small>Đăng ký vào lúc</small><b id="pf-created"></b></div>
+            <div><small>Đăng nhập gần nhất</small><b id="pf-last"></b></div>
           </div>
-          <div class="field">
-            <label>Nội dung chi tiết</label>
-            <textarea id="tkMsg" rows="3" required placeholder="Mô tả chi tiết kèm mã đơn nếu có..."></textarea>
-          </div>
-          <button class="btn" type="submit">Gửi Yêu Cầu</button>
+          <div class="cpmsg" id="pf-msg" role="status"></div>
+          <div class="row" id="pf-actions" hidden><button type="button" class="btn btn-o" id="pf-cancel">Hủy</button><button type="submit" class="btn btn-g">Lưu</button></div>
         </form>
       </div>
-    </section>
+    </div>
 
-    <!-- TAB 4: QUẢN TRỊ ADMIN -->
-    <section id="tab-admin" class="tab-panel hidden">
-      <div class="card" id="adminLoginCard">
-        <h2>Đăng Nhập Quản Trị</h2>
-        <div class="row">
-          <input id="adminTokenInput" type="password" placeholder="Nhập ADMIN_TOKEN..." />
-          <button type="button" id="adminLoginBtn" class="btn" style="max-width:160px;">Xác thực</button>
+    <!-- Đơn hàng của tôi -->
+    <div id="ac-orders" class="ac-panel" hidden><div class="ac-card glass">
+      <div class="ac-head"><h3>Đơn hàng của tôi</h3><button type="button" class="link-btn ac-back">← Quay lại</button></div>
+      <div class="chips" id="od-chips"></div><div id="od-list"></div>
+      <div class="ch-pg"><button type="button" class="link-btn" id="od-prev">‹ Trước</button><span id="od-page"></span><button type="button" class="link-btn" id="od-next">Sau ›</button></div>
+      <p class="dd-empty" style="margin-top:10px">Danh sách được đồng bộ từ máy chủ. Trạng thái được cập nhật khi shop xử lý đơn.</p>
+    </div></div>
+
+    <!-- Lịch sử đặt đơn -->
+    <div id="ac-orderhist" class="ac-panel" hidden><div class="ac-card glass">
+      <div class="ac-head"><h3>Lịch sử đặt đơn</h3><button type="button" class="link-btn ac-back">← Quay lại</button></div>
+      <div class="ch-filters">
+        <input id="oh-q" placeholder="Mã đơn / dịch vụ / gói" autocomplete="off">
+        <select id="oh-st"><option value="">-- Tất cả trạng thái --</option><option value="pending">Chờ xử lý</option><option value="processing">Đang xử lý</option><option value="done">Hoàn thành</option><option value="cancel">Đã hủy</option></select>
+        <input id="oh-day" type="date" aria-label="Chọn ngày">
+        <div class="ch-btns"><button type="button" class="btn btn-o" id="oh-search">Lọc</button><button type="button" class="btn btn-o" id="oh-reset">Bỏ lọc</button></div>
+      </div>
+      <div class="ch-table" id="oh-table"></div>
+      <div class="ch-sum" id="oh-sum"></div>
+      <div class="ch-pg"><button type="button" class="link-btn" id="oh-prev">‹ Trước</button><span id="oh-page">Trang 1/1</span><button type="button" class="link-btn" id="oh-next">Sau ›</button></div>
+    </div></div>
+
+    <!-- Biến động số dư -->
+    <div id="ac-wallet" class="ac-panel" hidden><div class="ac-card glass">
+      <div class="ac-head"><h3>Biến động số dư</h3><button type="button" class="link-btn ac-back">← Quay lại</button></div>
+      <label for="wl-day">Khoảng thời gian</label>
+      <div class="pwrow"><input id="wl-day" type="date"><button type="button" class="btn btn-p btn-sm" id="wl-go" style="width:auto;margin:0">Lọc</button><button type="button" class="btn btn-o btn-sm" id="wl-reset">Bỏ lọc</button></div>
+      <div id="wl-list" style="margin-top:14px"></div>
+      <div class="ch-pg"><button type="button" class="link-btn" id="wl-prev">‹ Trước</button><span id="wl-page"></span><button type="button" class="link-btn" id="wl-next">Sau ›</button></div>
+    </div></div>
+
+    <!-- Lịch sử nạp thẻ -->
+    <div id="ac-cards" class="ac-panel" hidden><div class="ac-card glass">
+      <div class="ac-head"><h3>Lịch sử nạp thẻ</h3><button type="button" class="link-btn ac-back">← Quay lại</button></div>
+      <div class="ch-filters">
+        <input id="ac-ch-q" placeholder="Mã giao dịch" autocomplete="off">
+        <select id="ac-ch-st"><option value="">-- Trạng thái --</option><option value="sent">Đã gửi</option></select>
+        <input id="ac-ch-day" type="date" aria-label="Chọn ngày">
+        <div class="ch-btns"><button type="button" class="btn btn-o" id="ac-ch-search">Lọc</button><button type="button" class="btn btn-o" id="ac-ch-reset">Bỏ lọc</button></div>
+      </div>
+      <div class="ch-table" id="ac-ch-table"></div>
+      <div class="ch-sum" id="ac-ch-sum"></div>
+      <div class="ch-pg"><button type="button" class="link-btn" id="ac-ch-prev">‹ Trước</button><span id="ac-ch-page">Trang 1/1</span><button type="button" class="link-btn" id="ac-ch-next">Sau ›</button></div>
+      <p class="dd-empty" style="margin-top:10px">Không lưu mã thẻ hay số seri trên trình duyệt.</p>
+    </div></div>
+
+    <!-- Yêu cầu hỗ trợ -->
+    <div id="ac-support" class="ac-panel" hidden><div class="ac-card glass">
+      <div class="ac-head"><h3 id="sp-h">Yêu cầu hỗ trợ</h3><button type="button" class="link-btn ac-back">← Quay lại</button></div>
+      <a class="ac-banner" id="sp-discord" target="_blank" rel="noopener"><span>Cần gấp? Nhắn shop trên Discord.</span><span>↗</span></a>
+      <div class="cpmsg ok" id="sp-ok" role="status" hidden style="margin-bottom:12px"></div>
+      <div id="sp-listview">
+        <button type="button" class="btn btn-p btn-sm" id="sp-new" style="width:auto;margin:0 0 14px">＋ Tạo yêu cầu</button>
+        <div class="chips" id="sp-chips"></div><div id="sp-list"></div>
+      </div>
+      <form id="sp-form" hidden novalidate>
+        <button type="button" class="link-btn" id="sp-back">← Tất cả yêu cầu</button>
+        <label for="sp-title">Tiêu đề</label><input id="sp-title" maxlength="100" autocomplete="off">
+        <label>Bạn cần hỗ trợ về</label><div class="cd-tiles" id="sp-cats"></div>
+        <label for="sp-msg">Nội dung <small id="sp-count" style="float:right;color:var(--muted);font-weight:400"></small></label>
+        <textarea id="sp-msg" rows="5" maxlength="1000" placeholder="Mô tả vấn đề, thông báo lỗi và những gì bạn đã thử. Không gửi mật khẩu."></textarea>
+        <ul class="cd-notes" style="margin-top:12px"><li>Ghi mã đơn và thông báo lỗi đúng như trên màn hình để shop xử lý nhanh hơn.</li><li>Không gửi mật khẩu trong yêu cầu hỗ trợ. Thông tin đăng nhập chỉ nhập khi đặt đơn.</li></ul>
+        <div class="cpmsg" id="sp-err" role="alert"></div>
+        <div class="row"><button type="button" class="btn btn-o" id="sp-cancel">Hủy</button><button type="submit" class="btn btn-g" id="sp-send" disabled>Gửi yêu cầu</button></div>
+      </form>
+    </div></div>
+  </div>
+</div></div></section>
+</div>
+
+<!-- ========== TRANG QUẢN TRỊ (#quan-tri) ========== -->
+<div id="view-admin" hidden>
+<section id="admin-view" class="view-top"><div class="wrap">
+  <div class="ac-head">
+    <div>
+      <div class="eyebrow">BẢNG ĐIỀU HÀNH</div>
+      <h2 class="cd-title" style="margin:0">Quản trị hệ thống</h2>
+    </div>
+    <div class="ad-actions">
+      <button type="button" class="btn btn-o btn-sm" id="ad-export-orders">Xuất CSV đơn</button>
+      <button type="button" class="btn btn-o btn-sm" id="ad-logout">Thoát admin</button>
+    </div>
+  </div>
+
+  <!-- KPI Cards -->
+  <div class="ad-kpi-grid" id="ad-kpis">
+    <div class="ad-kpi"><small>Doanh thu đơn (không hủy)</small><strong id="kpi-rev">0đ</strong><span id="kpi-rev-sub">0 đơn hợp lệ</span></div>
+    <div class="ad-kpi" style="border-left-color:#f59e0b"><small>Đơn chờ / đang xử lý</small><strong id="kpi-pending">0</strong><span id="kpi-done-sub">0 hoàn thành</span></div>
+    <div class="ad-kpi" style="border-left-color:#0284c7"><small>Ticket đang mở</small><strong id="kpi-tickets">0</strong><span id="kpi-tk-sub">0 tổng yêu cầu</span></div>
+    <div class="ad-kpi" style="border-left-color:#16a34a"><small>Tổng số dư khách</small><strong id="kpi-bal">0 đ</strong><span id="kpi-users-sub">0 tài khoản</span></div>
+  </div>
+
+  <div class="chips" id="ad-tabs">
+    <button type="button" class="chip on" data-t="orders">Đơn nhận được <small id="ad-n1">0</small></button>
+    <button type="button" class="chip" data-t="tickets">Hỗ trợ <small id="ad-n2">0</small></button>
+    <button type="button" class="chip" data-t="coupons">Mã giảm giá <small id="ad-n3">0</small></button>
+    <button type="button" class="chip" data-t="users">Tài khoản <small id="ad-n4">0</small></button>
+    <button type="button" class="chip" data-t="credit">Cộng tiền</button>
+    <button type="button" class="chip" id="ad-reload">↻ Tải lại</button>
+  </div>
+  <div class="cpmsg" id="ad-msg" role="status"></div>
+
+  <div id="ad-orders">
+    <div class="ad-toolbar">
+      <div class="ch-filters">
+        <input id="ad-q" placeholder="Tìm mã đơn / tài khoản / username Roblox / dịch vụ" autocomplete="off">
+        <select id="ad-st">
+          <option value="">-- Tất cả trạng thái --</option>
+          <option value="pending">Chờ xử lý</option>
+          <option value="processing">Đang xử lý</option>
+          <option value="done">Hoàn thành</option>
+          <option value="cancel">Đã hủy</option>
+        </select>
+        <select id="ad-sort">
+          <option value="newest">Mới nhất</option>
+          <option value="oldest">Cũ nhất</option>
+          <option value="price-desc">Giá cao → thấp</option>
+          <option value="price-asc">Giá thấp → cao</option>
+        </select>
+      </div>
+    </div>
+    <div id="ad-olist"></div>
+  </div>
+
+  <div id="ad-tickets" hidden>
+    <div class="chips" id="ad-tchips" style="margin-bottom:12px">
+      <button type="button" class="chip on" data-tf="">Tất cả</button>
+      <button type="button" class="chip" data-tf="open">Đang mở</button>
+      <button type="button" class="chip" data-tf="closed">Đã đóng</button>
+    </div>
+    <div id="ad-tlist"></div>
+  </div>
+
+  <div id="ad-users" hidden>
+    <div class="ch-filters" style="margin-bottom:12px">
+      <input id="ad-uq" placeholder="Tìm tên đăng nhập hoặc email..." autocomplete="off">
+    </div>
+    <div id="ad-ulist"></div>
+  </div>
+
+  <div id="ad-credit" hidden>
+    <div class="ac-card glass">
+      <h3>Cộng tiền cho khách sau khi nhận chuyển khoản / thẻ cào</h3>
+      <label for="cr-user">Tên đăng nhập của khách</label>
+      <div class="pwrow">
+        <input id="cr-user" placeholder="VD: LaamTest" autocomplete="off" list="cr-user-list">
+        <datalist id="cr-user-list"></datalist>
+        <button type="button" class="btn btn-o btn-sm" id="cr-find">Tìm tài khoản</button>
+      </div>
+      <div class="cpmsg" id="cr-info" role="status"></div>
+      <div class="pills" id="cr-presets" style="margin-bottom:8px">
+        <button type="button" class="pill" data-amt="20000">+20k</button>
+        <button type="button" class="pill" data-amt="50000">+50k</button>
+        <button type="button" class="pill" data-amt="100000">+100k</button>
+        <button type="button" class="pill" data-amt="200000">+200k</button>
+        <button type="button" class="pill" data-amt="500000">+500k</button>
+      </div>
+      <div class="ac-fields" style="margin-top:8px">
+        <label class="ac-f"><small>Số tiền (đ) — từ 1.000 đến 50.000.000</small><input id="cr-amt" type="number" min="1000" max="50000000" step="1000" placeholder="50000"></label>
+        <label class="ac-f"><small>Ghi chú</small><input id="cr-note" placeholder="VD: CK ngân hàng 14h20 hoặc Duyệt thẻ Viettel" maxlength="200" autocomplete="off"></label>
+      </div>
+      <button type="button" class="btn btn-g" id="cr-go" disabled>Cộng tiền</button>
+      <div class="cpmsg" id="cr-msg" role="status"></div>
+    </div>
+    <h3 style="margin:18px 0 10px">Các lần cộng gần đây</h3><div id="cr-list"></div>
+  </div>
+
+  <div id="ad-coupons" hidden>
+    <div class="ac-card glass">
+      <h3>Tạo mã giảm giá</h3>
+      <div class="ac-fields">
+        <label class="ac-f"><small>Mã (VD LOP10A1)</small><input id="cp-code" placeholder="LOP10A1" autocomplete="off"></label>
+        <label class="ac-f"><small>Loại</small><select id="cp-type"><option value="percent">Giảm %</option><option value="fixed">Giảm số tiền (đ)</option></select></label>
+        <label class="ac-f"><small>Giá trị</small><input id="cp-value" type="number" min="1" placeholder="10"></label>
+        <label class="ac-f"><small>Đơn tối thiểu (đ)</small><input id="cp-min" type="number" min="0" placeholder="0"></label>
+        <label class="ac-f"><small>Hết hạn (không bắt buộc)</small><input id="cp-exp" type="date"></label>
+        <label class="ac-f"><small>Giới hạn lượt (0 = vô hạn)</small><input id="cp-max" type="number" min="0" placeholder="0"></label>
+      </div>
+      <button type="button" class="btn btn-g" id="cp-create" style="margin-top:12px">Tạo mã</button>
+    </div>
+    <div id="ad-clist"></div>
+  </div>
+</div></section>
+</div>
+</main>
+
+<!-- ========== FOOTER ========== -->
+<footer>
+  <div class="wrap">
+    <div class="fgrid">
+      <div><div class="logo" style="font-size:1.3rem"><span class="logo-t">Shoplaamcaythue<em>.cc.cd</em></span></div><p style="color:#b9b4c4;margin-top:10px;max-width:340px">Nhận cày thuê Blox Fruit. Hỏi trước qua Zalo hoặc Discord nếu bạn chưa chắc nên chọn gói nào.</p></div>
+      <div><h4>Liên kết nhanh</h4><ul><li><a href="#pricing">Dịch vụ</a></li><li><a href="#bang-gia">Bảng giá</a></li><li><a href="#luat">Luật cày thuê</a></li><li><a href="#faq">Hỏi đáp</a></li></ul></div>
+      <div><h4>Liên hệ</h4><ul id="contacts"></ul></div>
+    </div>
+    <p style="text-align:center;color:#9d97ab;font-size:.8rem;margin-top:18px">© 2026 Shoplaamcaythue.cc.cd. Đã đăng ký bản quyền.</p>
+  </div>
+</footer>
+
+<!-- ========== FLOATING CHAT ========== -->
+<div class="fab" id="fab">
+  <div class="fab-menu"><a href="#" id="zalo">Chat Zalo</a><a href="#" id="discord">Chat Discord</a></div>
+  <button class="fab-main" aria-label="Mở menu chat" aria-expanded="false">Hỗ trợ</button>
+</div>
+
+<!-- ========== MODAL ĐẶT HÀNG ========== -->
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mt">
+  <div class="box">
+    <form id="form" novalidate>
+      <input type="text" id="hp" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
+      <h3 id="mt">Đặt đơn cày thuê</h3>
+      <label for="svc">Dịch vụ</label>
+      <select id="svc"></select>
+      <div id="customLine" class="cline" hidden><span id="cl-text"></span><button type="button" class="link-btn" id="cl-edit">Sửa số lượng</button></div>
+      <div id="tierRow"><label for="tier">Gói</label><select id="tier"></select></div>
+      <label for="user">Username Roblox</label>
+      <input id="user" placeholder="VD: BloxMaster_2026" autocomplete="off">
+      <div class="err" id="eu"></div>
+      <label for="rbpw">Mật khẩu Roblox</label>
+      <div class="pwrow"><input id="rbpw" type="password" autocomplete="off" placeholder="Dùng để đăng nhập cày đơn"><button type="button" class="link-btn" id="rbpw-eye" aria-label="Hiện hoặc ẩn mật khẩu">Hiện</button></div>
+      <div class="err" id="ep"></div>
+      <label for="backupCode">Mã dự phòng 2FA</label>
+      <input id="backupCode" placeholder="VD: ABC123DEF" autocomplete="off" required aria-required="true">
+      <div class="err" id="eb"></div>
+      <label class="chk"><input type="checkbox" id="agree"><span>Tôi đồng ý cung cấp mật khẩu để cày thuê và hiểu rủi ro đối với tài khoản của mình.</span></label>
+      <div class="err" id="ea"></div>
+      <div id="qtyRow"><label for="qty">Số lượng</label><input id="qty" type="number" min="1" max="50" value="1"><div class="err" id="eq"></div></div>
+      <label for="note">Ghi chú (không bắt buộc)</label>
+      <textarea id="note" rows="3" placeholder="Fruit đang dùng, level hiện tại, giờ muốn bắt đầu..."></textarea>
+      <label for="coupon">Mã giảm giá (nếu có)</label>
+      <div class="pwrow"><input id="coupon" placeholder="Nhập mã giảm giá" autocomplete="off" style="text-transform:uppercase"><button type="button" class="btn btn-o" id="cp-apply" style="padding:10px 18px">Áp dụng</button></div>
+      <div class="cpmsg" id="cpmsg" role="status"></div>
+      <p class="notice">Mật khẩu và mã 2FA được mã hóa RSA ngay trên trình duyệt của bạn trước khi gửi đi, và tự động xóa khỏi máy chủ ngay khi đơn hoàn thành hoặc bị hủy.</p>
+      <div class="err" id="esub" role="alert"></div>
+      <div class="total">Tạm tính: <b id="total">50.000đ</b></div>
+      <div class="total" id="discRow" hidden>Giảm giá (<span id="discCode"></span>): <b id="discAmt"></b></div>
+      <div class="total" id="finalRow" hidden>Thành tiền: <b id="finalAmt"></b></div>
+      <div class="row"><button type="button" class="btn btn-o" id="cancel">Đóng</button><button class="btn btn-g" type="submit" id="send">Gửi đơn</button></div>
+    </form>
+    <div class="ok" id="ok">
+      <div class="big">✓</div><h3 style="margin-top:10px">Đã gửi đơn!</h3>
+      <p style="color:var(--muted);margin:10px 0 20px">Chúng tôi sẽ liên hệ qua Zalo hoặc Discord trong vòng 15 phút.</p>
+      <button class="btn btn-g" id="done">Xong</button>
+    </div>
+  </div>
+</div>
+
+<!-- ========== KHUNG TÍNH GIÁ BELI & FRAGMENT ========== -->
+<div class="modal" id="calc" role="dialog" aria-modal="true" aria-labelledby="cc-title">
+  <div class="box">
+    <h3 id="cc-title">Cày Beli &amp; Fragment</h3>
+    <p id="cc-desc" style="color:var(--muted);margin:-8px 0 14px"></p>
+    <div class="tabs" role="tablist">
+      <button type="button" role="tab" class="tab on" data-tab="beli" aria-selected="true">Beli</button>
+      <button type="button" role="tab" class="tab" data-tab="frag" aria-selected="false">Fragment</button>
+    </div>
+    <label for="cc-in" id="cc-label">Số lượng</label>
+    <input id="cc-in" type="number" inputmode="decimal" min="0" step="any" placeholder="Nhập số lượng...">
+    <div class="err" id="cc-err" role="alert"></div>
+    <div class="pills" id="cc-pills"></div>
+    <div class="cc-sum"><div>Số lượng: <b id="cc-qty">—</b></div><div style="margin-top:6px">Thành tiền:</div><strong id="cc-total">0đ</strong></div>
+    <div class="row"><button type="button" class="btn btn-o" id="cc-close">Đóng</button><button type="button" class="btn btn-g" id="cc-go" disabled>Đặt ngay</button></div>
+  </div>
+</div>
+
+<!-- ========== ĐĂNG KÝ / ĐĂNG NHẬP / GOOGLE / ADMIN ========== -->
+<div class="modal" id="auth" role="dialog" aria-modal="true" aria-labelledby="au-title">
+  <div class="box">
+    <h3 id="au-title">Tài khoản</h3>
+    <p class="notice" id="au-need" hidden>Bạn cần đăng nhập hoặc đăng ký để đặt đơn.</p>
+    <div class="tabs" role="tablist">
+      <button type="button" role="tab" class="tab on" data-au="login" aria-selected="true">Đăng nhập</button>
+      <button type="button" role="tab" class="tab" data-au="register" aria-selected="false">Đăng ký</button>
+    </div>
+    <form id="auForm" novalidate>
+      <div data-usr>
+        <label for="au-user" id="au-ulabel">Tên đăng nhập</label>
+        <input id="au-user" autocomplete="username" placeholder="VD: Laam123">
+      </div>
+      <!-- Email chỉ hiện khi Đăng ký -->
+      <div data-reg hidden>
+        <label for="au-email">Email</label>
+        <input id="au-email" type="email" autocomplete="email" placeholder="VD: tenban@gmail.com">
+      </div>
+      <div data-adm hidden>
+        <label for="au-token">Token admin</label>
+        <input id="au-token" type="password" autocomplete="off" placeholder="Nhập ADMIN_TOKEN của Worker">
+        <button type="button" class="link-btn" id="au-admin-back" style="margin-top:8px">← Quay lại đăng nhập thường</button>
+      </div>
+      <div data-reg hidden>
+        <p class="notice">Tên đăng nhập là mã tài khoản của bạn. Khi chuyển khoản ngân hàng, hãy ghi đúng tên đăng nhập để shop cộng tiền cho đúng người.</p>
+        <label for="au-rb">Username Roblox (không bắt buộc)</label>
+        <input id="au-rb" autocomplete="off" placeholder="Dùng để điền sẵn khi đặt đơn">
+      </div>
+      <div data-usr>
+        <label for="au-pw">Mật khẩu</label>
+        <input id="au-pw" type="password" autocomplete="current-password">
+      </div>
+      <!-- Ghi nhớ đăng nhập (chỉ hiện khi Đăng nhập) -->
+      <div id="au-remember-wrap">
+        <label class="chk" style="margin-top:10px">
+          <input type="checkbox" id="au-remember" checked>
+          <span>Ghi nhớ đăng nhập trên thiết bị này</span>
+        </label>
+      </div>
+      <div data-reg hidden>
+        <label for="au-pw2">Nhập lại mật khẩu</label>
+        <input id="au-pw2" type="password" autocomplete="new-password">
+      </div>
+      <p class="notice">Hãy dùng mật khẩu riêng cho web này, đừng dùng mật khẩu Roblox của bạn.</p>
+      <div class="err" id="au-err" role="alert"></div>
+      <div class="row"><button type="button" class="btn btn-o" id="au-close">Đóng</button><button type="submit" class="btn btn-g" id="au-go">Đăng nhập</button></div>
+    </form>
+
+    <!-- Đăng nhập Google qua Firebase Auth -->
+    <div id="au-social-wrap">
+      <div class="auth-sep">hoặc tiếp tục với</div>
+      <button type="button" class="btn btn-o" id="au-google-btn" style="width:100%">
+        <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+          <path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.6l3.1-3.1C17.3 1.7 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z"/>
+          <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.7z"/>
+          <path fill="#FBBC05" d="M5.3 14.8c-.2-.8-.4-1.6-.4-2.5s.2-1.7.4-2.5L1.6 7C.6 9 0 11.2 0 13.5s.6 4.5 1.6 6.5l3.7-2.8z"/>
+          <path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.1-6.7-5l-3.7 2.8C3.5 21 7.4 24 12 24z"/>
+        </svg>
+        Đăng nhập bằng Google
+      </button>
+    </div>
+
+    <button type="button" class="btn btn-o" id="au-admin-btn" style="width:100%;margin-top:10px">Đăng nhập Admin</button>
+  </div>
+</div>
+
+<!-- ========== TOAST ========== -->
+<div class="toast" id="toast" role="status" hidden>
+  <b>Đã gửi thẻ thành công</b>
+  <div class="toast-id">Mã giao dịch: <b id="toast-id"></b></div>
+  <p>Vui lòng lưu lại mã này. Thẻ đang được xử lý, kết quả phụ thuộc vào việc hệ thống kiểm tra thẻ.</p>
+  <div class="toast-btns"><button type="button" class="link-btn" id="toast-copy">Chép mã</button><button type="button" class="link-btn" id="toast-close">Đóng</button></div>
+</div>
+
+<!-- ========== MODAL CHỌN GÓI ========== -->
+<div class="modal" id="picker" role="dialog" aria-modal="true" aria-labelledby="pk-title">
+  <div class="box">
+    <h3 id="pk-title"></h3>
+    <p id="pk-desc" style="color:var(--muted);margin:-8px 0 16px"></p>
+    <div class="tiers" id="pk-list"></div>
+    <div class="row"><button type="button" class="btn btn-o" id="pk-close">Đóng</button></div>
+  </div>
+</div>
+
+<script>
+/* ========== CẤU HÌNH ========== */
+const DISCORD_URL='https://discord.gg/dGcQQ7dwU';
+const ZALO_URL='https://zalo.me/0942062013';
+
+const CONFIG={
+  formEndpoint:'',
+  heroBanner:'https://i.postimg.cc/rwR6r15y/laamcaythue.png',
+  heroBannerFallbacks:[
+    './laamcaythue.jpg',
+    './banner.jpg'
+  ],
+  zalo:ZALO_URL,
+  zaloPhone:'0942062013',
+  tiktok:'',
+  discord:DISCORD_URL,
+  facebook:'',
+  phone:'',
+  topDeposits:[],
+  rules:[
+    {t:'1. Thời gian cày & yêu cầu giao acc',i:[
+      ['Khung giờ cày:','7h00 sáng – 23h00 tối hằng ngày. Đơn đặt sau 23h00 sẽ được nhận và bắt đầu cày vào 7h00 sáng hôm sau.'],
+      ['Thông tin tài khoản:','Gửi đúng Tài khoản + Mật khẩu + kèm Backup Code (mã dự phòng) hoặc tắt xác minh 2 bước để shop vào cày ngay.'],
+      ['Bảo mật thông tin:','Khách nên liên kết Gmail/SĐT chính chủ vào acc trước khi thuê và đổi mật khẩu sau khi shop báo hoàn thành đơn.'],
+      ['Thời gian hoàn thành:','Tùy gói (ghi rõ ở từng gói). Shop sẽ báo khi xong.']]},
+    {t:'2. Quy định trong lúc shop đang cày',i:[
+      ['KHÔNG ĐƯỢC LOG ACC KHI CÀY:','Trong khung giờ 7h00 – 23h00, nếu khách tự ý vào acc sẽ bị hủy đơn ngay lập tức và KHÔNG hoàn tiền dưới mọi hình thức.'],
+      ['Không đưa acc cho người khác','trong lúc shop đang cày.'],
+      ['Không hối đơn quá mức:','Shop làm theo thứ tự và báo ngay khi xong.']]},
+    {t:'3. Cam kết từ phía shop',i:[
+      ['Bảo mật 100%:','Không đụng chạm vào trái ác quỷ, vật phẩm trong rương hay đổi thông tin acc của khách.'],
+      ['Không log acc sau khi xong đơn:','Shop thoát hoàn toàn tài khoản ngay khi báo xong và hỗ trợ đăng xuất toàn bộ thiết bị nếu khách cần.'],
+      ['Hoàn tiền:','Hoàn tiền 100% nếu shop không hoàn thành đúng gói đã nhận.'],
+      ['Không chịu trách nhiệm','nếu Roblox khóa acc do khách vi phạm ToS trước đó hoặc khách tự ý đổi mật khẩu/2FA khiến shop không vào được.']]},
+    {t:'4. Liên hệ hỗ trợ',i:[
+      ['Zalo/Hotline:',`<a href="${ZALO_URL}" target="_blank" rel="noopener">0942062013</a>`],
+      ['Discord:',`<a href="${DISCORD_URL}" target="_blank" rel="noopener">${DISCORD_URL}</a>`]]}
+  ],
+  rulesNote:'Lưu ý: Tất cả những đơn cày dưới đây không bao F (Fragment) nên thiếu F thì đơn sẽ bị từ chối và hoàn tiền.<br>Lưu ý: Mã dự phòng 2FA chỉ dùng 1 lần. Sau khi shop báo xong, khách nên tạo mã mới để đảm bảo an toàn.',
+  authEndpoint:'',
+  workerUrl:'https://api.shoplaamcaythue.cc.cd',
+  publicKey:null,
+  stats:{orders:500,rating:4.9}
+};
+
+/* ===== GIÁ CÀY BELI / FRAGMENT & DỊCH VỤ ===== */
+const GIA_BELI_PER_M=1000,GIA_FRAG_PER_K=500;
+const I=(n,p)=>({n,p});
+const CB=m=>({n:m+'M Beli',p:m*GIA_BELI_PER_M,tab:'beli',qty:m});
+const CF=k=>({n:k+'K Fragment',p:k*GIA_FRAG_PER_K,tab:'frag',qty:k});
+const withTiers=c=>{
+  c.tiers=[];
+  c.items.forEach(it=>{
+    const d=Array.isArray(it.p),a=d?it.p:[it.p];
+    a.forEach((p,i)=>{
+      if(p!=null)c.tiers.push({label:it.n+(d?' – '+c.cols[i]:''),price:p});
+    });
+  });
+  return c;
+};
+const SERVICES=[
+  {id:'level',icon:'',name:'Cày Level',desc:'Lên cấp theo khoảng level bạn cần, hoặc lên Max luôn.',color:'#c2410c',hot:true,home:true,
+   items:[I('Lv 1 → 700',7000),I('Lv 700 → 1500',10000),I('Lv 1500 → Max',15000),I('Level 1 – Max',20000),I('Làm nhiệm vụ ẩn 2800–3000',27000)]},
+  {id:'mastery',icon:'',name:'Cày Mastery',desc:'Cày Mastery cho vũ khí hoặc trái ác quỷ.',color:'#6d28d9',
+   items:[I('1 → 300 (vũ khí)',5000),I('1 → 600 (vũ khí)',20000),I('1 → 300 (cày trái)',10000),I('1 → 600 (cày trái)',40000)]},
+  {id:'beli',icon:'',name:'Cày Beli & Fragment',desc:'Nhập số lượng Beli hoặc Fragment tùy ý, tính tiền ngay.',color:'#0f766e',home:true,calc:true,
+   items:[CB(5),CB(10),CB(50),CB(100),CF(2),CF(10),CF(20)]},
+  {id:'kiem',icon:'',name:'Kiếm & Vật phẩm',desc:'Lấy kiếm và vật phẩm đặc biệt.',color:'#b91c1c',
+   items:[I('Yama',15000),I('Tushita',20000),I('CDK',20000),I('Mỏ neo',30000),I('Tam bảo kiếm',18000),I('Soul Guitar',10000),I('Fox Lamp',15000),I('Full đảo cáo',35000),I('Yoru V2',15000),I('Yoru V3',40000)]},
+  {id:'toc',icon:'',name:'Lấy Tộc V2 / V3',desc:'Lấy tộc V2, V3 và tộc V1.',color:'#a16207',cols:['V2','V3'],
+   items:[I('Người',[2000,2000]),I('Thỏ',[2000,2000]),I('Cá',[2000,3000]),I('Thiên thần',[2000,3000]),I('Quỷ',[2000,5000]),I('Cyborg',[2000,null]),I('Lấy Cyborg V1',20000),I('Lấy tộc Quỷ V1',20000)]},
+  {id:'v4',icon:'',name:'V4 – Gear',desc:'Gạt cần, lên Gear và đánh boss V4.',color:'#4338ca',home:true,
+   items:[I('Gạt cần A–Z',10000),I('1 Gear',6000),I('2 Gear',12000),I('3 Gear',18000),I('Full Gear (tộc thường)',25000),I('Full Gear (tộc Cyborg)',27000),I('Đánh Rip Indra',10000),I('Đánh Dough King',10000)]},
+  {id:'raid',icon:'',name:'Raid Trái Ác Quỷ',desc:'Thức tỉnh Full Chiêu - Free Fragment.',color:'#be123c',home:true,
+   items:[
+     I('Thức tỉnh trái thường (Full chiêu)',15000),
+     I('Thức tỉnh Mochi / Dough (Full chiêu)',20000),
+     I('Thức tỉnh Phoenix (Full chiêu)',35000),
+     I('Thức tỉnh Gravity (Full chiêu)',45000),
+     I('Thức tỉnh Lightning (Full chiêu)',45000)
+   ]},
+  {id:'nv',icon:'',name:'Nhiệm vụ – Vật phẩm',desc:'Làm nhiệm vụ lấy vật phẩm hiếm.',color:'#0369a1',
+   items:[I('Sanguine Art (không gồm Leviathan)',10000),I('Godhuman',40000),I('Kéo tim về Tiki',30000),I('Kéo tim về Hydra',40000),I('Lấy nguyệt thạch (bóng tối) / 1 cái',10000)]},
+  {id:'draco',icon:'',name:'Draco',desc:'Nâng Draco và lấy đồ rồng.',color:'#9a3412',
+   items:[I('Draco V1',10000),I('Draco V2',15000),I('Draco V3',15000),I('Draco V4 1 Gear',25000),I('Draco V4 Full Gear',40000),I('Lấy súng rồng',15000),I('Lấy kiếm rồng',15000),I('Lấy full 8 đai',35000)]}
+].map(withTiers);
+
+const fmt=n=>n.toLocaleString('vi-VN')+'đ';
+const fmtK=n=>n===0?'Free':n%1000===0?(n/1000)+'k':fmt(n);
+const money=n=>n===0?'Miễn phí':fmt(n);
+const priceRange=x=>{const p=x.tiers.map(t=>t.price).filter(n=>n>0);if(!p.length)return'Liên hệ';const a=Math.min(...p),b=Math.max(...p);return a===b?fmtK(a):fmtK(a)+' – '+fmtK(b)};
+const orderable=SERVICES;
+const $=id=>document.getElementById(id);
+const put=(id,html)=>{const e=$(id);if(e)e.innerHTML=html};
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeRuleHTML=s=>esc(s)
+  .replace(/&lt;br\s*\/?&gt;/gi,'<br>')
+  .replace(/&lt;a\s+href=&quot;(https:\/\/[^&quot;]+)&quot;[^&gt;]*&gt;(.*?)&lt;\/a&gt;/gi,'<a href="$1" target="_blank" rel="noopener">$2</a>');
+
+const LS={
+  get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},
+  set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}},
+  del(k){try{localStorage.removeItem(k)}catch(e){}}
+};
+LS.del('bb_users');
+const SS={
+  get(k,d){try{const v=sessionStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},
+  set(k,v){try{sessionStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}},
+  del(k){try{sessionStorage.removeItem(k)}catch(e){}}
+};
+const WORKER_URL=String(CONFIG.workerUrl||'').replace(/\/+$/,'');
+const wk=p=>WORKER_URL?WORKER_URL+p:'';
+const endpointFor=p=>wk(p)||CONFIG.formEndpoint||'';
+
+/* ========== NÚT GIAO DIỆN SÁNG / TỐI ========== */
+function applyTheme(t){
+  const dark=t==='dark';
+  if(dark)document.documentElement.dataset.theme='dark';
+  else delete document.documentElement.dataset.theme;
+  const b=$('themeBtn');if(b)b.textContent=dark?'☀️ Sáng':'🌙 Tối';
+  try{localStorage.setItem('bb_theme',dark?'dark':'light')}catch(e){}
+}
+applyTheme(document.documentElement.dataset.theme==='dark'?'dark':'light');
+$('themeBtn').onclick=()=>applyTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');
+
+/* ========== BANNER & THANH MẠNG XÃ HỘI ========== */
+{
+  const img=$('heroBannerImg'),wrap=$('heroBanner');
+  const queue=[CONFIG.heroBanner,...(CONFIG.heroBannerFallbacks||[])].filter(Boolean);
+  let idx=0;
+  const tryNext=()=>{
+    if(idx>=queue.length){wrap.classList.add('no-img');return}
+    img.src=queue[idx++];
+  };
+  img.onerror=tryNext;
+  tryNext();
+}
+
+const SOC_LIST=[
+  {label:'Zalo chính thức',url:CONFIG.zalo,cls:'soc-zalo',svg:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3C6.5 3 2 6.8 2 11.4c0 2.5 1.3 4.8 3.5 6.4L4.7 21l3.6-1.9c1.1.3 2.4.5 3.7.5 5.5 0 10-3.8 10-8.4S17.5 3 12 3zm-3.2 10.6H6.2v-.9l1.8-2.3H6.3V9.5h2.5v.9L7 12.7h1.8v.9zm2.6 0H10.4V9.5h1v4.1zm3.4 0h-2.4V9.5h1v3.2h1.4v.9zm3.1-2c0 1.2-.8 2.1-2 2.1s-2-.9-2-2.1.8-2.1 2-2.1 2 .9 2 2.1z"/></svg>'},
+  {label:'Kênh TikTok',url:CONFIG.tiktok,cls:'soc-tiktok',svg:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.6 5.82A4.28 4.28 0 0 1 15.54 3h-3.09v12.4a2.59 2.59 0 0 1-2.59 2.5 2.59 2.59 0 0 1-2.59-2.59 2.59 2.59 0 0 1 2.59-2.59c.27 0 .53.04.77.12V9.7a5.7 5.7 0 0 0-.77-.05A5.68 5.68 0 0 0 4.18 15.3 5.68 5.68 0 0 0 9.86 21a5.68 5.68 0 0 0 5.68-5.68V9.02a7.35 7.35 0 0 0 4.28 1.37V7.3a4.28 4.28 0 0 1-3.22-1.48z"/></svg>'},
+  {label:'Server Discord',url:CONFIG.discord,cls:'soc-discord',svg:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.3 4.4A19.8 19.8 0 0 0 15.4 3l-.6 1.2a18.2 18.2 0 0 0-5.6 0L8.6 3a19.8 19.8 0 0 0-4.9 1.5C.6 9.1-.3 13.7.1 18.2a20 20 0 0 0 6 3l1.2-2c-.7-.3-1.4-.6-2-1l.5-.4c3.9 1.8 8.2 1.8 12.1 0l.5.4c-.6.4-1.3.7-2 1l1.2 2a20 20 0 0 0 6-3c.5-5.2-.8-9.7-3.3-13.8zM8 15.3c-1.2 0-2.1-1.1-2.1-2.4s.9-2.4 2.1-2.4 2.1 1.1 2.1 2.4-.9 2.4-2.1 2.4zm8 0c-1.2 0-2.1-1.1-2.1-2.4s.9-2.4 2.1-2.4 2.1 1.1 2.1 2.4-.9 2.4-2.1 2.4z"/></svg>'},
+  {label:'Fanpage Official',url:CONFIG.facebook,cls:'soc-fb',svg:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M14 13.5h2.5l1-4H14v-2c0-1.03 0-2 2-2h1.5V2.14c-.33-.04-1.56-.14-2.86-.14-2.72 0-4.64 1.66-4.64 4.7v2.8H7v4h3V22h4v-8.5z"/></svg>'}
+];
+put('socialBar',SOC_LIST.map(s=>s.url
+  ?`<a class="soc-item" href="${esc(s.url)}" target="_blank" rel="noopener"><span class="soc-ic ${s.cls}">${s.svg}</span><span class="soc-lbl">${esc(s.label)}</span></a>`
+  :`<button type="button" class="soc-item" style="background:none;border:0" data-soc-alert="${esc(s.label)}"><span class="soc-ic ${s.cls}">${s.svg}</span><span class="soc-lbl">${esc(s.label)}</span></button>`
+).join(''));
+$('socialBar').addEventListener('click',e=>{
+  const b=e.target.closest('[data-soc-alert]');
+  if(b)alert('Shop đang cập nhật kênh '+b.dataset.socAlert+'.');
+});
+
+/* ========== TOP 5 NGƯỜI NẠP TIỀN NHIỀU NHẤT THÁNG ========== */
+async function renderTicker(){
+  const el=$('tickerTrack');
+  const lbl=$('tickerLabel');
+  if(!el)return;
+  if(lbl)lbl.textContent='🏆 TOP NẠP THÁNG';
+  try{
+    const url=wk('/top-deposits');
+    if(!url)throw new Error('No worker');
+    const r=await fetch(url);
+    const j=await r.json();
+    if(!r.ok||!j.ok||!Array.isArray(j.top))throw new Error('Invalid top');
+    const list=j.top.slice(0,5);
+    if(!list.length){
+      el.innerHTML='<span class="tk-item">🏆 Chưa có dữ liệu Top nạp tháng này.</span>';
+      return;
+    }
+    const html=list.map((it,i)=>{
+      const badgeCls=i===0?'tk-1':i===1?'tk-2':i===2?'tk-3':'tk-other';
+      const who=it.name||it.username||'Ẩn danh';
+      const amt=Number(it.amount)||0;
+      return `
+      <span class="tk-item">
+        <span class="tk-badge ${badgeCls}">Top #${i+1}</span>
+        <span class="tk-name">${esc(who)}</span>
+        <span>đã nạp</span>
+        <span class="tk-amt">${fmt(amt)}</span>
+      </span>`;
+    }).join('');
+    el.innerHTML=html+html;
+  }catch(e){
+    el.innerHTML='<span class="tk-item">🏆 Đang cập nhật Top 5 nạp tháng...</span>';
+  }
+}
+
+renderTicker();
+setInterval(renderTicker,30000);
+/* ========== RENDER DỊCH VỤ, BẢNG GIÁ, LUẬT, FOOTER ========== */
+const cardHTML=x=>`<article class="card glass rev${x.hot?' hot':''}" data-id="${esc(x.id)}" style="--c1:${esc(x.color)}">${x.hot?'<span class="tag">Được chọn nhiều</span>':''}<div class="ic">${esc(x.icon)}</div><h3>${esc(x.name)}</h3><p>${esc(x.desc)}</p><div class="price range">${priceRange(x)} <small>/ tùy gói</small></div><div class="time">${x.calc?'Nhập số lượng tùy ý':x.tiers.length+' gói để chọn'}</div><button class="btn ${x.hot?'btn-g':'btn-o'}" data-pick="${esc(x.id)}">Chọn Gói</button></article>`;
+put('cards',SERVICES.filter(x=>x.home).map(cardHTML).join(''));
+put('quick',SERVICES.filter(x=>x.home).map(x=>`<a class="q" href="#pricing"><span>${esc(x.name)}</span><b>${priceRange(x)}</b></a>`).join(''));
+const panelHTML=c=>{let k=0;return `<section class="panel rev" style="--c1:${esc(c.color)}"><h3 class="ph"><span>${esc(c.icon)}</span>${esc(c.name)}</h3>${c.cols?`<div class="pcols">${c.cols.map(v=>`<b>${esc(v)}</b>`).join('')}</div>`:''}${c.items.map(it=>{const a=Array.isArray(it.p)?it.p:[it.p];return `<div class="pr"><span class="pn">${esc(it.n)}</span><span class="pps">${a.map(p=>p==null?`<span class="pp na" aria-label="Không hỗ trợ">—</span>`:`<button type="button" class="pp" data-cat="${esc(c.id)}" data-t="${k++}"${it.tab?` data-tab="${esc(it.tab)}" data-qty="${esc(it.qty)}"`:''} aria-label="Đặt ${esc(it.n)}">${fmtK(p)}</button>`).join('')}</span></div>`}).join('')}${c.calc?`<div class="pshort"><button type="button" class="btn btn-o" data-calc="beli">Tính giá Beli</button><button type="button" class="btn btn-o" data-calc="frag">Tính giá Fragment</button></div>`:''}</section>`};
+put('poster',SERVICES.map(panelHTML).join(''));
+put('svc',orderable.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join(''));
+put('rules-list',(CONFIG.rules||[]).map(r=>`<div class="rule-sec glass"><h3>${esc(r.t)}</h3><ul>${r.i.map(x=>`<li><b>${esc(x[0])}</b> ${safeRuleHTML(x[1])}</li>`).join('')}</ul></div>`).join('')+(CONFIG.rulesNote?`<p class="rule-note">${safeRuleHTML(CONFIG.rulesNote)}</p>`:''));
+put('contacts',[['Facebook',CONFIG.facebook,''],['TikTok',CONFIG.tiktok,''],['Discord',CONFIG.discord,''],['Zalo',CONFIG.zalo,''],['Hotline',CONFIG.phone&&'tel:'+CONFIG.phone.replace(/\s/g,''),CONFIG.phone]].filter(l=>l[1]).map(l=>`<li><a href="${esc(l[1])}" target="_blank" rel="noopener">${esc(l[0])}${l[2]?': '+esc(l[2]):''}</a></li>`).join('')||'<li>Đang cập nhật</li>');
+
+/* ========== REVEAL & FAQ ========== */
+const io=new IntersectionObserver(es=>es.forEach(e=>{
+  if(!e.isIntersecting)return;const t=e.target;t.classList.add('in');io.unobserve(t);
+  if(t.classList.contains('card'))setTimeout(()=>{t.classList.remove('rev','in');t.style.transitionDelay=''},1200);
+}),{threshold:.08});
+document.querySelectorAll('.rev').forEach(el=>{
+  const i=[...el.parentElement.children].filter(c=>c.classList.contains('rev')).indexOf(el);
+  el.style.transitionDelay=(i*.06)+'s';io.observe(el);
+});
+
+const faqs=[
+  ['Tài khoản của tôi có bị khóa không?','Chúng tôi dùng cách cày an toàn, nhưng mọi dịch vụ cày thuê đều có rủi ro vi phạm ToS Roblox. Bạn nên cân nhắc trước khi đặt.'],
+  ['Tôi có phải đưa mật khẩu không?','Có, người cày cần đăng nhập vào tài khoản. Mật khẩu và mã 2FA được mã hóa RSA ngay trên trình duyệt của bạn trước khi gửi đi, và tự động xóa khỏi máy chủ ngay khi đơn hoàn thành hoặc bị hủy.'],
+  ['Mất bao lâu để hoàn thành đơn?','Từ 30 phút (Raid) đến 5 ngày (Race V4). Thời gian cụ thể ghi ở từng gói và có thể lệch tùy tiến độ tài khoản.'],
+  ['Thanh toán bằng cách nào?','Hiện chúng tôi nhận thẻ cào Viettel, Vinaphone, Mobifone, Zing, Garena, Gate và Vcoin, nạp ở mục "Nạp thẻ cào" trong menu tài khoản. Muốn nạp bằng tài khoản ngân hàng, vui lòng liên hệ Zalo 0942062013.'],
+  ['Nếu đơn chưa xong thì sao?','Nếu trễ quá thời gian cam kết mà chưa có lý do rõ ràng, bạn được hoàn tiền phần chưa thực hiện.'],
+  ['Tôi có thể theo dõi tiến độ không?','Có. Bạn nhận ảnh chụp tiến độ qua Zalo hoặc Discord, và có thể hỏi bất kỳ lúc nào.']
+];
+const fl=$('faqList');
+if(fl)fl.innerHTML=faqs.map((f,i)=>`<div class="qa glass"><button aria-expanded="false" aria-controls="a${i}">${esc(f[0])}<span>+</span></button><div class="ans" id="a${i}"><div>${esc(f[1])}</div></div></div>`).join('');
+if(fl)fl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const q=b.parentElement,open=!q.classList.contains('open');q.classList.toggle('open',open);b.setAttribute('aria-expanded',open)});
+
+/* ========== ĐĂNG KÝ / ĐĂNG NHẬP / REMEMBER ME / FIREBASE / ADMIN ========== */
+function sanitizeSession(raw){
+  if(!raw||!raw.username)return null;
+  const s={
+    username:String(raw.username),
+    email:String(raw.email||''),
+    roblox:String(raw.roblox||''),
+    phone:String(raw.phone||''),
+    fullname:String(raw.fullname||''),
+    createdAt:Number(raw.createdAt)||0,
+    lastLogin:Number(raw.lastLogin)||0
+  };
+  if(raw.uid)s.uid=String(raw.uid);
+  if(raw.displayName)s.displayName=String(raw.displayName);
+  if(raw.photoURL)s.photoURL=String(raw.photoURL);
+  if(raw.isGoogle)s.isGoogle=true;
+  return s;
+}
+function persistSession(s,remember){
+  const clean=sanitizeSession(s);
+  if(!clean){
+    LS.del('bb_session');LS.del('bb_remember');SS.del('bb_session');
+    return;
+  }
+  if(remember){
+    LS.set('bb_session',clean);
+    LS.set('bb_remember',true);
+    SS.del('bb_session');
+  }else{
+    SS.set('bb_session',clean);
+    LS.del('bb_session');
+    LS.del('bb_remember');
+  }
+}
+
+let session=sanitizeSession(LS.get('bb_session',null))||sanitizeSession(SS.get('bb_session',null));
+if(LS.get('bb_session',null))LS.set('bb_session',sanitizeSession(LS.get('bb_session',null)));
+
+let adminToken='';try{adminToken=sessionStorage.getItem('bb_admin')||''}catch(e){}
+let serverBalance=0;
+
+const toHex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+async function pbkdf2(pw,salt,iterations=100000){
+  const enc=new TextEncoder(),key=await crypto.subtle.importKey('raw',enc.encode(pw),'PBKDF2',false,['deriveBits']);
+  return toHex(await crypto.subtle.deriveBits({name:'PBKDF2',salt:enc.encode(salt),iterations,hash:'SHA-256'},key,256));
+}
+const pubUser=u=>({username:u.username,roblox:u.roblox||'',email:u.email||'',phone:u.phone||'',fullname:u.fullname||'',createdAt:u.createdAt||0,lastLogin:u.lastLogin||0});
+
+async function serverRegister(username,email,salt,hash,extra={},strict=false){
+  const url=wk('/account-register');if(!url)return false;
+  try{
+    const r=await fetch(url,{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({username,email,salt:salt||'',hash:hash||'',...extra})
+    });
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok||!j.ok){
+      if(strict){
+        if(r.status===409)throw new Error(j.error||'Tên đăng nhập đã được dùng.');
+        throw new Error(j.error||'Không đăng ký được tài khoản trên máy chủ.');
+      }
+      return false;
+    }
+    return true;
+  }catch(e){
+    if(strict)throw(e instanceof TypeError?new Error('Không kết nối được máy chủ. Vui lòng thử lại.'):e);
+    return false;
+  }
+}
+
+// Xác thực qua Worker (không lưu hash/salt trong LocalStorage)
+async function localAuth(action,d){
+  if(!(window.crypto&&crypto.subtle))throw new Error('Trình duyệt không hỗ trợ mã hóa. Hãy mở trang qua https.');
+  if(!WORKER_URL)throw new Error('Chưa cấu hình máy chủ xác thực.');
+
+  if(action==='register'){
+    const salt=toHex(crypto.getRandomValues(new Uint8Array(16)));
+    const hash=await pbkdf2(d.password,salt,100000);
+    await serverRegister(d.username,d.email.toLowerCase(),salt,hash,{roblox:d.roblox||''},true);
+    return pubUser({
+      username:d.username,
+      email:d.email.toLowerCase(),
+      roblox:d.roblox||'',
+      createdAt:Date.now(),
+      lastLogin:Date.now()
+    });
+  }
+
+  let r,j={};
+  try{
+    r=await fetch(wk('/account-login'),{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({username:d.username,password:d.password})
+    });
+    j=await r.json().catch(()=>({}));
+  }catch(e){
+    throw new Error('Không kết nối được máy chủ. Vui lòng kiểm tra mạng và thử lại.');
+  }
+
+  if(r.ok&&j.ok&&j.user){
+    return pubUser({
+      username:j.user.username,
+      email:j.user.email||'',
+      roblox:j.user.roblox||'',
+      createdAt:j.user.createdAt||Date.now(),
+      lastLogin:Date.now()
+    });
+  }
+  if(r.status===401)throw new Error('Sai tên đăng nhập hoặc mật khẩu.');
+  throw new Error(j.error||'Không thể đăng nhập. Vui lòng thử lại.');
+}
+
+async function remoteAuth(action,d){
+  const body=action==='login'
+    ?{action:'login',username:d.username,password:d.password}
+    :{action,...d};
+  const r=await fetch(CONFIG.authEndpoint,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(body)});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok||!j.ok)throw new Error(j.error||'Không thực hiện được. Vui lòng thử lại.');
+  return{
+    username:j.user.username,roblox:j.user.roblox||'',email:j.user.email||'',
+    phone:j.user.phone||'',fullname:j.user.fullname||'',createdAt:j.user.createdAt||0,
+    lastLogin:j.user.lastLogin||Date.now()
+  };
+}
+
+const authBox=$('auth'),auForm=$('auForm');let auMode='login',pendingAfterAuth=null;
+function auSetMode(m){
+  auMode=m;
+  authBox.querySelectorAll('.tab').forEach(b=>{const on=b.dataset.au===m;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});
+  authBox.querySelectorAll('[data-reg]').forEach(e=>e.hidden=m!=='register');
+  authBox.querySelectorAll('[data-usr]').forEach(e=>e.hidden=m==='admin');
+  authBox.querySelectorAll('[data-adm]').forEach(e=>e.hidden=m!=='admin');
+  $('au-remember-wrap').hidden=m!=='login';
+  $('au-social-wrap').hidden=m==='admin';
+  $('au-admin-btn').hidden=m!=='login';
+  $('au-ulabel').textContent='Tên đăng nhập';
+  $('au-go').textContent=m==='register'?'Tạo tài khoản':m==='admin'?'Đăng nhập admin':'Đăng nhập';
+  $('au-pw').autocomplete=m==='register'?'new-password':'current-password';
+  $('au-err').textContent='';
+}
+function needLogin(fn,msg){pendingAfterAuth=fn;openAuth('login',true);$('au-need').textContent=msg||'Bạn cần đăng nhập hoặc đăng ký để đặt đơn.'}
+function openAuth(m,need){
+  const mode=m||'login';
+  if(!need)pendingAfterAuth=null;
+  auSetMode(mode);$('au-need').hidden=!need;
+  authBox.classList.add('show');document.body.style.overflow='hidden';
+  setTimeout(()=>{const f=$(mode==='admin'?'au-token':'au-user');if(f)f.focus()},50);
+}
+function closeAuth(){pendingAfterAuth=null;authBox.classList.remove('show');document.body.style.overflow=''}
+function authUI(){
+  const logged=!!session;
+  $('userMenu').hidden=!logged;$('navAuth').hidden=logged;
+  if(logged){
+    $('navUser').textContent=session.displayName||session.username;
+    $('walletAmt').textContent=$('cd-bal').textContent=fmtBal(serverBalance);
+  }else closeMenu();
+  const bu=$('bk-user');if(bu){bu.textContent=logged?session.username:'';$('bk-userline').hidden=!logged}
+  const bl=$('bk-loginline');if(bl)bl.hidden=logged;
+}
+function adminUI(){$('navAdmin').hidden=!adminToken}
+
+$('navAuth').onclick=()=>{if(session){handleLogout()}else openAuth('login')};
+authBox.querySelectorAll('.tab').forEach(b=>b.onclick=()=>auSetMode(b.dataset.au));
+$('au-close').onclick=closeAuth;
+authBox.addEventListener('click',e=>{if(e.target===authBox)closeAuth()});
+$('au-admin-btn').onclick=()=>{auSetMode('admin');setTimeout(()=>$('au-token').focus(),30)};
+$('au-admin-back').onclick=()=>{auSetMode('login');setTimeout(()=>$('au-user').focus(),30)};
+
+/* ---- ĐĂNG NHẬP ADMIN ---- */
+async function adminLogin(){
+  const token=$('au-token').value.trim(),err=$('au-err'),btn=$('au-go');
+  err.textContent='';
+  if(!token){err.textContent='Vui lòng nhập token admin.';return}
+  if(!WORKER_URL){err.textContent='Chưa cấu hình CONFIG.workerUrl.';return}
+  const prevLabel=btn.textContent;
+  btn.disabled=true;btn.textContent='Đang kiểm tra...';
+  try{
+    const r=await fetch(WORKER_URL+'/admin-check',{
+      method:'POST',
+      headers:{'Authorization':'Bearer '+token,'Content-Type':'application/json'},
+      body:'{}'
+    });
+    let j=null;
+    try{j=await r.json()}catch(parseErr){err.textContent='Máy chủ trả về lỗi không xác định';return}
+    if(r.ok&&j&&j.ok===true){
+      adminToken=token;
+      try{sessionStorage.setItem('bb_admin',token)}catch(e){}
+      $('au-token').value='';
+      adminUI();
+      location.hash='quan-tri';
+      closeAuth();
+      return;
+    }
+    if(r.status===429){err.textContent='Thử quá nhiều lần, vui lòng đợi ít phút.';return}
+    err.textContent=String((j&&(j.error||j.message))||('Sai token admin (HTTP '+r.status+')'));
+  }catch(netErr){
+    err.textContent='Không kết nối được máy chủ. Kiểm tra mạng hoặc thử lại sau.';
+  }finally{
+    btn.disabled=false;btn.textContent=prevLabel;
+  }
+}
+
+auForm.addEventListener('submit',async e=>{
+  e.preventDefault();
+  if(auMode==='admin'){adminLogin();return}
+  const username=$('au-user').value.trim(),password=$('au-pw').value,err=$('au-err'),btn=$('au-go');
+  err.textContent='';
+
+  let d={username,password};
+  if(auMode==='register'){
+    d.email=$('au-email').value.trim();
+    d.roblox=$('au-rb').value.trim();
+    if(!/^[A-Za-z0-9_]{3,20}$/.test(d.username)){err.textContent='Tên đăng nhập gồm 3–20 ký tự: chữ, số hoặc dấu gạch dưới.';return}
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email)){err.textContent='Email không hợp lệ.';return}
+    if(d.roblox&&!/^[A-Za-z0-9_]{3,20}$/.test(d.roblox)){err.textContent='Username Roblox không hợp lệ.';return}
+    if(d.password.length<8){err.textContent='Mật khẩu tối thiểu 8 ký tự.';return}
+    if(d.password!==$('au-pw2').value){err.textContent='Hai mật khẩu không khớp.';return}
+  }else{
+    if(!d.username||!d.password){err.textContent='Vui lòng nhập tên đăng nhập và mật khẩu.';return}
+  }
+
+  btn.disabled=true;const label=btn.textContent;btn.textContent='Đang xử lý...';
+  try{
+    const u=await (CONFIG.authEndpoint?remoteAuth:localAuth)(auMode,d);
+    const remember=auMode==='login'?$('au-remember').checked:false;
+    session=sanitizeSession(u);
+    persistSession(session,remember);
+    const next=pendingAfterAuth;auForm.reset();$('au-remember').checked=true;closeAuth();authUI();await refreshBalance();
+    if(next)next();
+  }catch(ex){err.textContent=ex.message||'Có lỗi xảy ra. Vui lòng thử lại.'}
+  btn.disabled=false;btn.textContent=label;
+});
+
+/* ---- ĐĂNG NHẬP GOOGLE QUA FIREBASE AUTH ---- */
+function bindFirebaseAuth(){
+  const fb=window.firebaseAuth;
+  if(!fb)return;
+  const {auth,GoogleAuthProvider,signInWithPopup,onAuthStateChanged}=fb;
+
+  onAuthStateChanged(auth,user=>{
+    if(user&&!session){
+      const username=user.email||user.uid;
+      session=sanitizeSession({
+        username,
+        email:user.email||'',
+        displayName:user.displayName||'',
+        photoURL:user.photoURL||'',
+        uid:user.uid,
+        isGoogle:true,
+        lastLogin:Date.now()
+      });
+      persistSession(session,true);
+      authUI();
+      refreshBalance();
+    }
+  });
+
+  async function googleSignIn(){
+    const err=$('au-err');err.textContent='';
+    try{
+      const provider=new GoogleAuthProvider();
+      const result=await signInWithPopup(auth,provider);
+      const user=result.user;
+      const username=user.email||user.uid;
+      session=sanitizeSession({
+        username,
+        email:user.email||'',
+        displayName:user.displayName||'',
+        photoURL:user.photoURL||'',
+        uid:user.uid,
+        isGoogle:true,
+        lastLogin:Date.now()
+      });
+      persistSession(session,true);
+      serverRegister(username,user.email||'',null,null,{googleUid:user.uid},false);
+      const next=pendingAfterAuth;
+      closeAuth();
+      authUI();
+      await refreshBalance();
+      if(next)next();
+    }catch(ex){
+      if(ex&&ex.code==='auth/popup-closed-by-user')return;
+      if(ex&&ex.code==='auth/account-exists-with-different-credential'){
+        err.textContent='Email đã được dùng cho cách đăng nhập khác.';return;
+      }
+      err.textContent=(ex&&ex.message)||'Đăng nhập Google thất bại. Vui lòng thử lại.';
+    }
+  }
+
+  if($('au-google-btn'))$('au-google-btn').onclick=googleSignIn;
+}
+if(window.firebaseAuth)bindFirebaseAuth();
+else window.addEventListener('firebase-ready',bindFirebaseAuth,{once:true});
+
+/* ========== MÃ HÓA RSA BẮT BUỘC THÔNG TIN TÀI KHOẢN ROBLOX ========== */
+function pemToBuf(pem){
+  const b64=String(pem||'').replace(/-----[^-]+-----/g,'').replace(/\s+/g,'');
+  const bin=atob(b64),buf=new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++)buf[i]=bin.charCodeAt(i);
+  return buf.buffer;
+}
+const b64u=b=>btoa(String.fromCharCode(...new Uint8Array(b)));
+let cachedPubKey=null;
+
+async function getPubKey(){
+  if(cachedPubKey)return cachedPubKey;
+  let pem=CONFIG.publicKey;
+  if(!pem&&wk('/public-key')){
+    let r,j={};
+    try{
+      r=await fetch(wk('/public-key'));
+      j=await r.json().catch(()=>({}));
+    }catch(e){
+      throw new Error('Không thể mã hóa thông tin, vui lòng thử lại.');
+    }
+    if(!r.ok||r.status===503||!j||!j.publicKey){
+      throw new Error('Không thể mã hóa thông tin, vui lòng thử lại.');
+    }
+    pem=j.publicKey;
+  }
+  if(!pem){
+    throw new Error('Không thể mã hóa thông tin, vui lòng thử lại.');
+  }
+  try{
+    cachedPubKey=await crypto.subtle.importKey(
+      'spki',
+      pemToBuf(pem),
+      {name:'RSA-OAEP',hash:'SHA-256'},
+      false,
+      ['encrypt']
+    );
+    return cachedPubKey;
+  }catch(e){
+    cachedPubKey=null;
+    throw new Error('Không thể mã hóa thông tin, vui lòng thử lại.');
+  }
+}
+
+async function encryptCreds(robloxUser,robloxPass,backupCode,note=''){
+  if(!(window.crypto&&crypto.subtle)){
+    throw new Error('Không thể mã hóa thông tin, vui lòng thử lại.');
+  }
+  const pub=await getPubKey();
+  try{
+    const payload=JSON.stringify({
+      username:robloxUser,
+      password:robloxPass,
+      backupCode,
+      note,
+      t:Date.now()
+    });
+    const enc=new TextEncoder();
+    const aesKey=await crypto.subtle.generateKey({name:'AES-GCM',length:256},true,['encrypt']);
+    const iv=crypto.getRandomValues(new Uint8Array(12));
+    const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},aesKey,enc.encode(payload));
+    const rawAes=await crypto.subtle.exportKey('raw',aesKey);
+    const ek=await crypto.subtle.encrypt({name:'RSA-OAEP'},pub,rawAes);
+    return {
+      alg:'RSA-OAEP+AES-256-GCM',
+      ek:b64u(ek),
+      iv:b64u(iv),
+      ct:b64u(ct)
+    };
+  }catch(e){
+    throw new Error('Không thể mã hóa thông tin, vui lòng thử lại.');
+  }
+}
+
+/* ========== MODAL ĐẶT HÀNG & TÍNH GIÁ ========== */
+const modal=$('modal'),form=$('form'),svc=$('svc'),qty=$('qty'),tierSel=$('tier');
+let customOrder=null,appliedCoupon=null;
+const curSvc=()=>SERVICES.find(x=>x.id===svc.value);
+const fillTiers=()=>{tierSel.innerHTML=curSvc().tiers.map((t,i)=>`<option value="${i}">${esc(t.label)} – ${money(t.price)}</option>`).join('')};
+const baseTotal=()=>customOrder?customOrder.total:curSvc().tiers[+tierSel.value||0].price*Math.max(1,+qty.value||1);
+const calc=()=>{
+  const base=baseTotal();
+  if(appliedCoupon&&appliedCoupon.min&&base<appliedCoupon.min){appliedCoupon=null;setCpMsg('Mã giảm giá đã được gỡ vì đơn chưa đủ mức tối thiểu.',false)}
+  const d=appliedCoupon?couponDiscount(appliedCoupon,base):0;
+  $('total').textContent=fmt(base);
+  $('discRow').hidden=$('finalRow').hidden=!appliedCoupon;
+  if(appliedCoupon){$('discCode').textContent=appliedCoupon.code;$('discAmt').textContent='-'+fmt(d);$('finalAmt').textContent=fmt(base-d)}
+};
+function openModal(id,tierIdx){
+  if(!session){needLogin(()=>openModal(id,tierIdx));return}
+  form.style.display='';$('ok').style.display='none';$('esub').textContent='';
+  setCustom(null);prefillUser();appliedCoupon=null;$('coupon').value='';setCpMsg('');
+  $('rbpw').type='password';$('rbpw-eye').textContent='Hiện';$('ep').textContent='';$('ea').textContent='';$('eb').textContent='';
+  if(!id&&svc.value==='beli')svc.value=orderable[0].id;
+  if(id&&orderable.some(x=>x.id===id))svc.value=id;
+  fillTiers();if(tierIdx!=null)tierSel.value=tierIdx;
+  calc();modal.classList.add('show');document.body.style.overflow='hidden';setTimeout(()=>$('user').focus(),50);
+}
+const closeModal=()=>{customOrder=null;modal.classList.remove('show');document.body.style.overflow=''};
+document.querySelectorAll('[data-order]').forEach(b=>b.addEventListener('click',()=>openModal(b.dataset.order)));
+$('cancel').onclick=closeModal;$('done').onclick=closeModal;
+modal.addEventListener('click',e=>{if(e.target===modal)closeModal()});
+
+/* Focus trap & ESC cho tất cả modal */
+addEventListener('keydown',e=>{
+  if(e.key==='Escape'){closeModal();closePicker();closeCalc();closeAuth();closeMenu();return}
+  if(e.key!=='Tab')return;
+  const openM=[modal,calcBox,authBox,picker].find(m=>m&&m.classList.contains('show'));
+  if(!openM)return;
+  const f=[...openM.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])')].filter(el=>el.offsetParent!==null);
+  if(!f.length)return;
+  const first=f[0],last=f[f.length-1];
+  if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}
+  else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}
+});
+
+svc.onchange=()=>{if(svc.value==='beli'){const alt=orderable.find(x=>x.id!=='beli');if(alt)svc.value=alt.id;closeModal();openCalc('beli');return}setCustom(null);fillTiers();calc()};
+tierSel.onchange=calc;qty.oninput=calc;
+form.addEventListener('submit',async e=>{
+  e.preventDefault();let ok=true;
+  const robloxUser=$('user').value.trim();
+  $('eu').textContent='';$('eq').textContent='';$('ep').textContent='';$('ea').textContent='';$('eb').textContent='';
+  if(!/^[A-Za-z0-9_]{3,20}$/.test(robloxUser)){$('eu').textContent='Username gồm 3–20 ký tự: chữ, số hoặc dấu gạch dưới.';ok=false}
+  const robloxPass=$('rbpw').value;
+  if(!robloxPass){$('ep').textContent='Vui lòng nhập mật khẩu Roblox để chúng tôi đăng nhập cày đơn.';ok=false}
+  else if(robloxPass.length>200){$('ep').textContent='Mật khẩu quá dài.';ok=false}
+  if(!$('agree').checked){$('ea').textContent='Bạn cần đồng ý để tiếp tục.';ok=false}
+  const backupCode=$('backupCode').value.trim();
+  if(!backupCode){$('eb').textContent='Vui lòng nhập mã dự phòng 2FA.';ok=false}
+  else if(backupCode.replace(/\s/g,'').length<6){$('eb').textContent='Mã dự phòng 2FA phải có ít nhất 6 ký tự.';ok=false}
+  const q=+qty.value;
+  if(!customOrder&&(!Number.isInteger(q)||q<1||q>50)){$('eq').textContent='Số lượng phải từ 1 đến 50.';ok=false}
+  if(!ok)return;
+  if(!session){$('esub').textContent='Bạn cần đăng nhập để đặt đơn.';return}
+  if($('hp').value){form.style.display='none';$('ok').style.display='block';return}
+  const sv=curSvc(),tg=sv.tiers[+tierSel.value||0],btn=$('send'),es=$('esub');
+  es.textContent='';
+  if(!endpointFor('/order-create')){es.textContent='Form chưa kết nối nơi nhận đơn. Vui lòng nhắn trực tiếp qua Zalo hoặc Discord để đặt.';return}
+
+  const baseAmt=baseTotal(),disc=appliedCoupon?couponDiscount(appliedCoupon,baseAmt):0,payTotal=baseAmt-disc;
+
+  if(wk('/balance-check')){
+    try{
+      const bc=await fetch(wk('/balance-check'),{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({account:session.username,total:payTotal})
+      });
+      const bcj=await bc.json().catch(()=>({}));
+      if(bc.ok&&bcj.ok&&!bcj.enough){
+        es.textContent=`Số dư không đủ. Cần ${fmt(payTotal)}, hiện có ${fmt(Number(bcj.balance)||0)}. Vui lòng nạp thêm!`;
+        return;
+      }
+    }catch(chkErr){}
+  }
+
+  const note=$('note').value.trim();
+  let creds;
+  try{
+    creds=await encryptCreds(robloxUser,robloxPass,backupCode,note);
+  }catch(ex){
+    es.textContent=ex.message||'Không thể mã hóa thông tin, vui lòng thử lại.';
+    return;
+  }
+
+  btn.disabled=true;btn.textContent='Đang mã hóa & gửi...';
+  try{
+    const acct={type:'order',account:session.username};
+    const pricing={subtotal:baseAmt,discount:disc,coupon:appliedCoupon?appliedCoupon.code:''};
+    const payload=customOrder
+      ?{service:'Cày Beli & Fragment',package:customOrder.package,amount:customOrder.amount,unit:customOrder.unit,username:robloxUser,...pricing,total:payTotal,note,credentials:creds,...acct}
+      :{service:sv.name,package:tg.label,username:robloxUser,quantity:q,...pricing,total:payTotal,note,credentials:creds,...acct};
+    const r=await fetch(endpointFor('/order-create'),{
+      method:'POST',
+      headers:{'Content-Type':'application/json','Accept':'application/json'},
+      body:JSON.stringify(payload)
+    });
+    const rj=await r.json().catch(()=>({}));
+    if(r.status===402){es.textContent=rj.error||'Số dư không đủ để đặt đơn này.';btn.disabled=false;btn.textContent='Gửi đơn';return}
+    if(r.status===400){es.textContent='Gửi đơn không thành công. Vui lòng thử lại.';btn.disabled=false;btn.textContent='Gửi đơn';return}
+    if(!r.ok||rj.ok===false)throw Object.assign(new Error(rj.error||r.status),{user:!!rj.error});
+    saveOrder({...(rj.id?{id:'#'+rj.id}:{}),service:payload.service,package:payload.package,total:payTotal});
+    await refreshBalance();
+    const keep=svc.value,keepT=tierSel.value;form.style.display='none';$('ok').style.display='block';appliedCoupon=null;setCpMsg('');form.reset();svc.value=keep;fillTiers();tierSel.value=keepT;calc();
+  }catch(err){
+    es.textContent=err.user?err.message:'Gửi đơn không thành công. Vui lòng thử lại hoặc nhắn trực tiếp qua Zalo/Discord.';
+  }
+  btn.disabled=false;btn.textContent='Gửi đơn';
+});
+
+const picker=$('picker');
+function openPicker(id){
+  const x=SERVICES.find(v=>v.id===id);if(!x)return;if(x.calc){openCalc('beli');return}
+  $('pk-title').textContent=x.name;$('pk-desc').textContent=x.desc;
+  $('pk-list').innerHTML=x.tiers.map((t,i)=>`<button type="button" class="tier" data-tier="${i}"><span><b>${esc(t.label)}</b></span><em>${money(t.price)}</em></button>`).join('');
+  picker.dataset.id=id;picker.classList.add('show');document.body.style.overflow='hidden';
+}
+function closePicker(){picker.classList.remove('show');document.body.style.overflow=''}
+document.addEventListener('click',e=>{const c=e.target.closest('.card');if(c&&c.dataset.id)openPicker(c.dataset.id)});
+$('pk-list').addEventListener('click',e=>{const b=e.target.closest('.tier');if(!b)return;const id=picker.dataset.id;closePicker();openModal(id,+b.dataset.tier)});
+document.addEventListener('click',e=>{const b=e.target.closest('.pp');if(!b)return;if(b.dataset.tab){openCalc(b.dataset.tab,+b.dataset.qty);return}openModal(b.dataset.cat,+b.dataset.t)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-calc]');if(b)openCalc(b.dataset.calc)});
+$('pk-close').onclick=closePicker;picker.addEventListener('click',e=>{if(e.target===picker)closePicker()});
+
+const prefillUser=()=>{if(session&&session.roblox&&!$('user').value)$('user').value=session.roblox};
+function setCustom(o){customOrder=o;$('tierRow').hidden=!!o;$('qtyRow').hidden=!!o;$('customLine').hidden=!o;if(o)$('cl-text').textContent='Gói: '+o.package+' ('+o.detail+')'}
+function openOrderCustom(o){if(!session){needLogin(()=>openOrderCustom(o));return}openModal('beli');setCustom(o);calc()}
+$('rbpw-eye').onclick=()=>{const i=$('rbpw'),h=i.type==='password';i.type=h?'text':'password';$('rbpw-eye').textContent=h?'Ẩn':'Hiện'};
+$('cl-edit').onclick=()=>{const o=customOrder;closeModal();if(o)openCalc(o.tab,o.input)};
+
+const couponDiscount=(c,base)=>c.type==='percent'?Math.round(base*c.value/100):Math.min(c.value,base);
+function setCpMsg(t,ok){const m=$('cpmsg');m.textContent=t||'';m.className='cpmsg'+(t?(ok?' ok':' bad'):'')}
+async function applyCoupon(){
+  const code=$('coupon').value.trim().toUpperCase();appliedCoupon=null;
+  if(!code){setCpMsg('');calc();return}
+  if(!wk('/coupon-check')){setCpMsg('Chưa kết nối máy chủ mã giảm giá.',false);calc();return}
+  setCpMsg('Đang kiểm tra...',true);
+  try{
+    const r=await fetch(wk('/coupon-check'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code,total:baseTotal()})});
+    const j=await r.json();
+    if(j.ok){const c=j.coupon;appliedCoupon={code:c.code,type:c.type,value:c.value,min:c.min||0,label:c.type==='percent'?'giảm '+c.value+'%':'giảm '+fmt(c.value)};setCpMsg('Đã áp dụng: '+appliedCoupon.label+'.',true)}
+    else setCpMsg(j.error||'Mã giảm giá không hợp lệ.',false);
+  }catch(e){setCpMsg('Không kiểm tra được mã. Vui lòng thử lại.',false)}
+  calc();
+}
+$('cp-apply').onclick=applyCoupon;
+$('coupon').addEventListener('input',()=>{appliedCoupon=null;setCpMsg('');calc()});
+$('coupon').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();applyCoupon()}});
+
+const fmtNum=n=>(+n.toFixed(3)).toLocaleString('vi-VN');
+const CC={
+  beli:{name:'Beli',unitLabel:'triệu',presets:[['5M',5],['10M',10],['50M',50],['100M',100]],desc:'Nhập số Beli muốn cày. Mặc định tính theo triệu (VD: 5 = 5M); số từ 1.000.000 trở lên được hiểu là số thô.',norm:v=>v>=1e6?v/1e6:v,price:m=>m*GIA_BELI_PER_M,raw:m=>Math.round(m*1e6),pkg:m=>fmtNum(m)+' triệu Beli',detail:m=>fmtNum(m*1e6)+' Beli'},
+  frag:{name:'Fragment',unitLabel:'K',presets:[['2K',2],['10K',10],['20K',20]],desc:'Nhập số Fragment muốn cày. Mặc định tính theo K (VD: 2 = 2K); số từ 1.000 trở lên được hiểu là số thô.',norm:v=>v>=1000?v/1000:v,price:k=>k*GIA_FRAG_PER_K,raw:k=>Math.round(k*1000),pkg:k=>fmtNum(k)+'K Fragment',detail:k=>fmtNum(k*1000)+' Fragment'}
+};
+const calcBox=$('calc'),ccIn=$('cc-in'),ccGo=$('cc-go');let ccTab='beli';
+function ccState(){
+  const t=CC[ccTab],raw=ccIn.value.trim();
+  if(ccIn.validity.badInput)return{ok:false,err:'Vui lòng nhập một số hợp lệ.'};
+  if(raw==='')return{ok:false,err:''};
+  const v=Number(raw);if(!Number.isFinite(v)||v<=0)return{ok:false,err:'Số lượng phải là số lớn hơn 0.'};
+  const u=t.norm(v),total=Math.round(t.price(u));if(total<1)return{ok:false,err:'Số lượng quá nhỏ.'};
+  return{ok:true,u,total,t};
+}
+function ccRender(){
+  const st=ccState();$('cc-err').textContent=st.err||'';
+  $('cc-qty').textContent=st.ok?st.t.pkg(st.u)+' ('+st.t.detail(st.u)+')':'—';
+  $('cc-total').textContent=st.ok?fmt(st.total):'0đ';ccGo.disabled=!st.ok;
+  document.querySelectorAll('#cc-pills .pill').forEach(b=>b.classList.toggle('on',ccIn.value!==''&&Number(ccIn.value)===+b.dataset.v));
+}
+function ccSetTab(tab,presetQty){
+  ccTab=tab;const t=CC[tab];
+  calcBox.querySelectorAll('.tab').forEach(b=>{const on=b.dataset.tab===tab;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});
+  $('cc-desc').textContent=t.desc;
+  $('cc-label').textContent='Số lượng '+t.name+' ('+t.unitLabel+')';
+  $('cc-pills').innerHTML=t.presets.map(([l,v])=>`<button type="button" class="pill" data-v="${v}">${l}</button>`).join('');
+  ccIn.value=presetQty!=null?presetQty:'';
+  ccRender();
+}
+function openCalc(tab,presetQty){
+  ccSetTab(tab||'beli',presetQty);
+  calcBox.classList.add('show');document.body.style.overflow='hidden';
+  setTimeout(()=>ccIn.focus(),50);
+}
+function closeCalc(){calcBox.classList.remove('show');document.body.style.overflow=''}
+calcBox.querySelectorAll('.tab').forEach(b=>b.onclick=()=>ccSetTab(b.dataset.tab));
+ccIn.addEventListener('input',ccRender);
+$('cc-pills').addEventListener('click',e=>{const b=e.target.closest('.pill');if(!b)return;ccIn.value=b.dataset.v;ccRender()});
+$('cc-close').onclick=closeCalc;
+calcBox.addEventListener('click',e=>{if(e.target===calcBox)closeCalc()});
+ccGo.onclick=()=>{
+  const st=ccState();if(!st.ok)return;
+  const o={
+    tab:ccTab,
+    input:+ccIn.value,
+    package:st.t.pkg(st.u),
+    detail:st.t.detail(st.u),
+    amount:st.t.raw(st.u),
+    unit:st.t.name,
+    total:st.total
+  };
+  closeCalc();
+  openOrderCustom(o);
+};
+
+/* ========== SỐ DƯ SERVER & LỊCH SỬ ĐƠN / THẺ / BIẾN ĐỘNG ========== */
+const fmtBal=n=>(Number(n)||0).toLocaleString('vi-VN')+' đ';
+const ST_ORDER={pending:'Chờ xử lý',processing:'Đang xử lý',done:'Hoàn thành',cancel:'Đã hủy'};
+const fmtTime=ts=>{if(!ts)return'—';const d=new Date(ts);return d.toLocaleDateString('vi-VN')+' '+d.toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'})};
+const sameDay=(ts,day)=>{if(!day)return true;const d=new Date(ts);const y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,'0'),dd=String(d.getDate()).padStart(2,'0');return `${y}-${m}-${dd}`===day};
+
+async function refreshBalance(){
+  if(!session){serverBalance=0;authUI();return 0}
+  const url=wk('/balance');
+  if(!url){authUI();return serverBalance}
+  try{
+    const r=await fetch(url,{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({account:session.username})
+    });
+    const j=await r.json().catch(()=>({}));
+    if(r.ok&&j.ok){
+      serverBalance=Number(j.balance)||0;
+      $('walletAmt').textContent=fmtBal(serverBalance);
+      const cb=$('cd-bal');if(cb)cb.textContent=fmtBal(serverBalance);
+      const pb=$('pf-bal');if(pb)pb.textContent=fmtBal(serverBalance);
+      const ab=$('ac-bal-s');if(ab)ab.textContent=fmtBal(serverBalance);
+    }
+  }catch(e){}
+  return serverBalance;
+}
+
+const uKey=p=>session?`bb_${p}_${session.username.toLowerCase()}`:'';
+const getOrders=()=>session?LS.get(uKey('orders'),[]):[];
+const setOrders=arr=>{if(session)LS.set(uKey('orders'),arr)};
+const getCards=()=>session?LS.get(uKey('cards'),[]):[];
+const setCards=arr=>{if(session)LS.set(uKey('cards'),arr)};
+const getWalletLogs=()=>session?LS.get(uKey('wlogs'),[]):[];
+const pushWalletLog=item=>{if(!session)return;const a=getWalletLogs();a.unshift({t:Date.now(),...item});LS.set(uKey('wlogs'),a.slice(0,200))};
+
+function saveOrder(o){
+  if(!session)return;
+  const arr=getOrders();
+  const id=o.id||('#OD'+Date.now().toString(36).toUpperCase());
+  arr.unshift({id,service:o.service,package:o.package,total:Number(o.total)||0,status:'pending',t:Date.now()});
+  setOrders(arr);
+  if(o.total>0)pushWalletLog({delta:-Number(o.total),note:`Đặt đơn ${id}: ${o.service} (${o.package})`});
+}
+
+/* ========== MENU USER & DROPDOWN ========== */
+const navUser=$('navUser'),ddMenu=$('ddMenu');
+function closeMenu(){if(ddMenu)ddMenu.hidden=true;if(navUser)navUser.setAttribute('aria-expanded','false')}
+if(navUser)navUser.onclick=e=>{
+  e.stopPropagation();
+  const open=ddMenu.hidden;
+  ddMenu.hidden=!open;
+  navUser.setAttribute('aria-expanded',open);
+};
+document.addEventListener('click',e=>{if(ddMenu&&!ddMenu.hidden&&!e.target.closest('#userMenu'))closeMenu()});
+
+async function handleLogout(){
+  session=null;serverBalance=0;
+  persistSession(null,false);
+  try{if(window.firebaseAuth)await window.firebaseAuth.signOut(window.firebaseAuth.auth)}catch(e){}
+  closeMenu();authUI();
+  if(['#tai-khoan','#nap-the'].includes(location.hash))location.hash='hero';
+}
+$('dd-logout').onclick=handleLogout;
+$('ac-logout').onclick=handleLogout;
+$('dd-profile').onclick=()=>{closeMenu();location.hash='tai-khoan'};
+$('dd-card').onclick=()=>{closeMenu();location.hash='nap-the'};
+$('dd-bank').onclick=()=>{closeMenu();location.hash='nap-ngan-hang'};
+$('walletBtn').onclick=()=>location.hash='nap-the';
+$('navAdmin').onclick=()=>location.hash='quan-tri';
+
+/* ========== NẠP THẺ CÀO (#nap-the) & NGÂN HÀNG (#nap-ngan-hang) ========== */
+const TELCOS=[
+  {id:'VIETTEL',name:'Viettel',fee:20},
+  {id:'VINAPHONE',name:'Vinaphone',fee:20},
+  {id:'MOBIFONE',name:'Mobifone',fee:22},
+  {id:'ZING',name:'Zing',fee:18},
+  {id:'GARENA',name:'Garena',fee:18},
+  {id:'GATE',name:'Gate',fee:20},
+  {id:'VCOIN',name:'Vcoin',fee:20}
+];
+const AMOUNTS=[10000,20000,30000,50000,100000,200000,300000,500000,1000000];
+let selTelco=TELCOS[0],selAmt=50000,chPage=1;
+
+function renderCardForm(){
+  put('cd-telcos',TELCOS.map(t=>`<button type="button" class="cd-tile${t.id===selTelco.id?' on':''}" data-telco="${t.id}"><b>${t.name}</b><small>Phí ${t.fee}%</small><i class="tick">✓</i></button>`).join(''));
+  put('cd-amounts',AMOUNTS.map(a=>`<button type="button" class="cd-tile${a===selAmt?' on':''}" data-amt="${a}"><b>${fmt(a)}</b><small>Nhận ${fmt(Math.round(a*(100-selTelco.fee)/100))}</small><i class="tick">✓</i></button>`).join(''));
+  const net=Math.round(selAmt*(100-selTelco.fee)/100);
+  $('cd-s-telco').textContent=selTelco.name;
+  $('cd-s-amt').textContent=fmt(selAmt);
+  $('cd-s-fee').textContent=selTelco.fee+'%';
+  $('cd-s-net').textContent=fmt(net);
+}
+$('cd-telcos').addEventListener('click',e=>{const b=e.target.closest('[data-telco]');if(!b)return;selTelco=TELCOS.find(t=>t.id===b.dataset.telco)||TELCOS[0];renderCardForm()});
+$('cd-amounts').addEventListener('click',e=>{const b=e.target.closest('[data-amt]');if(!b)return;selAmt=+b.dataset.amt;renderCardForm()});
+renderCardForm();
+
+$('cardSubmit').onclick=async()=>{
+  if(!session){needLogin(()=>location.hash='nap-the','Bạn cần đăng nhập để nạp thẻ.');return}
+  const code=$('cardCode').value.replace(/\s+/g,''),serial=$('cardSerial').value.replace(/\s+/g,''),err=$('cardErr'),btn=$('cardSubmit');
+  err.textContent='';
+  if(!/^\d{8,20}$/.test(code)){err.textContent='Mã thẻ phải gồm 8–20 chữ số.';return}
+  if(!/^\d{8,20}$/.test(serial)){err.textContent='Số seri phải gồm 8–20 chữ số.';return}
+  btn.disabled=true;btn.textContent='Đang gửi thẻ...';
+  const net=Math.round(selAmt*(100-selTelco.fee)/100);
+  let txId='CD'+Date.now().toString(36).toUpperCase();
+  try{
+    if(wk('/card-submit')){
+      const r=await fetch(wk('/card-submit'),{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({account:session.username,telco:selTelco.id,amount:selAmt,fee:selTelco.fee,net,code,serial})
+      });
+      const j=await r.json().catch(()=>({}));
+      if(!r.ok||!j.ok)throw new Error(j.error||'Không gửi được thẻ.');
+      if(j.id)txId=j.id;
+    }
+    const arr=getCards();
+    arr.unshift({id:txId,telco:selTelco.name,amount:selAmt,net,status:'sent',t:Date.now()});
+    setCards(arr);
+    $('cardCode').value='';$('cardSerial').value='';
+    $('toast-id').textContent=txId;$('toast').hidden=false;
+    renderCardHistory();renderTicker();
+  }catch(ex){err.textContent=ex.message||'Lỗi gửi thẻ. Vui lòng thử lại.'}
+  btn.disabled=false;btn.textContent='Nạp thẻ';
+};
+$('toast-close').onclick=()=>$('toast').hidden=true;
+$('toast-copy').onclick=()=>navigator.clipboard&&navigator.clipboard.writeText($('toast-id').textContent);
+$('cd-histlink').onclick=()=>$('cd-history').scrollIntoView({behavior:'smooth'});
+
+function renderCardHistory(prefix=''){
+  const q=($(prefix+'ch-q')?.value||'').trim().toUpperCase();
+  const st=$(prefix+'ch-st')?.value||'';
+  const day=$(prefix+'ch-day')?.value||'';
+  const all=getCards().filter(x=>(!q||x.id.includes(q))&&(!st||x.status===st)&&sameDay(x.t,day));
+  const per=8,pages=Math.max(1,Math.ceil(all.length/per));
+  const curPage=prefix==='ac-'?acChPage:chPage;
+  const safePage=Math.min(Math.max(1,curPage),pages);
+  if(prefix==='ac-')acChPage=safePage;else chPage=safePage;
+  const slice=all.slice((safePage-1)*per,safePage*per);
+  const head=`<div class="ch-row ch-head"><b>Mã GD</b><b>Nhà mạng</b><b>Mệnh giá</b><b>Thực nhận</b><b>Trạng thái / Lúc</b></div>`;
+  const rows=slice.length?slice.map(x=>`<div class="ch-row"><b>${esc(x.id)}</b><span>${esc(x.telco)}</span><span>${fmt(x.amount)}</span><b style="color:var(--green)">${fmt(x.net)}</b><span><span class="st sent">Đã gửi</span><small style="display:block;color:var(--muted)">${fmtTime(x.t)}</small></span></div>`).join(''):`<p class="dd-empty" style="padding:14px 4px">Chưa có giao dịch nạp thẻ nào.</p>`;
+  put(prefix+'ch-table',head+rows);
+  const sum=all.reduce((s,x)=>s+(Number(x.amount)||0),0);
+  put(prefix+'ch-sum',`Tổng mệnh giá đã lọc: <b>${fmt(sum)}</b> (${all.length} thẻ)`);
+  put(prefix+'ch-page',`Trang ${safePage}/${pages}`);
+}
+$('ch-search').onclick=()=>{chPage=1;renderCardHistory('')};
+$('ch-reset').onclick=()=>{$('ch-q').value='';$('ch-st').value='';$('ch-day').value='';chPage=1;renderCardHistory('')};
+$('ch-prev').onclick=()=>{chPage--;renderCardHistory('')};
+$('ch-next').onclick=()=>{chPage++;renderCardHistory('')};
+
+/* Lịch sử nạp thẻ trong trang Tài khoản */
+$('ac-ch-search').onclick=()=>{acChPage=1;renderCardHistory('ac-')};
+$('ac-ch-reset').onclick=()=>{$('ac-ch-q').value='';$('ac-ch-st').value='';$('ac-ch-day').value='';acChPage=1;renderCardHistory('ac-')};
+$('ac-ch-prev').onclick=()=>{acChPage--;renderCardHistory('ac-')};
+$('ac-ch-next').onclick=()=>{acChPage++;renderCardHistory('ac-')};
+
+/* Ngân hàng */
+$('bk-phone').textContent=CONFIG.zaloPhone||'0942062013';
+$('bk-link').href=CONFIG.zalo;
+$('bk-url').href=CONFIG.zalo;$('bk-url').textContent=CONFIG.zalo;
+$('bk-copy').onclick=()=>session&&navigator.clipboard&&navigator.clipboard.writeText(session.username);
+$('bk-loginbtn').onclick=()=>openAuth('login',true);
+
+/* ========== TRANG TÀI KHOẢN (#tai-khoan) ========== */
+let odFilter='',odPage=1,ohPage=1,wlPage=1,acChPage=1,spFilter='',spCat='Đơn hàng';
+const SP_CATS=['Đơn hàng','Nạp thẻ / Ví','Tài khoản','Khác'];
+
+function switchAcPanel(p){
+  document.querySelectorAll('.ac-item[data-p]').forEach(b=>b.classList.toggle('on',b.dataset.p===p));
+  document.querySelectorAll('.ac-panel').forEach(el=>el.hidden=el.id!=='ac-'+p);
+  if(p==='orders')renderMyOrders();
+  if(p==='orderhist')renderOrderHist();
+  if(p==='wallet')renderWalletLogs();
+  if(p==='cards'){acChPage=1;renderCardHistory('ac-')}
+  if(p==='support')renderSupport();
+}
+document.querySelectorAll('.ac-item[data-p]').forEach(b=>b.onclick=()=>switchAcPanel(b.dataset.p));
+document.querySelectorAll('.ac-back').forEach(b=>b.onclick=()=>switchAcPanel('info'));
+
+async function renderAccount(){
+  if(!session)return;
+  await refreshBalance();
+  const name=session.displayName||session.username;
+  $('ac-av').textContent=name[0].toUpperCase();
+  $('ac-name').textContent=name;
+  $('ac-bal-s').textContent=fmtBal(serverBalance);
+  $('pf-bal').textContent=fmtBal(serverBalance);
+  $('pf-user').textContent=session.username;
+  $('pf-email').value=session.email||'';
+  $('pf-phone').value=session.phone||'';
+  $('pf-name').value=session.fullname||session.displayName||'';
+  $('pf-rb').value=session.roblox||'';
+  $('pf-created').textContent=fmtTime(session.createdAt);
+  $('pf-last').textContent=fmtTime(session.lastLogin);
+  const cards=getCards(),orders=getOrders();
+  $('ac-sum').textContent=fmt(cards.reduce((s,x)=>s+(Number(x.amount)||0),0));
+  $('ac-cnt').textContent=String(orders.length);
+  $('sp-discord').href=CONFIG.discord;
+}
+
+/* Chỉnh sửa hồ sơ */
+function setPfEdit(on){
+  ['pf-email','pf-phone','pf-name','pf-rb','pf-pw'].forEach(id=>$(id).disabled=!on);
+  $('pf-actions').hidden=!on;
+  $('pf-edit').hidden=on;
+  if(!on)$('pf-pw').value='';
+}
+$('pf-edit').onclick=()=>setPfEdit(true);
+$('pf-cancel').onclick=()=>{setPfEdit(false);renderAccount();$('pf-msg').textContent=''};
+$('pf-eye').onclick=()=>{const i=$('pf-pw'),h=i.type==='password';i.type=h?'text':'password';$('pf-eye').textContent=h?'Ẩn':'Hiện'};
+$('pfForm').addEventListener('submit',async e=>{
+  e.preventDefault();if(!session)return;
+  const msg=$('pf-msg');msg.textContent='';
+  const email=$('pf-email').value.trim(),phone=$('pf-phone').value.trim(),fullname=$('pf-name').value.trim(),roblox=$('pf-rb').value.trim(),newPw=$('pf-pw').value;
+  if(email&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){msg.className='cpmsg bad';msg.textContent='Email không hợp lệ.';return}
+  if(roblox&&!/^[A-Za-z0-9_]{3,20}$/.test(roblox)){msg.className='cpmsg bad';msg.textContent='Username Roblox không hợp lệ.';return}
+  if(newPw&&newPw.length<8){msg.className='cpmsg bad';msg.textContent='Mật khẩu mới tối thiểu 8 ký tự.';return}
+
+  if(newPw){
+    const salt=toHex(crypto.getRandomValues(new Uint8Array(16)));
+    const hash=await pbkdf2(newPw,salt,100000);
+    const ok=await serverRegister(session.username,email,salt,hash,{isPasswordUpdate:true},false);
+    if(!ok){msg.className='cpmsg bad';msg.textContent='Không đổi được mật khẩu trên máy chủ.';return}
+  }
+
+  session=sanitizeSession({...session,email,phone,fullname,roblox});
+  persistSession(session,!!LS.get('bb_remember',false));
+  setPfEdit(false);renderAccount();
+  msg.className='cpmsg ok';msg.textContent='Đã lưu thông tin cá nhân.';
+});
+
+/* Đơn hàng của tôi & Lịch sử đặt đơn */
+async function syncOrdersFromServer(){
+  if(!session||!wk('/my-orders'))return;
+  try{
+    const r=await fetch(wk('/my-orders'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({account:session.username})});
+    const j=await r.json().catch(()=>({}));
+    if(r.ok&&j.ok&&Array.isArray(j.orders)){
+      const mapped=j.orders.map(o=>({
+        id:'#'+o.id,
+        service:o.service,
+        package:o.package,
+        total:Number(o.total)||0,
+        status:o.status||'pending',
+        t:o.createdAt||Date.now()
+      }));
+      setOrders(mapped);
+    }
+  }catch(e){}
+}
+
+async function renderMyOrders(){
+  await syncOrdersFromServer();
+  const chips=[['','Tất cả'],['pending','Chờ xử lý'],['processing','Đang xử lý'],['done','Hoàn thành'],['cancel','Đã hủy']];
+  put('od-chips',chips.map(([v,l])=>`<button type="button" class="chip${odFilter===v?' on':''}" data-st="${v}">${l}</button>`).join(''));
+  const all=getOrders().filter(o=>!odFilter||o.status===odFilter);
+  const per=6,pages=Math.max(1,Math.ceil(all.length/per));
+  odPage=Math.min(Math.max(1,odPage),pages);
+  const slice=all.slice((odPage-1)*per,odPage*per);
+  put('od-list',slice.length?slice.map(o=>`<div class="od-row"><div><b>${esc(o.service)} — ${esc(o.package)}</b><small>${esc(o.id)} · ${fmtTime(o.t)}</small></div><div class="od-r"><b>${fmt(o.total)}</b><span class="st">${esc(ST_ORDER[o.status]||o.status)}</span></div></div>`).join(''):`<p class="dd-empty">Không có đơn hàng nào.</p>`);
+  put('od-page',`Trang ${odPage}/${pages}`);
+}
+$('od-chips').addEventListener('click',e=>{const b=e.target.closest('[data-st]');if(!b)return;odFilter=b.dataset.st;odPage=1;renderMyOrders()});
+$('od-prev').onclick=()=>{odPage--;renderMyOrders()};
+$('od-next').onclick=()=>{odPage++;renderMyOrders()};
+
+function renderOrderHist(){
+  const q=$('oh-q').value.trim().toLowerCase(),st=$('oh-st').value,day=$('oh-day').value;
+  const all=getOrders().filter(o=>(!q||(o.id+o.service+o.package).toLowerCase().includes(q))&&(!st||o.status===st)&&sameDay(o.t,day));
+  const per=8,pages=Math.max(1,Math.ceil(all.length/per));
+  ohPage=Math.min(Math.max(1,ohPage),pages);
+  const slice=all.slice((ohPage-1)*per,ohPage*per);
+  const head=`<div class="ch-row ch-row6 ch-head"><b>Mã đơn</b><b>Dịch vụ</b><b>Gói</b><b>Thành tiền</b><b>Trạng thái</b><b>Thời gian</b></div>`;
+  const rows=slice.length?slice.map(o=>`<div class="ch-row ch-row6"><b>${esc(o.id)}</b><span>${esc(o.service)}</span><span>${esc(o.package)}</span><b>${fmt(o.total)}</b><span>${esc(ST_ORDER[o.status]||o.status)}</span><small>${fmtTime(o.t)}</small></div>`).join(''):`<p class="dd-empty" style="padding:14px 4px">Không có đơn nào khớp bộ lọc.</p>`;
+  put('oh-table',head+rows);
+  put('oh-sum',`Tổng tiền: <b>${fmt(all.reduce((s,o)=>s+(Number(o.total)||0),0))}</b> (${all.length} đơn)`);
+  put('oh-page',`Trang ${ohPage}/${pages}`);
+}
+$('oh-search').onclick=()=>{ohPage=1;renderOrderHist()};
+$('oh-reset').onclick=()=>{$('oh-q').value='';$('oh-st').value='';$('oh-day').value='';ohPage=1;renderOrderHist()};
+$('oh-prev').onclick=()=>{ohPage--;renderOrderHist()};
+$('oh-next').onclick=()=>{ohPage++;renderOrderHist()};
+
+/* Biến động số dư (đồng bộ từ Worker /my-ledger, fallback local) */
+async function syncLedgerFromServer(){
+  if(!session||!wk('/my-ledger'))return false;
+  try{
+    const r=await fetch(wk('/my-ledger'),{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({account:session.username})
+    });
+    const j=await r.json().catch(()=>({}));
+    if(r.ok&&j.ok&&Array.isArray(j.ledger)){
+      const mapped=j.ledger.map(it=>({
+        id:it.id||'',
+        type:it.type||'',
+        delta:Number(it.delta)||0,
+        before:it.before,
+        after:it.after,
+        note:it.note||'Giao dịch',
+        t:it.createdAt||Date.now()
+      }));
+      LS.set(uKey('wlogs'),mapped.slice(0,200));
+      return true;
+    }
+  }catch(e){}
+  return false;
+}
+
+async function renderWalletLogs(){
+  await syncLedgerFromServer();
+  const day=$('wl-day').value;
+  const all=getWalletLogs().filter(x=>sameDay(x.t,day));
+  const per=8,pages=Math.max(1,Math.ceil(all.length/per));
+  wlPage=Math.min(Math.max(1,wlPage),pages);
+  const slice=all.slice((wlPage-1)*per,wlPage*per);
+  put('wl-list',slice.length?slice.map(x=>{const pos=x.delta>=0;return `<div class="od-row"><div style="display:flex;gap:12px;align-items:center"><span class="wl-ic ${pos?'wl-in':'wl-out'}">${pos?'＋':'－'}</span><div><b>${esc(x.note||'Giao dịch')}</b><small>${fmtTime(x.t)}${x.after!=null?' · Sau GD: '+fmtBal(x.after):''}</small></div></div><b style="color:${pos?'var(--green)':'var(--fire)'}">${pos?'+':''}${fmt(x.delta)}</b></div>`}).join(''):`<p class="dd-empty">Chưa có biến động số dư nào.</p>`);
+  put('wl-page',`Trang ${wlPage}/${pages}`);
+}
+$('wl-go').onclick=()=>{wlPage=1;renderWalletLogs()};
+$('wl-reset').onclick=()=>{$('wl-day').value='';wlPage=1;renderWalletLogs()};
+$('wl-prev').onclick=()=>{wlPage--;renderWalletLogs()};
+$('wl-next').onclick=()=>{wlPage++;renderWalletLogs()};
+
+/* Yêu cầu hỗ trợ */
+const getTickets=()=>session?LS.get(uKey('tickets'),[]):[];
+const setTickets=arr=>{if(session)LS.set(uKey('tickets'),arr)};
+function renderSupport(){
+  $('sp-listview').hidden=false;$('sp-form').hidden=true;
+  put('sp-chips',[['','Tất cả'],['open','Đang mở'],['closed','Đã đóng']].map(([v,l])=>`<button type="button" class="chip${spFilter===v?' on':''}" data-sp="${v}">${l}</button>`).join(''));
+  const list=getTickets().filter(t=>!spFilter||t.status===spFilter);
+  put('sp-list',list.length?list.map(t=>`<div class="od-row"><div><b>${esc(t.title)}</b><small>${esc(t.cat)} · ${fmtTime(t.t)}</small><p style="margin-top:6px;color:var(--muted);font-size:.9rem">${esc(t.msg)}</p>${t.reply?`<p style="margin-top:6px;color:var(--green);font-size:.9rem"><b>Shop phản hồi:</b> ${esc(t.reply)}</p>`:''}</div><span class="st">${t.status==='closed'?'Đã đóng':'Đang mở'}</span></div>`).join(''):`<p class="dd-empty">Bạn chưa gửi yêu cầu hỗ trợ nào.</p>`);
+}
+$('sp-chips').addEventListener('click',e=>{const b=e.target.closest('[data-sp]');if(!b)return;spFilter=b.dataset.sp;renderSupport()});
+$('sp-new').onclick=()=>{
+  $('sp-listview').hidden=true;$('sp-form').hidden=false;$('sp-ok').hidden=true;$('sp-err').textContent='';
+  put('sp-cats',SP_CATS.map(c=>`<button type="button" class="cd-tile${spCat===c?' on':''}" data-cat="${esc(c)}"><b>${esc(c)}</b><i class="tick">✓</i></button>`).join(''));
+  $('sp-count').textContent='0/1000';
+};
+$('sp-cats').addEventListener('click',e=>{const b=e.target.closest('[data-cat]');if(!b)return;spCat=b.dataset.cat;$('sp-new').click()});
+$('sp-back').onclick=$('sp-cancel').onclick=renderSupport;
+const checkSpBtn=()=>{$('sp-send').disabled=!($('sp-title').value.trim()&&$('sp-msg').value.trim())};
+$('sp-title').oninput=checkSpBtn;
+$('sp-msg').oninput=()=>{checkSpBtn();$('sp-count').textContent=$('sp-msg').value.length+'/1000'};
+$('sp-form').addEventListener('submit',async e=>{
+  e.preventDefault();if(!session)return;
+  const title=$('sp-title').value.trim(),msg=$('sp-msg').value.trim(),btn=$('sp-send');
+  if(!title||!msg)return;
+  btn.disabled=true;
+  try{
+    if(wk('/ticket-create')){
+      await fetch(wk('/ticket-create'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({account:session.username,title,cat:spCat,msg})});
+    }
+    const arr=getTickets();
+    arr.unshift({id:'TK'+Date.now().toString(36).toUpperCase(),title,cat:spCat,msg,status:'open',t:Date.now()});
+    setTickets(arr);
+    $('sp-title').value='';$('sp-msg').value='';
+    $('sp-ok').textContent='Đã gửi yêu cầu hỗ trợ.';$('sp-ok').hidden=false;
+    renderSupport();
+  }catch(ex){$('sp-err').textContent='Không gửi được yêu cầu.'}
+  btn.disabled=false;
+});
+
+/* ========== TRANG QUẢN TRỊ (#quan-tri) ========== */
+let adData={orders:[],tickets:[],coupons:[],users:[],credits:[]};
+let adTicketFilter='';
+
+async function adminFetch(path,body){
+  if(!adminToken||!WORKER_URL)throw new Error('Chưa đăng nhập admin.');
+  const r=await fetch(WORKER_URL+path,{
+    method:'POST',
+    headers:{'Authorization':'Bearer '+adminToken,'Content-Type':'application/json'},
+    body:JSON.stringify(body||{})
+  });
+  const j=await r.json().catch(()=>({}));
+  if(r.status===401){
+    adminToken='';try{sessionStorage.removeItem('bb_admin')}catch(e){}
+    adminUI();location.hash='hero';
+    throw new Error('Phiên admin đã hết hạn.');
+  }
+  if(!r.ok||!j.ok)throw new Error(j.error||('Lỗi máy chủ '+r.status));
+  return j;
+}
+
+function renderAdminKPIs(){
+  const validOrders=adData.orders.filter(o=>o.status!=='cancel');
+  const rev=validOrders.reduce((s,o)=>s+(Number(o.total)||0),0);
+  const pending=adData.orders.filter(o=>o.status==='pending'||o.status==='processing').length;
+  const done=adData.orders.filter(o=>o.status==='done').length;
+  const openTk=adData.tickets.filter(t=>t.status!=='closed').length;
+  const totalBal=adData.users.reduce((s,u)=>s+(Number(u.balance)||0),0);
+
+  if($('kpi-rev'))$('kpi-rev').textContent=fmt(rev);
+  if($('kpi-rev-sub'))$('kpi-rev-sub').textContent=`${validOrders.length} đơn hợp lệ`;
+  if($('kpi-pending'))$('kpi-pending').textContent=String(pending);
+  if($('kpi-done-sub'))$('kpi-done-sub').textContent=`${done} hoàn thành`;
+  if($('kpi-tickets'))$('kpi-tickets').textContent=String(openTk);
+  if($('kpi-tk-sub'))$('kpi-tk-sub').textContent=`${adData.tickets.length} tổng yêu cầu`;
+  if($('kpi-bal'))$('kpi-bal').textContent=fmtBal(totalBal);
+  if($('kpi-users-sub'))$('kpi-users-sub').textContent=`${adData.users.length} tài khoản`;
+
+  const dl=$('cr-user-list');
+  if(dl)dl.innerHTML=adData.users.map(u=>`<option value="${esc(u.username)}"></option>`).join('');
+}
+
+async function loadAdminAll(){
+  const msg=$('ad-msg');msg.className='cpmsg';msg.textContent='Đang tải dữ liệu...';
+  try{
+    const [oRes,tRes,cRes,uRes]=await Promise.all([
+      adminFetch('/admin-orders'),
+      adminFetch('/admin-tickets'),
+      adminFetch('/admin-coupons'),
+      adminFetch('/admin-users')
+    ]);
+    adData.orders=oRes.orders||[];
+    adData.tickets=tRes.tickets||[];
+    adData.coupons=cRes.coupons||[];
+    adData.users=uRes.users||[];
+    adData.credits=uRes.credits||[];
+    $('ad-n1').textContent=adData.orders.length;
+    $('ad-n2').textContent=adData.tickets.length;
+    $('ad-n3').textContent=adData.coupons.length;
+    $('ad-n4').textContent=adData.users.length;
+    renderAdminKPIs();
+    renderAdminOrders();renderAdminTickets();renderAdminCoupons();renderAdminUsers();renderAdminCredits();
+    msg.textContent='';
+  }catch(ex){msg.className='cpmsg bad';msg.textContent=ex.message}
+}
+
+function renderAdminCredsBlock(o){
+  if(!o.credentials){
+    return `<p class="dd-empty" style="margin-top:8px">🔒 Đã xóa thông tin đăng nhập Roblox sau khi hoàn tất/hủy đơn.</p>`;
+  }
+  if(o.credentials.error){
+    return `<p style="margin-top:8px;color:var(--fire);font-size:.86rem">⚠️ ${esc(o.credentials.error)}</p>`;
+  }
+  const c=o.credentials;
+  const u=c.username||o.username||'';
+  const p=c.password||'';
+  const b=c.backupCode||'';
+  const allTxt=`User: ${u} | Pass: ${p} | 2FA: ${b}`;
+  return `<div class="ad-cred-grid">
+    <div class="ad-cred-item"><div><small style="color:var(--muted);display:block">Username</small><code>${esc(u)}</code></div><button type="button" class="link-btn" data-copy="${esc(u)}">Chép</button></div>
+    <div class="ad-cred-item"><div><small style="color:var(--muted);display:block">Mật khẩu</small><code>${esc(p)}</code></div><button type="button" class="link-btn" data-cpw="${esc(p)}">Chép mật khẩu</button></div>
+    <div class="ad-cred-item"><div><small style="color:var(--muted);display:block">Mã 2FA</small><code>${esc(b)}</code></div><button type="button" class="link-btn" data-copy="${esc(b)}">Chép</button></div>
+    <div class="ad-cred-item"><div><small style="color:var(--muted);display:block">Combo</small><code>${esc(u)} / ***</code></div><button type="button" class="link-btn" data-copy="${esc(allTxt)}">Chép tất cả</button></div>
+  </div>`;
+}
+
+function renderAdminOrders(){
+  const q=($('ad-q')?.value||'').trim().toLowerCase();
+  const st=$('ad-st')?.value||'';
+  const sort=$('ad-sort')?.value||'newest';
+  let list=adData.orders.filter(o=>(!q||(o.id+o.account+o.username+o.service+o.package).toLowerCase().includes(q))&&(!st||o.status===st));
+  if(sort==='oldest')list=[...list].sort((a,b)=>(a.createdAt||0)-(b.createdAt||0));
+  else if(sort==='price-desc')list=[...list].sort((a,b)=>(Number(b.total)||0)-(Number(a.total)||0));
+  else if(sort==='price-asc')list=[...list].sort((a,b)=>(Number(a.total)||0)-(Number(b.total)||0));
+  else list=[...list].sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+
+  put('ad-olist',list.length?list.map(o=>{
+    const stCls=o.status||'pending';
+    return `<div class="ac-card glass ad-order-card st-${esc(stCls)}">
+      <div class="ac-head">
+        <div>
+          <b>#${esc(o.id)} · ${esc(o.service)} (${esc(o.package)})</b>
+          <span class="ad-pill ${esc(stCls)}" style="margin-left:8px">${esc(ST_ORDER[o.status]||o.status)}</span>
+          ${o.refunded?`<span class="ad-pill done" style="margin-left:6px">Đã hoàn tiền</span>`:''}
+        </div>
+        <div class="ad-actions">
+          ${o.status!=='processing'?`<button type="button" class="btn btn-o btn-sm" data-qst="${esc(o.id)}" data-val="processing">Nhận cày</button>`:''}
+          ${o.status!=='done'?`<button type="button" class="btn btn-g btn-sm" data-qst="${esc(o.id)}" data-val="done">Hoàn thành</button>`:''}
+          ${o.status!=='cancel'?`<button type="button" class="btn btn-o btn-sm" style="border-color:var(--fire);color:var(--fire)" data-qst="${esc(o.id)}" data-val="cancel">Hủy &amp; Hoàn</button>`:''}
+          <select data-oid="${esc(o.id)}" class="ad-ost" style="width:auto;padding:6px 10px">${Object.entries(ST_ORDER).map(([k,v])=>`<option value="${k}"${o.status===k?' selected':''}>${v}</option>`).join('')}</select>
         </div>
       </div>
-
-      <div id="adminPanel" class="hidden">
-        <div class="card" style="margin-bottom:16px;">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-            <h2 style="margin:0;">Danh Sách Đơn Hàng (Đã giải mã RSA)</h2>
-            <button type="button" id="adminReloadBtn" class="btn btn-sm btn-sec">Tải lại dữ liệu</button>
-          </div>
-          <div style="overflow:auto;">
-            <table>
-              <thead>
-                <tr><th>Mã</th><th>Khách</th><th>Gói</th><th>Tài khoản Roblox</th><th>Trạng thái</th><th>Hành động</th></tr>
-              </thead>
-              <tbody id="adminOrdersBody"></tbody>
-            </table>
-          </div>
-        </div>
-
-        <div class="grid">
-          <div class="card">
-            <h2>Cộng Tiền Thành Viên (Tự tạo hồ sơ nếu chưa có trong KV)</h2>
-            <form id="adminCreditForm">
-              <div class="field">
-                <label>Username khách</label>
-                <input id="crUser" required placeholder="Username..." />
-              </div>
-              <div class="field">
-                <label>Số tiền cộng (VNĐ)</label>
-                <input id="crAmount" type="number" min="1000" step="1000" required placeholder="50000" />
-              </div>
-              <div class="field">
-                <label>Ghi chú</label>
-                <input id="crNote" value="Admin cộng tiền" />
-              </div>
-              <button class="btn" type="submit">Cộng Tiền</button>
-            </form>
-          </div>
-
-          <div class="card">
-            <h2>Tra Cứu Biến Động Số Dư Khách</h2>
-            <div class="row" style="margin-bottom:12px;">
-              <input id="ledgerLookupUser" placeholder="Nhập username khách..." />
-              <button type="button" id="ledgerLookupBtn" class="btn btn-sec" style="max-width:120px;">Xem</button>
-            </div>
-            <div id="ledgerLookupBalance" style="margin-bottom:8px;color:#60a5fa;font-weight:700;"></div>
-            <div style="overflow:auto;max-height:240px;">
-              <table>
-                <thead><tr><th>Delta</th><th>Trước</th><th>Sau</th><th>Ghi chú</th></tr></thead>
-                <tbody id="adminLedgerBody"><tr><td colspan="4">Chưa tra cứu.</td></tr></tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-
-        <div class="card" style="margin-top:16px;">
-          <h2>Tạo / Cập Nhật Mã Giảm Giá</h2>
-          <form id="adminCouponForm">
-            <div class="row">
-              <div class="field">
-                <label>Mã Code</label>
-                <input id="cpCode" required placeholder="GIAM10K" />
-              </div>
-              <div class="field">
-                <label>Loại</label>
-                <select id="cpType">
-                  <option value="fixed">Giảm tiền (VNĐ)</option>
-                  <option value="percent">Giảm %</option>
-                </select>
-              </div>
-            </div>
-            <div class="row">
-              <div class="field">
-                <label>Giá trị giảm</label>
-                <input id="cpValue" type="number" min="1" required placeholder="10000" />
-              </div>
-              <div class="field">
-                <label>Đơn tối thiểu</label>
-                <input id="cpMin" type="number" min="0" value="0" />
-              </div>
-            </div>
-            <div class="row">
-              <div class="field">
-                <label>Hạn dùng (YYYY-MM-DD)</label>
-                <input id="cpExp" type="date" />
-              </div>
-              <div class="field">
-                <label>Giới hạn lượt (0 = vô hạn)</label>
-                <input id="cpMax" type="number" min="0" value="0" />
-              </div>
-            </div>
-            <button class="btn" type="submit">Lưu Mã Giảm Giá</button>
-          </form>
-        </div>
+      <div class="ad-meta">
+        <span>Khách: <b>${esc(o.account)}</b></span>
+        <span>Roblox: <b>${esc(o.username)}</b></span>
+        <span>SL: <b>${Number(o.quantity)||1}</b></span>
+        <span>Tiền: <b style="color:var(--green)">${fmt(o.total)}</b></span>
+        ${o.coupon?`<span>Mã: <b>${esc(o.coupon)}</b> (-${fmt(o.discount||0)})</span>`:''}
+        <span>${fmtTime(o.createdAt)}</span>
       </div>
-    </section>
-  </main>
+      ${o.note?`<p style="margin-top:8px;font-size:.9rem"><b>Ghi chú:</b> ${esc(o.note)}</p>`:''}
+      ${renderAdminCredsBlock(o)}
+    </div>`;
+  }).join(''):`<p class="dd-empty">Không có đơn hàng nào khớp bộ lọc.</p>`);
+}
 
-  <div id="toast" class="toast hidden"></div>
+if($('ad-q'))$('ad-q').oninput=renderAdminOrders;
+if($('ad-st'))$('ad-st').onchange=renderAdminOrders;
+if($('ad-sort'))$('ad-sort').onchange=renderAdminOrders;
 
-  <script>
-    const API_BASE = 'https://bloxboost-api.nguyentranlamcr72013.workers.dev';
-    let currentUser = JSON.parse(localStorage.getItem('shop_user') || 'null');
-    let adminToken = sessionStorage.getItem('shop_admin_token') || '';
-    let isRegisterMode = false;
-    let appliedCoupon = null;
-
-    const $ = (id) => document.getElementById(id);
-    const fmtMoney = (n) => Number(n || 0).toLocaleString('vi-VN') + 'đ';
-    const escapeHtml = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
-
-    function showToast(msg) {
-      const t = $('toast');
-      t.textContent = msg;
-      t.classList.remove('hidden');
-      clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => t.classList.add('hidden'), 3600);
+async function updateAdminOrderStatus(oid,val){
+  const it=adData.orders.find(x=>x.id===oid);
+  if(val==='cancel'&&it&&it.status!=='cancel'&&!it.refunded){
+    if(!confirm(`Hủy đơn #${oid} và tự động hoàn ${fmt(it.total)} về ví khách ${it.account}?`))return;
+  }
+  const res=await adminFetch('/admin-order-status',{id:oid,status:val});
+  if(it){
+    it.status=val;
+    if(val==='done'||val==='cancel')it.credentials=null;
+    if(res.refunded>0){
+      it.refunded=true;
+      const u=adData.users.find(x=>x.username.toLowerCase()===String(it.account||'').toLowerCase());
+      if(u&&res.balance!=null)u.balance=res.balance;
     }
+  }
+  renderAdminKPIs();
+  renderAdminOrders();
+  renderAdminUsers();
+  renderTicker();
+  $('ad-msg').className='cpmsg ok';
+  $('ad-msg').textContent='Đã cập nhật trạng thái đơn #'+oid
+    +(res.refunded>0?` (đã tự động hoàn ${fmt(res.refunded)} về ví ${it?it.account:''})`:'')
+    +(val==='done'||val==='cancel'?' (đã xóa thông tin đăng nhập khỏi máy chủ)':'');
+}
 
-    async function api(path, body = null, token = '') {
-      const headers = { 'Content-Type': 'application/json' };
-      if (token) headers['Authorization'] = `Bearer ${token}`;
-      const res = await fetch(API_BASE + path, {
-        method: body ? 'POST' : 'GET',
-        headers,
-        body: body ? JSON.stringify(body) : undefined
-      });
-      const data = await res.json().catch(() => ({ ok: false, error: 'Lỗi phản hồi máy chủ' }));
-      if (!res.ok || !data.ok) throw new Error(data.error || `HTTP ${res.status}`);
-      return data;
-    }
+$('ad-olist').addEventListener('click',async e=>{
+  const cpw=e.target.closest('[data-cpw]');
+  if(cpw&&navigator.clipboard){
+    navigator.clipboard.writeText(cpw.dataset.cpw);
+    cpw.textContent='Đã chép';
+    setTimeout(()=>{cpw.textContent='Chép mật khẩu'},1500);
+    return;
+  }
+  const cpy=e.target.closest('[data-copy]');
+  if(cpy&&navigator.clipboard){
+    navigator.clipboard.writeText(cpy.dataset.copy);
+    cpy.textContent='Đã chép';
+    setTimeout(()=>{cpy.textContent='Chép'},1200);
+    return;
+  }
+  const qst=e.target.closest('[data-qst]');
+  if(qst){
+    try{await updateAdminOrderStatus(qst.dataset.qst,qst.dataset.val)}
+    catch(ex){$('ad-msg').className='cpmsg bad';$('ad-msg').textContent=ex.message}
+  }
+});
 
-    async function hashPassword(password, salt) {
-      const enc = new TextEncoder();
-      const keyMaterial = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveBits']);
-      const bits = await crypto.subtle.deriveBits(
-        { name: 'PBKDF2', salt: enc.encode(salt), iterations: 100000, hash: 'SHA-256' },
-        keyMaterial,
-        256
-      );
-      return Array.from(new Uint8Array(bits)).map(b => b.toString(16).padStart(2, '0')).join('');
-    }
+$('ad-olist').addEventListener('change',async e=>{
+  const s=e.target.closest('.ad-ost');if(!s)return;
+  try{await updateAdminOrderStatus(s.dataset.oid,s.value)}
+  catch(ex){$('ad-msg').className='cpmsg bad';$('ad-msg').textContent=ex.message}
+});
 
-    function randomHex(len = 16) {
-      const arr = new Uint8Array(len);
-      crypto.getRandomValues(arr);
-      return Array.from(arr).map(b => b.toString(16).padStart(2, '0')).join('');
-    }
+function renderAdminTickets(){
+  const list=adData.tickets.filter(t=>!adTicketFilter||(adTicketFilter==='closed'?t.status==='closed':t.status!=='closed'));
+  put('ad-tlist',list.length?list.map(t=>`<div class="ac-card glass"><div class="ac-head"><b>${esc(t.title)} <span style="color:var(--muted);font-weight:500">(${esc(t.account)})</span></b><span class="ad-pill ${t.status==='closed'?'done':'pending'}">${t.status==='closed'?'Đã đóng':'Đang mở'}</span></div><p style="color:var(--muted);font-size:.86rem">${esc(t.cat)} · ${fmtTime(t.createdAt)}</p><p style="margin:8px 0">${esc(t.msg)}</p><div class="pwrow"><input placeholder="Nhập phản hồi cho khách..." value="${esc(t.reply||'')}" id="rep-${esc(t.id)}"><button type="button" class="btn btn-g btn-sm" data-tid="${esc(t.id)}">Gửi &amp; Đóng</button></div></div>`).join(''):`<p class="dd-empty">Không có yêu cầu hỗ trợ nào.</p>`);
+}
+if($('ad-tchips'))$('ad-tchips').addEventListener('click',e=>{
+  const b=e.target.closest('[data-tf]');if(!b)return;
+  adTicketFilter=b.dataset.tf;
+  $('ad-tchips').querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x.dataset.tf===adTicketFilter));
+  renderAdminTickets();
+});
+$('ad-tlist').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-tid]');if(!b)return;
+  const id=b.dataset.tid,reply=$('rep-'+id).value.trim();
+  try{
+    await adminFetch('/admin-ticket-reply',{id,reply,status:'closed'});
+    await loadAdminAll();
+  }catch(ex){$('ad-msg').className='cpmsg bad';$('ad-msg').textContent=ex.message}
+});
 
-    function bufToB64(buf) {
-      const bytes = new Uint8Array(buf);
-      let bin = '';
-      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
-      return btoa(bin);
-    }
+function renderAdminCoupons(){
+  put('ad-clist',adData.coupons.length?`<div class="ad-table-wrap"><table class="ad-tbl"><thead><tr><th>Mã</th><th>Mức giảm</th><th>Tối thiểu</th><th>Lượt dùng</th><th>Hết hạn</th><th></th></tr></thead><tbody>${adData.coupons.map(c=>`<tr><td><b>${esc(c.code)}</b></td><td>${c.type==='percent'?`Giảm ${c.value}%`:`Giảm ${fmt(c.value)}`}</td><td>${fmt(c.min||0)}</td><td>${c.used||0}${c.max?'/'+c.max:' / ∞'}</td><td>${esc(c.exp||'Không')}</td><td><button type="button" class="btn btn-o btn-sm" data-delcp="${esc(c.code)}">Xóa</button></td></tr>`).join('')}</tbody></table></div>`:`<p class="dd-empty">Chưa có mã giảm giá nào.</p>`);
+}
+$('cp-create').onclick=async()=>{
+  const code=$('cp-code').value.trim().toUpperCase(),type=$('cp-type').value,value=+$('cp-value').value,min=+$('cp-min').value||0,exp=$('cp-exp').value,max=+$('cp-max').value||0;
+  if(!code||value<=0){$('ad-msg').className='cpmsg bad';$('ad-msg').textContent='Vui lòng nhập mã và giá trị hợp lệ.';return}
+  try{
+    await adminFetch('/admin-coupon-create',{code,type,value,min,exp,max});
+    $('cp-code').value='';$('cp-value').value='';
+    await loadAdminAll();
+  }catch(ex){$('ad-msg').className='cpmsg bad';$('ad-msg').textContent=ex.message}
+};
+$('ad-clist').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-delcp]');if(!b)return;
+  try{await adminFetch('/admin-coupon-delete',{code:b.dataset.delcp});await loadAdminAll()}catch(ex){$('ad-msg').className='cpmsg bad';$('ad-msg').textContent=ex.message}
+});
 
-    function pemToBuf(pem) {
-      const b64 = String(pem || '').replace(/-----[^-]+-----/g, '').replace(/\s+/g, '');
-      const bin = atob(b64);
-      const bytes = new Uint8Array(bin.length);
-      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-      return bytes.buffer;
-    }
+function renderAdminUsers(){
+  const q=($('ad-uq')?.value||'').trim().toLowerCase();
+  const list=adData.users.filter(u=>!q||(u.username+' '+(u.email||'')).toLowerCase().includes(q));
+  put('ad-ulist',list.length?`<div class="ad-table-wrap"><table class="ad-tbl"><thead><tr><th>Tài khoản</th><th>Email</th><th>Số dư</th><th>Tạo lúc</th><th>Thao tác</th></tr></thead><tbody>${list.map(u=>`<tr><td><b>${esc(u.username)}</b></td><td>${esc(u.email||'—')}</td><td><b style="color:var(--green)">${fmtBal(u.balance)}</b></td><td>${fmtTime(u.createdAt)}</td><td><button type="button" class="btn btn-o btn-sm" data-pick-credit="${esc(u.username)}">Cộng tiền</button></td></tr>`).join('')}</tbody></table></div>`:`<p class="dd-empty">Không tìm thấy tài khoản nào.</p>`);
+}
+if($('ad-uq'))$('ad-uq').oninput=renderAdminUsers;
+$('ad-ulist').addEventListener('click',e=>{
+  const b=e.target.closest('[data-pick-credit]');if(!b)return;
+  const uname=b.dataset.pickCredit;
+  $('ad-tabs').querySelectorAll('.chip[data-t]').forEach(x=>x.classList.toggle('on',x.dataset.t==='credit'));
+  ['orders','tickets','coupons','users','credit'].forEach(k=>$('ad-'+k).hidden=k!=='credit');
+  $('cr-user').value=uname;
+  $('cr-find').click();
+});
 
-    async function encryptCredentials(payloadObj) {
-      const { publicKey: pem } = await api('/public-key');
-      const rsaKey = await crypto.subtle.importKey(
-        'spki',
-        pemToBuf(pem),
-        { name: 'RSA-OAEP', hash: 'SHA-256' },
-        false,
-        ['encrypt']
-      );
-      const aesKey = await crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, true, ['encrypt']);
-      const iv = crypto.getRandomValues(new Uint8Array(12));
-      const encoded = new TextEncoder().encode(JSON.stringify(payloadObj));
-      const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, aesKey, encoded);
-      const rawAes = await crypto.subtle.exportKey('raw', aesKey);
-      const ek = await crypto.subtle.encrypt({ name: 'RSA-OAEP' }, rsaKey, rawAes);
-      return {
-        alg: 'RSA-OAEP+AES-256-GCM',
-        ek: bufToB64(ek),
-        iv: bufToB64(iv),
-        ct: bufToB64(ct)
-      };
-    }
+function renderAdminCredits(){
+  put('cr-list',adData.credits.length?adData.credits.map(c=>`<div class="od-row"><div><b>${esc(c.username)}</b><small>${esc(c.note||'Admin cộng tiền')} · ${fmtTime(c.t)}</small></div><b style="color:var(--green)">+${fmt(c.amount)}</b></div>`).join(''):`<p class="dd-empty">Chưa có lịch sử cộng tiền.</p>`);
+}
 
-    document.querySelectorAll('.tab-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-        document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
-        btn.classList.add('active');
-        $('tab-' + btn.dataset.tab).classList.remove('hidden');
-        if (btn.dataset.tab === 'order') loadTop5();
-        if (btn.dataset.tab === 'history') { loadMyOrders(); loadMyLedger(); }
-      });
-    });
+let foundCreditUser='';
+$('cr-find').onclick=()=>{
+  const raw=$('cr-user').value.trim(),u=raw.toLowerCase(),info=$('cr-info');
+  if(!raw||u.length<3){foundCreditUser='';$('cr-go').disabled=true;info.className='cpmsg bad';info.textContent='Vui lòng nhập tên đăng nhập hợp lệ (tối thiểu 3 ký tự).';return}
+  const found=adData.users.find(x=>x.username.toLowerCase()===u);
+  if(found){
+    foundCreditUser=found.username;$('cr-go').disabled=false;
+    info.className='cpmsg ok';info.textContent=`Tìm thấy: ${found.username} · Số dư hiện tại: ${fmtBal(found.balance)}`;
+  }else{
+    foundCreditUser=raw;$('cr-go').disabled=false;
+    info.className='cpmsg ok';info.textContent=`Tài khoản "${raw}" chưa có trong danh sách index — Worker sẽ tự động đồng bộ/tạo hồ sơ khi cộng tiền.`;
+  }
+};
+$('cr-user').addEventListener('input',()=>{
+  const raw=$('cr-user').value.trim();
+  if(raw.length>=3){foundCreditUser=raw;$('cr-go').disabled=false}
+  else{foundCreditUser='';$('cr-go').disabled=true}
+});
+if($('cr-presets'))$('cr-presets').addEventListener('click',e=>{
+  const b=e.target.closest('[data-amt]');if(!b)return;
+  $('cr-amt').value=b.dataset.amt;
+});
+$('cr-go').onclick=async()=>{
+  const target=foundCreditUser||$('cr-user').value.trim();
+  const amt=+$('cr-amt').value,note=$('cr-note').value.trim(),msg=$('cr-msg');
+  if(!target||target.length<3||amt<1000||amt>50000000){msg.className='cpmsg bad';msg.textContent='Vui lòng nhập username hợp lệ và số tiền từ 1.000đ đến 50.000.000đ.';return}
+  try{
+    const r=await adminFetch('/admin-credit',{username:target,amount:amt,note});
+    msg.className='cpmsg ok';msg.textContent=`Đã cộng ${fmt(amt)} cho ${target}. Số dư mới: ${fmtBal(r.balance)}`+(r.migrated?' (đã tự đồng bộ tài khoản vào KV)':'');
+    $('cr-amt').value='';$('cr-note').value='';
+    await loadAdminAll();
+    renderTicker();
+  }catch(ex){msg.className='cpmsg bad';msg.textContent=ex.message}
+};
 
-    async function syncUserUI() {
-      if (!currentUser) {
-        $('userDisplay').textContent = 'Khách';
-        $('balanceDisplay').textContent = '0đ';
-        $('logoutBtn').classList.add('hidden');
-        $('authCard').classList.remove('hidden');
-        return;
-      }
-      $('userDisplay').textContent = currentUser.username;
-      $('logoutBtn').classList.remove('hidden');
-      $('authCard').classList.add('hidden');
-      try {
-        const res = await api('/balance', { account: currentUser.username });
-        currentUser.balance = res.balance;
-        localStorage.setItem('shop_user', JSON.stringify(currentUser));
-      } catch {}
-      $('balanceDisplay').textContent = fmtMoney(currentUser.balance);
-    }
+if($('ad-export-orders'))$('ad-export-orders').onclick=()=>{
+  if(!adData.orders.length){$('ad-msg').className='cpmsg bad';$('ad-msg').textContent='Không có đơn hàng để xuất.';return}
+  const csvCell=v=>`"${String(v??'').replace(/"/g,'""')}"`;
+  const lines=[
+    ['ID','Account','Roblox','Service','Package','Quantity','Total','Status','Coupon','Note','CreatedAt'].map(csvCell).join(','),
+    ...adData.orders.map(o=>[o.id,o.account,o.username,o.service,o.package,o.quantity||1,o.total||0,o.status||'',o.coupon||'',o.note||'',fmtTime(o.createdAt)].map(csvCell).join(','))
+  ];
+  const blob=new Blob(['\ufeff'+lines.join('\n')],{type:'text/csv;charset=utf-8;'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;a.download=`don-hang-${new Date().toISOString().slice(0,10)}.csv`;
+  a.click();URL.revokeObjectURL(url);
+};
 
-    $('modeLoginBtn').onclick = () => {
-      isRegisterMode = false;
-      $('emailWrap').classList.add('hidden');
-      $('authSubmitBtn').textContent = 'Đăng nhập';
-      $('modeLoginBtn').classList.remove('btn-sec');
-      $('modeRegBtn').classList.add('btn-sec');
-    };
-    $('modeRegBtn').onclick = () => {
-      isRegisterMode = true;
-      $('emailWrap').classList.remove('hidden');
-      $('authSubmitBtn').textContent = 'Tạo tài khoản';
-      $('modeRegBtn').classList.remove('btn-sec');
-      $('modeLoginBtn').classList.add('btn-sec');
-    };
+$('ad-tabs').addEventListener('click',e=>{
+  const b=e.target.closest('.chip');if(!b)return;
+  if(b.id==='ad-reload'){loadAdminAll();return}
+  const t=b.dataset.t;if(!t)return;
+  $('ad-tabs').querySelectorAll('.chip[data-t]').forEach(x=>x.classList.toggle('on',x.dataset.t===t));
+  ['orders','tickets','coupons','users','credit'].forEach(k=>$('ad-'+k).hidden=k!==t);
+});
+$('ad-logout').onclick=()=>{
+  adminToken='';try{sessionStorage.removeItem('bb_admin')}catch(e){}
+  adminUI();location.hash='hero';
+};
 
-    $('authForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const username = $('authUser').value.trim();
-      const password = $('authPass').value;
-      try {
-        if (isRegisterMode) {
-          const salt = randomHex(16);
-          const hash = await hashPassword(password, salt);
-          const res = await api('/account-register', {
-            username,
-            email: $('authEmail').value.trim(),
-            salt,
-            hash
-          });
-          currentUser = res.user;
-          showToast('Đăng ký thành công!');
-        } else {
-          const res = await api('/account-login', { username, password });
-          currentUser = res.user;
-          showToast('Đăng nhập thành công!');
-        }
-        localStorage.setItem('shop_user', JSON.stringify(currentUser));
-        await syncUserUI();
-        loadMyOrders();
-        loadMyLedger();
-      } catch (err) {
-        showToast(err.message);
-      }
-    });
+/* ========== ĐIỀU HƯỚNG HASH ROUTER & NAVBAR SCROLL ========== */
+function route(){
+  const h=location.hash||'#hero';
+  const isPrice=h==='#bang-gia';
+  const isCard=h==='#nap-the';
+  const isBank=h==='#nap-ngan-hang';
+  const isAc=h==='#tai-khoan';
+  const isAd=h==='#quan-tri';
+  if(isAc&&!session){location.hash='hero';openAuth('login',true);return}
+  if(isAd&&!adminToken){location.hash='hero';openAuth('admin',false);return}
+  const isHome=!isPrice&&!isCard&&!isBank&&!isAc&&!isAd;
+  $('view-home').hidden=!isHome;
+  $('view-price').hidden=!isPrice;
+  $('view-card').hidden=!isCard;
+  $('view-bank').hidden=!isBank;
+  $('view-account').hidden=!isAc;
+  $('view-admin').hidden=!isAd;
+  document.querySelectorAll('.links a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')===h));
+  if(isCard){refreshBalance();renderCardHistory('')}
+  if(isBank)authUI();
+  if(isAc)renderAccount();
+  if(isAd)loadAdminAll();
+  if(!isHome)window.scrollTo({top:0,behavior:'instant'});
+}
+window.addEventListener('hashchange',route);
 
-    $('logoutBtn').onclick = () => {
-      currentUser = null;
-      localStorage.removeItem('shop_user');
-      syncUserUI();
-      showToast('Đã đăng xuất.');
-    };
+/* Floating chat & Scroll progress */
+const fab=$('fab');
+fab.querySelector('.fab-main').onclick=function(){const o=fab.classList.toggle('open');this.setAttribute('aria-expanded',o)};
+$('zalo').href=CONFIG.zalo;$('zalo').target='_blank';$('zalo').rel='noopener';
+$('discord').href=CONFIG.discord;$('discord').target='_blank';$('discord').rel='noopener';
 
-    async function loadTop5() {
-      try {
-        const res = await api('/top-deposits');
-        const list = (res.top || []).slice(0, 5);
-        $('top5List').innerHTML = list.length
-          ? list.map((r, i) => `
-              <li class="top5-item">
-                <div><span class="rank">${i + 1}</span><b>${escapeHtml(r.name)}</b></div>
-                <span class="badge">${fmtMoney(r.amount)}</span>
-              </li>
-            `).join('')
-          : '<li class="top5-item">Chưa có dữ liệu nạp tiền.</li>';
-      } catch {
-        $('top5List').innerHTML = '<li class="top5-item">Không tải được Top 5.</li>';
-      }
-    }
-    $('refreshTop5').onclick = loadTop5;
+window.addEventListener('scroll',()=>{
+  const nav=document.querySelector('nav');
+  if(nav)nav.classList.toggle('scrolled',window.scrollY>12);
+  const doc=document.documentElement;
+  const max=doc.scrollHeight-doc.clientHeight;
+  const bar=$('bar');
+  if(bar&&max>0)bar.style.transform=`scaleX(${Math.min(1,Math.max(0,window.scrollY/max))})`;
+},{passive:true});
 
-    function calcOrderTotal() {
-      const opt = $('ordPackage').selectedOptions[0];
-      const unitPrice = Number(opt?.dataset.price || 0);
-      const qty = Math.max(1, Number($('ordQty').value || 1));
-      const subtotal = unitPrice * qty;
-      let discount = 0;
-      if (appliedCoupon) {
-        discount = appliedCoupon.type === 'percent'
-          ? Math.floor(subtotal * (Number(appliedCoupon.value) / 100))
-          : Number(appliedCoupon.value || 0);
-        if (discount > subtotal) discount = subtotal;
-      }
-      const total = Math.max(0, subtotal - discount);
-      $('sumSub').textContent = fmtMoney(subtotal);
-      $('sumDisc').textContent = '-' + fmtMoney(discount);
-      $('sumTotal').textContent = fmtMoney(total);
-      return { subtotal, discount, total, qty };
-    }
-
-    $('ordPackage').onchange = calcOrderTotal;
-    $('ordQty').oninput = calcOrderTotal;
-
-    $('applyCouponBtn').onclick = async () => {
-      const code = $('couponInput').value.trim().toUpperCase();
-      if (!code) return showToast('Vui lòng nhập mã giảm giá.');
-      const { subtotal } = calcOrderTotal();
-      try {
-        const res = await api('/coupon-check', { code, total: subtotal });
-        appliedCoupon = res.coupon;
-        calcOrderTotal();
-        showToast(`Áp dụng mã ${code} thành công!`);
-      } catch (err) {
-        appliedCoupon = null;
-        calcOrderTotal();
-        showToast(err.message);
-      }
-    };
-
-    $('orderForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      if (!currentUser) return showToast('Vui lòng đăng nhập trước khi đặt đơn.');
-      const { subtotal, discount, total, qty } = calcOrderTotal();
-      try {
-        showToast('Đang mã hóa thông tin và tạo đơn...');
-        const credentials = await encryptCredentials({
-          username: $('rbxUser').value.trim(),
-          password: $('rbxPass').value,
-          backup: $('rbxBackup').value.trim()
-        });
-        const res = await api('/order-create', {
-          account: currentUser.username,
-          service: $('ordService').value,
-          package: $('ordPackage').value,
-          username: $('rbxUser').value.trim(),
-          quantity: qty,
-          subtotal,
-          discount,
-          coupon: appliedCoupon ? appliedCoupon.code : '',
-          total,
-          note: $('ordNote').value.trim(),
-          credentials
-        });
-        currentUser.balance = res.balance;
-        localStorage.setItem('shop_user', JSON.stringify(currentUser));
-        $('balanceDisplay').textContent = fmtMoney(res.balance);
-        $('rbxPass').value = '';
-        appliedCoupon = null;
-        $('couponInput').value = '';
-        calcOrderTotal();
-        showToast(`Tạo đơn ${res.id} thành công!`);
-      } catch (err) {
-        showToast(err.message);
-      }
-    });
-
-    $('cardForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      if (!currentUser) return showToast('Vui lòng đăng nhập trước khi nạp thẻ.');
-      const amount = Number($('cardAmount').value);
-      const fee = Math.round(amount * 0.2);
-      const net = amount - fee;
-      try {
-        const res = await api('/card-submit', {
-          account: currentUser.username,
-          telco: $('cardTelco').value,
-          amount,
-          fee,
-          net,
-          serial: $('cardSerial').value.trim(),
-          code: $('cardCode').value.trim()
-        });
-        $('cardForm').reset();
-        showToast(`Đã gửi thẻ (${res.id}), chờ duyệt!`);
-      } catch (err) {
-        showToast(err.message);
-      }
-    });
-
-    async function loadMyOrders() {
-      if (!currentUser) {
-        $('myOrdersBody').innerHTML = '<tr><td colspan="5">Đăng nhập để xem đơn hàng.</td></tr>';
-        return;
-      }
-      try {
-        const res = await api('/my-orders', { account: currentUser.username });
-        const list = (res.orders || []).slice(0, 10);
-        $('myOrdersBody').innerHTML = list.length
-          ? list.map(o => `
-              <tr>
-                <td><b>${escapeHtml(o.id)}</b></td>
-                <td>${escapeHtml(o.service)}<br><small style="color:#94a3b8">${escapeHtml(o.package)} (x${Number(o.quantity || 1)})</small></td>
-                <td>${escapeHtml(o.username || '-')}</td>
-                <td>${fmtMoney(o.total)}</td>
-                <td><span class="status st-${escapeHtml(o.status)}">${escapeHtml(o.status)}</span></td>
-              </tr>
-            `).join('')
-          : '<tr><td colspan="5">Bạn chưa có đơn hàng nào.</td></tr>';
-      } catch (err) {
-        showToast(err.message);
-      }
-    }
-
-    function renderLedgerRows(rows) {
-      if (!rows || !rows.length) return '<tr><td colspan="4">Chưa có biến động số dư.</td></tr>';
-      return rows.map(r => {
-        const d = Number(r.delta || 0);
-        const cls = d >= 0 ? 'delta-plus' : 'delta-minus';
-        const sign = d >= 0 ? '+' : '';
-        return `
-          <tr>
-            <td class="${cls}">${sign}${fmtMoney(d)}</td>
-            <td>${fmtMoney(r.before)}</td>
-            <td>${fmtMoney(r.after)}</td>
-            <td>${escapeHtml(r.note || r.type || '')}</td>
-          </tr>
-        `;
-      }).join('');
-    }
-
-    async function loadMyLedger() {
-      if (!currentUser) {
-        $('myLedgerBody').innerHTML = '<tr><td colspan="4">Đăng nhập để xem biến động số dư.</td></tr>';
-        return;
-      }
-      try {
-        const res = await api('/my-ledger', { account: currentUser.username });
-        $('myLedgerBody').innerHTML = renderLedgerRows(res.ledger);
-      } catch (err) {
-        showToast(err.message);
-      }
-    }
-
-    $('refreshMyOrders').onclick = loadMyOrders;
-    $('refreshLedger').onclick = loadMyLedger;
-
-    $('ticketForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      if (!currentUser) return showToast('Vui lòng đăng nhập để gửi hỗ trợ.');
-      try {
-        const res = await api('/ticket-create', {
-          account: currentUser.username,
-          cat: $('tkCat').value,
-          title: $('tkTitle').value.trim(),
-          msg: $('tkMsg').value.trim()
-        });
-        $('ticketForm').reset();
-        showToast(`Đã gửi ticket ${res.id}!`);
-      } catch (err) {
-        showToast(err.message);
-      }
-    });
-
-    async function initAdmin() {
-      if (!adminToken) return;
-      try {
-        await api('/admin-check', {}, adminToken);
-        $('adminLoginCard').classList.add('hidden');
-        $('adminPanel').classList.remove('hidden');
-        await loadAdminOrders();
-      } catch {
-        adminToken = '';
-        sessionStorage.removeItem('shop_admin_token');
-      }
-    }
-
-    $('adminLoginBtn').onclick = async () => {
-      const tk = $('adminTokenInput').value.trim();
-      if (!tk) return showToast('Nhập ADMIN_TOKEN.');
-      try {
-        await api('/admin-check', {}, tk);
-        adminToken = tk;
-        sessionStorage.setItem('shop_admin_token', tk);
-        $('adminLoginCard').classList.add('hidden');
-        $('adminPanel').classList.remove('hidden');
-        showToast('Xác thực Admin thành công!');
-        loadAdminOrders();
-      } catch (err) {
-        showToast(err.message);
-      }
-    };
-
-    async function loadAdminOrders() {
-      try {
-        const res = await api('/admin-orders', {}, adminToken);
-        const orders = res.orders || [];
-        $('adminOrdersBody').innerHTML = orders.length
-          ? orders.map(o => `
-              <tr>
-                <td><b>${escapeHtml(o.id)}</b></td>
-                <td>${escapeHtml(o.account)}</td>
-                <td>${escapeHtml(o.service)}<br><small>${escapeHtml(o.package)} - ${fmtMoney(o.total)}</small></td>
-                <td>${o.credentials ? `<code class="cred">${escapeHtml(JSON.stringify(o.credentials))}</code>` : '<span style="color:#94a3b8">Đã xóa sau hoàn tất</span>'}</td>
-                <td><span class="status st-${escapeHtml(o.status)}">${escapeHtml(o.status)}</span>${o.refunded ? '<br><small style="color:#10b981">Đã hoàn</small>' : ''}</td>
-                <td>
-                  <button class="btn btn-sm btn-ok" data-action="done" data-id="${escapeHtml(o.id)}">Done</button>
-                  <button class="btn btn-sm btn-danger" data-action="cancel" data-id="${escapeHtml(o.id)}">Hủy &amp; Hoàn</button>
-                </td>
-              </tr>
-            `).join('')
-          : '<tr><td colspan="6">Chưa có đơn hàng nào.</td></tr>';
-      } catch (err) {
-        showToast(err.message);
-      }
-    }
-
-    $('adminOrdersBody').addEventListener('click', async (e) => {
-      const btn = e.target.closest('button[data-action]');
-      if (!btn) return;
-      const { id, action } = btn.dataset;
-      try {
-        const res = await api('/admin-order-status', { id, status: action }, adminToken);
-        if (action === 'cancel' && res.refunded > 0) {
-          showToast(`Đã hủy đơn ${id} & hoàn ${fmtMoney(res.refunded)}!`);
-        } else {
-          showToast(`Đã cập nhật đơn ${id} -> ${action}`);
-        }
-        loadAdminOrders();
-        syncUserUI();
-        loadMyLedger();
-      } catch (err) {
-        showToast(err.message);
-      }
-    });
-
-    $('adminReloadBtn').onclick = loadAdminOrders;
-
-    $('adminCreditForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      try {
-        const res = await api('/admin-credit', {
-          username: $('crUser').value.trim(),
-          amount: Number($('crAmount').value),
-          note: $('crNote').value.trim()
-        }, adminToken);
-        $('adminCreditForm').reset();
-        showToast(`Cộng tiền xong! Số dư mới: ${fmtMoney(res.balance)}`);
-        loadTop5();
-        syncUserUI();
-      } catch (err) {
-        showToast(err.message);
-      }
-    });
-
-    $('ledgerLookupBtn').onclick = async () => {
-      const username = $('ledgerLookupUser').value.trim();
-      if (!username) return showToast('Nhập username khách.');
-      try {
-        const res = await api('/admin-user-ledger', { username }, adminToken);
-        $('ledgerLookupBalance').textContent = `Số dư hiện tại: ${fmtMoney(res.balance)}`;
-        $('adminLedgerBody').innerHTML = renderLedgerRows(res.ledger);
-      } catch (err) {
-        showToast(err.message);
-      }
-    };
-
-    $('adminCouponForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      try {
-        await api('/admin-coupon-create', {
-          code: $('cpCode').value.trim().toUpperCase(),
-          type: $('cpType').value,
-          value: Number($('cpValue').value),
-          min: Number($('cpMin').value),
-          exp: $('cpExp').value,
-          max: Number($('cpMax').value)
-        }, adminToken);
-        $('adminCouponForm').reset();
-        showToast('Đã lưu mã giảm giá!');
-      } catch (err) {
-        showToast(err.message);
-      }
-    });
-
-    calcOrderTotal();
-    syncUserUI();
-    initAdmin();
-    loadTop5();
-  </script>
+/* Khởi chạy */
+authUI();
+adminUI();
+refreshBalance();
+route();
+</script>
 </body>
 </html>
