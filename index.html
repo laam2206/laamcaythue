@@ -2508,9 +2508,10 @@ function renderAdminCredsBlock(o){
   const p=c.password||'';
   const b=c.backupCode||'';
   const allTxt=`User: ${u} | Pass: ${p} | 2FA: ${b}`;
+  const pwId='pw-'+esc(o.id||'x');
   return `<div class="ad-cred-grid">
     <div class="ad-cred-item"><div><small style="color:var(--muted);display:block">Username</small><code>${esc(u)}</code></div><button type="button" class="link-btn" data-copy="${esc(u)}">Chép</button></div>
-    <div class="ad-cred-item"><div><small style="color:var(--muted);display:block">Mật khẩu</small><code>${esc(p)}</code></div><button type="button" class="link-btn" data-cpw="${esc(p)}">Chép mật khẩu</button></div>
+    <div class="ad-cred-item"><div><small style="color:var(--muted);display:block">Mật khẩu</small><code id="${pwId}" data-masked="1">••••••••</code></div><div style="display:flex;gap:8px;align-items:center"><button type="button" class="link-btn" data-toggle-pw="${pwId}" data-pw="${esc(p)}">Hiện</button><button type="button" class="link-btn" data-cpw="${esc(p)}">Chép</button></div></div>
     <div class="ad-cred-item"><div><small style="color:var(--muted);display:block">Mã 2FA</small><code>${esc(b)}</code></div><button type="button" class="link-btn" data-copy="${esc(b)}">Chép</button></div>
     <div class="ad-cred-item"><div><small style="color:var(--muted);display:block">Combo</small><code>${esc(u)} / ***</code></div><button type="button" class="link-btn" data-copy="${esc(allTxt)}">Chép tất cả</button></div>
   </div>`;
@@ -2586,11 +2587,22 @@ async function updateAdminOrderStatus(oid,val){
 }
 
 $('ad-olist').addEventListener('click',async e=>{
+  const tpw=e.target.closest('[data-toggle-pw]');
+  if(tpw){
+    const codeEl=$(tpw.dataset.togglePw);
+    if(codeEl){
+      const hidden=codeEl.dataset.masked==='1';
+      codeEl.textContent=hidden?(tpw.dataset.pw||''):'••••••••';
+      codeEl.dataset.masked=hidden?'0':'1';
+      tpw.textContent=hidden?'Ẩn':'Hiện';
+    }
+    return;
+  }
   const cpw=e.target.closest('[data-cpw]');
   if(cpw&&navigator.clipboard){
     navigator.clipboard.writeText(cpw.dataset.cpw);
     cpw.textContent='Đã chép';
-    setTimeout(()=>{cpw.textContent='Chép mật khẩu'},1500);
+    setTimeout(()=>{cpw.textContent='Chép'},1500);
     return;
   }
   const cpy=e.target.closest('[data-copy]');
