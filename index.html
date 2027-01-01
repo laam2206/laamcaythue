@@ -170,6 +170,7 @@ nav .btn-g:hover{background:#ff8a4c;border-color:#ff8a4c;color:#17151f}
 
 /* ========== 4. KHUNG LƯU Ý QUAN TRỌNG + VIDEO ========== */
 .imp-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:22px;align-items:stretch;margin-bottom:44px}
+.imp-grid.is-single{grid-template-columns:minmax(0,1fr)}
 .imp-card{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:var(--sh);display:flex;flex-direction:column}
 .imp-head{background:linear-gradient(90deg,#b91c1c 0%,#dc2626 55%,#ef4444 100%);color:#fff;font-family:var(--h);font-weight:800;font-size:1.2rem;padding:14px 24px;letter-spacing:.2px}
 .imp-body{padding:20px 24px 18px;display:flex;flex-direction:column;justify-content:space-between;flex:1;gap:14px}
@@ -241,6 +242,7 @@ nav .btn-g:hover{background:#ff8a4c;border-color:#ff8a4c;color:#17151f}
 .pkg-card{position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:12px;padding:34px 18px 18px;border-radius:14px;border:1px solid var(--line);background:var(--soft);text-align:left;cursor:pointer;transition:transform .25s var(--ease),box-shadow .25s,border-color .2s;overflow:hidden}
 .pkg-card:hover{transform:translateY(-4px);box-shadow:var(--sh);border-color:#0284c7}
 .pkg-badge{position:absolute;top:0;right:0;background:linear-gradient(90deg,#0284c7,#2563eb);color:#fff;font-family:var(--c);font-weight:700;font-size:.76rem;padding:4px 12px;border-bottom-left-radius:10px;display:inline-flex;align-items:center;gap:4px}
+.pkg-badge.is-preorder{background:linear-gradient(90deg,#d97706,#ea580c)}
 .pkg-top{display:flex;align-items:flex-start;gap:10px}
 .pkg-gem{color:#64748b;font-size:1.05rem;line-height:1.4;flex:none}
 .pkg-name{font-family:var(--c);font-weight:700;font-size:1.02rem;color:var(--text);line-height:1.35}
@@ -658,17 +660,17 @@ nav .chip{background:#23202e;border-color:#4a4658;color:#fff}
       <div class="imp-card">
         <div class="imp-head">Lưu ý quan trọng</div>
         <div class="imp-body">
-          <ol>
+          <ol id="sd-imp-list">
             <li><b>BẮT BUỘC CÓ MÃ DỰ PHÒNG (BACKUP CODE) HOẶC 2FA.</b></li>
             <li>Không đăng nhập vào tài khoản trong lúc shop đang xử lý đơn.</li>
             <li><b>KHÔNG ĐỔI MẬT KHẨU</b> khi shop đang xử lý đơn.</li>
             <li>Vui lòng chờ shop hoàn thành đơn.</li>
             <li>Có vấn đề hãy liên hệ shop để được hỗ trợ.</li>
           </ol>
-          <p class="imp-foot">Thời gian hoàn thành: Đơn thông thường: 24–72h · Đặt đơn đồng nghĩa với việc bạn đã đọc và đồng ý với quy định trên.</p>
+          <p class="imp-foot" id="sd-imp-foot">Thời gian hoàn thành: Đơn thông thường: 24–72h · Đặt đơn đồng nghĩa với việc bạn đã đọc và đồng ý với quy định trên.</p>
         </div>
       </div>
-      <div class="imp-vid">
+      <div class="imp-vid" id="sd-imp-vid">
         <div class="vid-wrap">
           <iframe src="https://www.youtube.com/embed/zO7jFjIjLHE?rel=0" title="Cách tạo mã dự phòng Roblox" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen loading="lazy"></iframe>
         </div>
@@ -1359,7 +1361,7 @@ const CONFIG={
 
 /* ===== GIÁ CÀY BELI / FRAGMENT & DỊCH VỤ ===== */
 const GIA_BELI_PER_M=1000,GIA_FRAG_PER_K=500;
-const I=(n,p)=>({n,p});
+const I=(n,p,st)=>st?{n,p,st}:{n,p};
 const CB=m=>({n:m+'M Beli',p:m*GIA_BELI_PER_M,tab:'beli',qty:m});
 const CF=k=>({n:k+'K Fragment',p:k*GIA_FRAG_PER_K,tab:'frag',qty:k});
 const withTiers=c=>{
@@ -1367,7 +1369,7 @@ const withTiers=c=>{
   c.items.forEach(it=>{
     const d=Array.isArray(it.p),a=d?it.p:[it.p];
     a.forEach((p,i)=>{
-      if(p!=null)c.tiers.push({label:it.n+(d?' – '+c.cols[i]:''),price:p});
+      if(p!=null)c.tiers.push({label:it.n+(d?' – '+c.cols[i]:''),price:p,st:it.st||''});
     });
   });
   return c;
@@ -1376,7 +1378,7 @@ const SERVICES=[
   {id:'level',icon:'',name:'Cày Level',desc:'Lên cấp theo khoảng level bạn cần, hoặc lên Max luôn.',color:'#c2410c',hot:true,home:true,
    items:[I('Lv 1 → 700',5000),I('Lv 700 → 1500',10000),I('Lv 1500 → Max',15000),I('Level 1 – Max',25000),I('Làm nhiệm vụ ẩn 2800–3000',27000)]},
   {id:'mastery',icon:'',name:'Cày Mastery',desc:'Cày Mastery cho vũ khí hoặc trái ác quỷ.',color:'#6d28d9',home:true,
-   items:[I('1 → 300 (vũ khí)',5000),I('1 → 600 (vũ khí)',10000),I('1 → 300 (cày trái)',10000),I('1 → 600 (cày trái)',40000)]},
+   items:[I('1 → 300 (vũ khí)',5000),I('1 → 600 (vũ khí)',10000),I('1 → 300 (cày trái)',10000),I('1 → 600 (cày trái)',20000)]},
   {id:'beli',icon:'',name:'Cày Beli & Fragment',desc:'Nhập số lượng Beli hoặc Fragment tùy ý, tính tiền ngay.',color:'#0f766e',home:true,calc:true,
    items:[CB(5),CB(10),CB(50),CB(100),CF(2),CF(10),CF(20)]},
   {id:'kiem',icon:'',name:'Kiếm & Vật phẩm',desc:'Lấy kiếm và vật phẩm đặc biệt.',color:'#b91c1c',home:true,
@@ -1400,60 +1402,61 @@ const SERVICES=[
 ].map(withTiers);
 
 const SHOP_SERVICES=[
-  {id:'gamepass',icon:'',name:'Gamepass Blox Fruits',desc:'Mua Gamepass chính hãng (2x Mastery, 2x Money, Fast Boats, +1 Storage, Dark Blade, Fruit Notifier).',color:'#0284c7',hot:true,
+  {id:'gamepass',icon:'',name:'Gamepass Blox Fruits',desc:'Mua Gamepass chính hãng (Hoàn Điểm, 2x Boss Drop, Fast Boats, +1 Kho Đồ, 2x Mastery, 2x Money, Dark Blade, Fruit Notifier).',color:'#0284c7',hot:true,
    items:[
-     I('2x Boss Drops',18000),
-     I('Fast Boats',65000),
-     I('2x Money',85000),
-     I('2x Mastery',85000),
-     I('+1 Fruit Storage (Rương trái)',75000),
-     I('Dark Blade (Yoru)',220000),
-     I('Fruit Notifier (Dò trái)',495000),
-     I('3x Mythical Scrolls',280000)
+     I('Hoàn Điểm (Refund Points)',23000,'Còn hàng'),
+     I('2x Tỉ Lệ Rớt Đồ (2x Boss Drop)',73000,'Còn hàng'),
+     I('Tàu Siêu Tốc (Fast Boats)',73000,'Còn hàng'),
+     I('+1 Kho Đồ (Fruit Storage)',82000,'Còn hàng'),
+     I('2x Chỉ Số Thông Thạo (2x Mastery)',91000,'Đặt trước'),
+     I('2x Tiền (2x Money)',91000,'Còn hàng'),
+     I('Hắc Kiếm (Yoru / Dark Blade)',228000,'Còn hàng'),
+     I('Máy Tìm Kiếm Trái Ác Quỷ (Fruit Notifier)',500000,'Còn hàng')
    ]},
   {id:'fruit-perm',icon:'',name:'Trái Ác Quỷ Vĩnh Viễn',desc:'Trái Ác Quỷ Vĩnh Viễn (Permanent Fruit) dùng vĩnh viễn không mất khi đổi trái.',color:'#7c3aed',
    items:[
-     I('Rocket Vĩnh Viễn',14000),
-     I('Spin Vĩnh Viễn',18000),
-     I('Blade (Chop) Vĩnh Viễn',25000),
-     I('Spring Vĩnh Viễn',35000),
-     I('Bomb Vĩnh Viễn',45000),
-     I('Smoke Vĩnh Viễn',55000),
-     I('Spike Vĩnh Viễn',65000),
-     I('Flame Vĩnh Viễn',95000),
-     I('Falcon (Eagle) Vĩnh Viễn',110000),
-     I('Ice Vĩnh Viễn',135000),
-     I('Sand Vĩnh Viễn',155000),
-     I('Dark Vĩnh Viễn',175000),
-     I('Diamond Vĩnh Viễn',185000),
-     I('Light Vĩnh Viễn',205000),
-     I('Rubber Vĩnh Viễn',220000),
-     I('Barrier (Creation) Vĩnh Viễn',235000),
-     I('Ghost Vĩnh Viễn',240000),
-     I('Magma Vĩnh Viễn',245000),
-     I('Quake Vĩnh Viễn',275000),
-     I('Buddha (Phật Tổ) Vĩnh Viễn',305000),
-     I('Love Vĩnh Viễn',315000),
-     I('Spider Vĩnh Viễn',335000),
-     I('Sound Vĩnh Viễn',350000),
-     I('Phoenix Vĩnh Viễn',370000),
-     I('Portal Vĩnh Viễn',370000),
-     I('Rumble Vĩnh Viễn',385000),
-     I('Pain Vĩnh Viễn',405000),
-     I('Blizzard Vĩnh Viễn',415000),
-     I('Gravity Vĩnh Viễn',425000),
-     I('Mammoth Vĩnh Viễn',435000),
-     I('T-Rex Vĩnh Viễn',435000),
-     I('Dough (Mochi) Vĩnh Viễn',445000),
-     I('Shadow Vĩnh Viễn',450000),
-     I('Venom Vĩnh Viễn',455000),
-     I('Control Vĩnh Viễn',465000),
-     I('Gas Vĩnh Viễn',465000),
-     I('Spirit Vĩnh Viễn',475000),
-     I('Leopard Vĩnh Viễn',555000),
-     I('Yeti Vĩnh Viễn',555000),
-     I('Kitsune Vĩnh Viễn',740000),
-     I('Dragon (West / East) Vĩnh Viễn',914000)
+     I('Trái Rocket',19000,'Còn hàng'),
+     I('Trái Spin',25000,'Còn hàng'),
+     I('Trái Phân Tách (Blade)',28000,'Còn hàng'),
+     I('Trái Lò Xo (Spring)',42000,'Còn hàng'),
+     I('Trái Bomb',50000,'Còn hàng'),
+     I('Trái Khói (Smoke)',55000,'Còn hàng'),
+     I('Trái Gai (Spike)',79000,'Còn hàng'),
+     I('Trái Lửa (Flame)',110000,'Còn hàng'),
+     I('Trái Băng (Ice)',146000,'Đặt trước'),
+     I('Trái Cát (Sand)',164000,'Còn hàng'),
+     I('Trái Bóng Tối (Dark)',182000,'Còn hàng'),
+     I('Trái Đại Bàng (Eagle)',187000,'Đặt trước'),
+     I('Trái Kim Cương (Diamond)',191000,'Còn hàng'),
+     I('Trái Ánh Sáng (Light)',210000,'Còn hàng'),
+     I('Trái Cao Su (Rubber)',228000,'Còn hàng'),
+     I('Trái Hồi Sinh (Ghost)',241000,'Còn hàng'),
+     I('Trái Dung Nham (Magma)',246000,'Còn hàng'),
+     I('Trái Chấn Động (Quake)',282000,'Còn hàng'),
+     I('Trái Phật Tổ (Buddha)',310000,'Còn hàng'),
+     I('Trái Tình Yêu (Love)',319000,'Còn hàng'),
+     I('Trái Sáng Tạo (Creation)',328000,'Còn hàng'),
+     I('Trái Tơ (Spider)',337000,'Còn hàng'),
+     I('Trái Âm Thanh (Sound)',355000,'Còn hàng'),
+     I('Trái Cổng (Portal)',373000,'Còn hàng'),
+     I('Trái Phượng Hoàng (Phoenix)',373000,'Còn hàng'),
+     I('Trái Lôi (Lightning)',391000,'Còn hàng'),
+     I('Trái Pain',410000,'Còn hàng'),
+     I('Trái Bão Tuyết (Blizzard)',419000,'Còn hàng'),
+     I('Trái Trọng Lực (Gravity)',428000,'Còn hàng'),
+     I('Trái Khủng Long (T-Rex)',437000,'Còn hàng'),
+     I('Trái Voi Ma Mút (Mammoth)',437000,'Còn hàng'),
+     I('Trái Bột (Dough)',446000,'Còn hàng'),
+     I('Trái Bóng (Shadow)',450000,'Còn hàng'),
+     I('Trái Gas (GAS)',464000,'Đặt trước'),
+     I('Trái Linh Hồn (Spirit)',473000,'Còn hàng'),
+     I('Trái Yeti',555000,'Còn hàng'),
+     I('Trái Báo Đốm (Leopard)',555000,'Còn hàng'),
+     I('Trái Magnet',646000,'Đặt trước'),
+     I('Trái Độc (Venom)',646000,'Đặt trước'),
+     I('Trái Hồ Ly (Kitsune)',737000,'Còn hàng'),
+     I('Trái Điều Khiển (Control)',737000,'Còn hàng'),
+     I('Trái Rồng (Dragon)',919000,'Còn hàng')
    ]}
 ].map(withTiers);
 
@@ -1659,7 +1662,7 @@ function syncPosterMultiMarks(){
   renderComboDock();
 }
 
-const panelHTML=c=>{let k=0;return `<section class="panel rev" style="--c1:${esc(c.color)}"><h3 class="ph"><span>${esc(c.icon)}</span>${esc(c.name)}</h3>${c.cols?`<div class="pcols">${c.cols.map(v=>`<b>${esc(v)}</b>`).join('')}</div>`:''}${c.items.map(it=>{const a=Array.isArray(it.p)?it.p:[it.p];return `<div class="pr"><span class="pn">${esc(it.n)}</span><span class="pps">${a.map(p=>p==null?`<span class="pp na" aria-label="Không hỗ trợ">—</span>`:`<button type="button" class="pp" data-cat="${esc(c.id)}" data-t="${k++}"${it.tab?` data-tab="${esc(it.tab)}" data-qty="${esc(it.qty)}"`:''} aria-label="Đặt ${esc(it.n)}"><span class="pp-chk" aria-hidden="true"></span>${fmtK(p)}</button>`).join('')}</span></div>`}).join('')}${c.calc?`<div class="pshort"><button type="button" class="btn btn-o" data-calc="beli">Tính giá Beli</button><button type="button" class="btn btn-o" data-calc="frag">Tính giá Fragment</button></div>`:''}</section>`};
+const panelHTML=c=>{let k=0;return `<section class="panel rev" style="--c1:${esc(c.color)}"><h3 class="ph"><span>${esc(c.icon)}</span>${esc(c.name)}</h3>${c.cols?`<div class="pcols">${c.cols.map(v=>`<b>${esc(v)}</b>`).join('')}</div>`:''}${c.items.map(it=>{const a=Array.isArray(it.p)?it.p:[it.p];return `<div class="pr"><span class="pn">${esc(it.n)}${it.st==='Đặt trước'?' <small style="color:var(--accent);font-weight:700">[Đặt trước]</small>':''}</span><span class="pps">${a.map(p=>p==null?`<span class="pp na" aria-label="Không hỗ trợ">—</span>`:`<button type="button" class="pp" data-cat="${esc(c.id)}" data-t="${k++}"${it.tab?` data-tab="${esc(it.tab)}" data-qty="${esc(it.qty)}"`:''} aria-label="Đặt ${esc(it.n)}"><span class="pp-chk" aria-hidden="true"></span>${fmtK(p)}</button>`).join('')}</span></div>`}).join('')}${c.calc?`<div class="pshort"><button type="button" class="btn btn-o" data-calc="beli">Tính giá Beli</button><button type="button" class="btn btn-o" data-calc="frag">Tính giá Fragment</button></div>`:''}</section>`};
 put('poster',ALL_SERVICES.map(panelHTML).join(''));
 put('svc',orderable.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join(''));
 put('rules-list',(CONFIG.rules||[]).map(r=>`<div class="rule-sec glass"><h3>${esc(r.t)}</h3><ul>${r.i.map(x=>`<li><b>${esc(x[0])}</b> ${safeRuleHTML(x[1])}</li>`).join('')}</ul></div>`).join('')+(CONFIG.rulesNote?`<p class="rule-note">${safeRuleHTML(CONFIG.rulesNote)}</p>`:''));
@@ -2088,7 +2091,7 @@ async function encryptCreds(robloxUser,robloxPass,backupCode,note=''){
 const modal=$('modal'),form=$('form'),svc=$('svc'),qty=$('qty'),tierSel=$('tier');
 let customOrder=null,comboOrder=null,appliedCoupon=null;
 const curSvc=()=>ALL_SERVICES.find(x=>x.id===svc.value);
-const fillTiers=()=>{tierSel.innerHTML=curSvc().tiers.map((t,i)=>`<option value="${i}">${esc(t.label)} – ${money(t.price)}</option>`).join('')};
+const fillTiers=()=>{tierSel.innerHTML=curSvc().tiers.map((t,i)=>`<option value="${i}">${esc(t.label)}${t.st?' ['+esc(t.st)+']':''} – ${money(t.price)}</option>`).join('')};
 const baseTotal=()=>comboOrder?comboOrder.total:(customOrder?customOrder.total:curSvc().tiers[+tierSel.value||0].price*Math.max(1,+qty.value||1));
 const GIFT_IDS=new Set(['gamepass','fruit-perm']);
 const isGiftOnlyOrder=()=>{
@@ -2101,7 +2104,7 @@ function syncCredFields(){
   if(cf)cf.hidden=gift;
   if(bc)bc.required=!gift;
   if(cn)cn.textContent=gift
-    ?'Gói này tặng trực tiếp qua Gift trong game theo Username Roblox của bạn — không cần nhập mật khẩu hay mã 2FA.'
+    ?'Gói này tặng trực tiếp qua Gift trong game theo Username Roblox của bạn — không cần nhập mật khẩu hay mã 2FA. Gamepass, Trái Ác Quỷ vĩnh viễn sẽ được duyệt từ 1–14 ngày.'
     :'Mật khẩu và mã 2FA được mã hóa RSA ngay trên trình duyệt của bạn trước khi gửi đi, và tự động xóa khỏi máy chủ ngay khi đơn hoàn thành hoặc bị hủy.';
 }
 const calc=()=>{
@@ -2229,7 +2232,7 @@ const picker=$('picker');
 function openPicker(id){
   const x=ALL_SERVICES.find(v=>v.id===id);if(!x)return;if(x.calc){openCalc('beli');return}
   $('pk-title').textContent=x.name;$('pk-desc').textContent=x.desc;
-  $('pk-list').innerHTML=x.tiers.map((t,i)=>`<button type="button" class="tier" data-tier="${i}"><span><b>${esc(t.label)}</b></span><em>${money(t.price)}</em></button>`).join('');
+  $('pk-list').innerHTML=x.tiers.map((t,i)=>`<button type="button" class="tier" data-tier="${i}"><span><b>${esc(t.label)}</b>${t.st?` <small style="color:${t.st==='Đặt trước'?'var(--accent)':'var(--green)'};font-weight:700">[${esc(t.st)}]</small>`:''}</span><em>${money(t.price)}</em></button>`).join('');
   picker.dataset.id=id;picker.classList.add('show');document.body.style.overflow='hidden';
 }
 function closePicker(){picker.classList.remove('show');document.body.style.overflow=''}
@@ -2966,289 +2969,416 @@ $('ad-olist').addEventListener('click',async e=>{
     setTimeout(()=>{cpy.textContent='Chép'},1200);
     return;
   }
-  const qst=e.target.closest('[data-qst]');
-  if(qst){
-    try{await updateAdminOrderStatus(qst.dataset.qst,qst.dataset.val)}
+  const qbtn=e.target.closest('[data-qst]');
+  if(qbtn){
+    qbtn.disabled=true;
+    try{await updateAdminOrderStatus(qbtn.dataset.qst,qbtn.dataset.val)}
     catch(ex){$('ad-msg').className='cpmsg bad';$('ad-msg').textContent=ex.message}
+    qbtn.disabled=false;
   }
 });
 
 $('ad-olist').addEventListener('change',async e=>{
-  const s=e.target.closest('.ad-ost');if(!s)return;
-  try{await updateAdminOrderStatus(s.dataset.oid,s.value)}
-  catch(ex){$('ad-msg').className='cpmsg bad';$('ad-msg').textContent=ex.message}
+  const sel=e.target.closest('.ad-ost');if(!sel)return;
+  try{await updateAdminOrderStatus(sel.dataset.oid,sel.value)}
+  catch(ex){$('ad-msg').className='cpmsg bad';$('ad-msg').textContent=ex.message;renderAdminOrders()}
 });
+
+/* Xuất CSV đơn hàng */
+if($('ad-export-orders'))$('ad-export-orders').onclick=()=>{
+  if(!adData.orders.length){$('ad-msg').className='cpmsg bad';$('ad-msg').textContent='Chưa có đơn hàng để xuất.';return}
+  const rows=[['MaDon','Khach','Roblox','DichVu','Goi','SoLuong','ThanhTien','MaGiam','TrangThai','ThoiGian']];
+  adData.orders.forEach(o=>{
+    rows.push([o.id,o.account,o.username,o.service,o.package,o.quantity||1,o.total||0,o.coupon||'',ST_ORDER[o.status]||o.status,fmtTime(o.createdAt)]);
+  });
+  const csv='\uFEFF'+rows.map(r=>r.map(v=>`"${String(v??'').replace(/"/g,'""')}"`).join(',')).join('\n');
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'}));
+  a.download=`don-hang-${new Date().toISOString().slice(0,10)}.csv`;
+  a.click();
+};
 
 function renderAdminTickets(){
   const list=adData.tickets.filter(t=>!adTicketFilter||(adTicketFilter==='closed'?t.status==='closed':t.status!=='closed'));
-  put('ad-tlist',list.length?list.map(t=>`<div class="ac-card glass"><div class="ac-head"><b>${esc(t.title)} <span style="color:var(--muted);font-weight:500">(${esc(t.account)})</span></b><span class="ad-pill ${t.status==='closed'?'done':'pending'}">${t.status==='closed'?'Đã đóng':'Đang mở'}</span></div><p style="color:var(--muted);font-size:.86rem">${esc(t.cat)} · ${fmtTime(t.createdAt)}</p><p style="margin:8px 0">${esc(t.msg)}</p><div class="pwrow"><input placeholder="Nhập phản hồi cho khách..." value="${esc(t.reply||'')}" id="rep-${esc(t.id)}"><button type="button" class="btn btn-g btn-sm" data-tid="${esc(t.id)}">Gửi &amp; Đóng</button></div></div>`).join(''):`<p class="dd-empty">Không có yêu cầu hỗ trợ nào.</p>`);
+  put('ad-tlist',list.length?list.map(t=>`<div class="ac-card glass">
+    <div class="ac-head">
+      <div><b>${esc(t.title)}</b><span class="ad-pill ${t.status==='closed'?'done':'pending'}" style="margin-left:8px">${t.status==='closed'?'Đã đóng':'Đang mở'}</span></div>
+      ${t.status!=='closed'?`<button type="button" class="btn btn-o btn-sm" data-tclose="${esc(t.id)}">Đóng yêu cầu</button>`:''}
+    </div>
+    <small style="color:var(--muted)">Khách: <b>${esc(t.account)}</b> · ${esc(t.cat)} · ${fmtTime(t.createdAt)}</small>
+    <p style="margin-top:8px">${esc(t.msg)}</p>
+    ${t.reply?`<p style="margin-top:8px;color:var(--green)"><b>Phản hồi shop:</b> ${esc(t.reply)}</p>`:''}
+    <div class="pwrow" style="margin-top:10px"><input placeholder="Nhập phản hồi cho khách..." data-rin="${esc(t.id)}"><button type="button" class="btn btn-g btn-sm" data-rsend="${esc(t.id)}">Gửi</button></div>
+  </div>`).join(''):`<p class="dd-empty">Không có yêu cầu hỗ trợ nào.</p>`);
 }
 if($('ad-tchips'))$('ad-tchips').addEventListener('click',e=>{
   const b=e.target.closest('[data-tf]');if(!b)return;
   adTicketFilter=b.dataset.tf;
-  $('ad-tchips').querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x.dataset.tf===adTicketFilter));
+  $('ad-tchips').querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c===b));
   renderAdminTickets();
 });
 $('ad-tlist').addEventListener('click',async e=>{
-  const b=e.target.closest('[data-tid]');if(!b)return;
-  const id=b.dataset.tid,reply=$('rep-'+id).value.trim();
+  const cl=e.target.closest('[data-tclose]'),sn=e.target.closest('[data-rsend]');
   try{
-    await adminFetch('/admin-ticket-reply',{id,reply,status:'closed'});
-    await loadAdminAll();
+    if(cl){await adminFetch('/admin-ticket-reply',{id:cl.dataset.tclose,close:true});await loadAdminAll()}
+    if(sn){
+      const id=sn.dataset.rsend,inp=$('ad-tlist').querySelector(`[data-rin="${id}"]`);
+      if(!inp||!inp.value.trim())return;
+      await adminFetch('/admin-ticket-reply',{id,reply:inp.value.trim()});await loadAdminAll();
+    }
   }catch(ex){$('ad-msg').className='cpmsg bad';$('ad-msg').textContent=ex.message}
+});
+
+/* Tab Tài khoản trong Admin */
+function renderAdminUsers(){
+  const q=($('ad-uq')?.value||'').trim().toLowerCase();
+  const list=adData.users.filter(u=>!q||String(u.username||'').toLowerCase().includes(q)||String(u.email||'').toLowerCase().includes(q));
+  if(!list.length){put('ad-ulist',`<p class="dd-empty">Không tìm thấy tài khoản nào.</p>`);return}
+  put('ad-ulist',`<div class="ad-table-wrap"><table class="ad-tbl">
+    <thead><tr><th>Tên đăng nhập</th><th>Email</th><th>Số dư</th><th>Ngày tạo</th><th>Thao tác</th></tr></thead>
+    <tbody>${list.map(u=>`<tr>
+      <td><b>${esc(u.username)}</b></td>
+      <td>${esc(u.email||'—')}</td>
+      <td><b style="color:var(--green)">${fmtBal(u.balance)}</b></td>
+      <td><small style="color:var(--muted)">${fmtTime(u.createdAt)}</small></td>
+      <td><div class="ad-actions">
+        <button type="button" class="btn btn-o btn-sm" data-ucredit="${esc(u.username)}">+ Cộng tiền</button>
+        <button type="button" class="btn btn-o btn-sm" style="border-color:var(--fire);color:var(--fire)" data-udebit="${esc(u.username)}">- Trừ tiền</button>
+        <button type="button" class="btn btn-o btn-sm" data-unotify="${esc(u.username)}">Gửi TB</button>
+      </div></td>
+    </tr>`).join('')}</tbody>
+  </table></div>`);
+}
+if($('ad-uq'))$('ad-uq').oninput=renderAdminUsers;
+if($('ad-ulist'))$('ad-ulist').addEventListener('click',async e=>{
+  const uc=e.target.closest('[data-ucredit]');
+  if(uc){
+    const uname=uc.dataset.ucredit;
+    const creditTab=$('ad-tabs').querySelector('[data-t="credit"]');
+    if(creditTab)creditTab.click();
+    $('cr-user').value=uname;
+    $('cr-find').click();
+    return;
+  }
+  const ud=e.target.closest('[data-udebit]');
+  if(ud){
+    const uname=ud.dataset.udebit;
+    const raw=prompt(`Nhập số tiền muốn TRỪ của tài khoản ${uname} (đ):`,'10000');
+    if(!raw)return;
+    const amt=Math.round(Number(raw));
+    if(!Number.isFinite(amt)||amt<1000){alert('Số tiền tối thiểu 1.000đ');return}
+    const note=prompt('Lý do trừ tiền (không bắt buộc):','Admin điều chỉnh số dư')||'Admin điều chỉnh số dư';
+    try{
+      const r=await adminFetch('/admin-credit',{username:uname,amount:-amt,note});
+      $('ad-msg').className='cpmsg ok';
+      $('ad-msg').textContent=`Đã trừ ${fmt(amt)} của ${uname}. Số dư mới: ${fmtBal(r.balance)}`;
+      await loadAdminAll();
+    }catch(ex){
+      $('ad-msg').className='cpmsg bad';
+      $('ad-msg').textContent=ex.message;
+    }
+    return;
+  }
+  const un=e.target.closest('[data-unotify]');
+  if(un){
+    const uname=un.dataset.unotify;
+    const notifyTab=$('ad-tabs').querySelector('[data-t="notify"]');
+    if(notifyTab)notifyTab.click();
+    $('nt-target').value='user';
+    $('nt-user').value=uname;
+    $('nt-body').focus();
+  }
 });
 
 function renderAdminCoupons(){
-  put('ad-clist',adData.coupons.length?adData.coupons.map(c=>`<div class="od-row"><div><b>${esc(c.code)}</b><small>${c.type==='percent'?c.value+'%':fmt(c.value)} · Tối thiểu ${fmt(c.min||0)} · Đã dùng ${c.used||0}/${c.maxUses||'∞'}${c.expiresAt?' · Hết hạn '+new Date(c.expiresAt).toLocaleDateString('vi-VN'):''}</small></div><button type="button" class="btn btn-o btn-sm" data-delcp="${esc(c.code)}">Xóa</button></div>`).join(''):`<p class="dd-empty">Chưa có mã giảm giá nào.</p>`);
+  put('ad-clist',adData.coupons.length?adData.coupons.map(c=>`<div class="od-row"><div><b>${esc(c.code)}</b> — ${c.type==='percent'?'Giảm '+c.value+'%':'Giảm '+fmt(c.value)}<small>Tối thiểu: ${fmt(c.min||0)} · Đã dùng: ${c.used||0}${c.max?'/'+c.max:''}${c.expires?' · HSD: '+esc(c.expires):''}</small></div><button type="button" class="link-btn" style="color:var(--fire)" data-cdel="${esc(c.code)}">Xóa</button></div>`).join(''):`<p class="dd-empty">Chưa có mã giảm giá nào.</p>`);
 }
 $('cp-create').onclick=async()=>{
-  const code=$('cp-code').value.trim().toUpperCase(),type=$('cp-type').value,value=+$('cp-value').value,min=+$('cp-min').value||0,maxUses=+$('cp-max').value||0;
-  const expVal=$('cp-exp').value,expiresAt=expVal?new Date(expVal+'T23:59:59').getTime():0;
-  if(!code||!value){$('ad-msg').className='cpmsg bad';$('ad-msg').textContent='Nhập mã và giá trị.';return}
+  const code=$('cp-code').value.trim().toUpperCase(),type=$('cp-type').value,value=+$('cp-value').value,min=+$('cp-min').value||0,expires=$('cp-exp').value,max=+$('cp-max').value||0;
+  if(!code||value<=0){$('ad-msg').className='cpmsg bad';$('ad-msg').textContent='Nhập mã và giá trị hợp lệ.';return}
   try{
-    await adminFetch('/admin-coupon-create',{code,type,value,min,maxUses,expiresAt});
-    $('cp-code').value='';$('cp-value').value='';$('cp-min').value='';$('cp-exp').value='';$('cp-max').value='';
-    await loadAdminAll();
+    await adminFetch('/admin-coupon-create',{code,type,value,min,expires,max});
+    $('cp-code').value='';$('cp-value').value='';
     $('ad-msg').className='cpmsg ok';$('ad-msg').textContent='Đã tạo mã '+code;
+    await loadAdminAll();
   }catch(ex){$('ad-msg').className='cpmsg bad';$('ad-msg').textContent=ex.message}
 };
 $('ad-clist').addEventListener('click',async e=>{
-  const b=e.target.closest('[data-delcp]');if(!b)return;
-  try{await adminFetch('/admin-coupon-delete',{code:b.dataset.delcp});await loadAdminAll()}
+  const d=e.target.closest('[data-cdel]');if(!d)return;
+  try{await adminFetch('/admin-coupon-delete',{code:d.dataset.cdel});await loadAdminAll()}
   catch(ex){$('ad-msg').className='cpmsg bad';$('ad-msg').textContent=ex.message}
 });
 
-function renderAdminUsers(){
-  const q=($('ad-uq')?.value||'').trim().toLowerCase();
-  const list=adData.users.filter(u=>!q||(u.username+' '+(u.email||'')).toLowerCase().includes(q));
-  put('ad-ulist',list.length?`<div class="ad-table-wrap"><table class="ad-tbl"><thead><tr><th>Tài khoản</th><th>Email</th><th>Số dư</th><th>Ngày tạo</th><th>Thao tác</th></tr></thead><tbody>${list.map(u=>`<tr><td><b>${esc(u.username)}</b></td><td>${esc(u.email||'—')}</td><td style="color:var(--green);font-weight:700">${fmtBal(u.balance)}</td><td>${fmtTime(u.createdAt)}</td><td><button type="button" class="btn btn-o btn-sm" data-pick-user="${esc(u.username)}">+ Cộng tiền</button></td></tr>`).join('')}</tbody></table></div>`:`<p class="dd-empty">Không có tài khoản nào.</p>`);
-}
-if($('ad-uq'))$('ad-uq').oninput=renderAdminUsers;
-if($('ad-ulist'))$('ad-ulist').addEventListener('click',e=>{
-  const b=e.target.closest('[data-pick-user]');if(!b)return;
-  const uname=b.dataset.pickUser;
-  document.querySelectorAll('#ad-tabs .chip[data-t]').forEach(x=>x.classList.toggle('on',x.dataset.t==='credit'));
-  ['orders','tickets','coupons','users','credit','notify'].forEach(id=>{const el=$('ad-'+id);if(el)el.hidden=id!=='credit'});
-  $('cr-user').value=uname;
-  findCreditUser();
-});
-
-function renderAdminCredits(){
-  put('cr-list',adData.credits.length?adData.credits.map(x=>`<div class="od-row"><div><b>${esc(x.account)}</b><small>${esc(x.note||'Cộng tiền')} · ${fmtTime(x.createdAt)}</small></div><b style="color:var(--green)">+${fmtBal(x.amount)}</b></div>`).join(''):`<p class="dd-empty">Chưa có lần cộng tiền nào.</p>`);
-}
-
-let creditTarget=null;
-async function findCreditUser(){
-  const uname=$('cr-user').value.trim(),info=$('cr-info'),go=$('cr-go');
-  creditTarget=null;go.disabled=true;info.className='cpmsg';info.textContent='';
-  if(!uname){info.className='cpmsg bad';info.textContent='Nhập tên đăng nhập của khách.';return}
-  info.textContent='Đang tìm...';
-  try{
-    const j=await adminFetch('/admin-user-lookup',{username:uname});
-    creditTarget=j.user;
-    info.className='cpmsg ok';
-    info.textContent=`Tài khoản: ${j.user.username} · Số dư hiện tại: ${fmtBal(j.user.balance)}`;
-    go.disabled=false;
-  }catch(ex){info.className='cpmsg bad';info.textContent=ex.message}
-}
-$('cr-find').onclick=findCreditUser;
-$('cr-user').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();findCreditUser()}});
-$('cr-user').addEventListener('input',()=>{creditTarget=null;$('cr-go').disabled=true;$('cr-info').textContent=''});
+/* Cộng tiền */
+let crTarget=null;
 if($('cr-presets'))$('cr-presets').addEventListener('click',e=>{
-  const p=e.target.closest('[data-amt]');if(!p)return;
-  $('cr-amt').value=p.dataset.amt;
+  const b=e.target.closest('[data-amt]');if(!b)return;
+  $('cr-amt').value=b.dataset.amt;
+  $('cr-go').disabled=!crTarget;
 });
+$('cr-find').onclick=()=>{
+  const q=$('cr-user').value.trim().toLowerCase(),info=$('cr-info');
+  crTarget=adData.users.find(u=>u.username.toLowerCase()===q)||null;
+  if(crTarget){info.className='cpmsg ok';info.textContent=`Tìm thấy: ${crTarget.username} — Số dư hiện tại: ${fmtBal(crTarget.balance)}`}
+  else{info.className='cpmsg bad';info.textContent='Không tìm thấy tài khoản trên máy chủ (hoặc khách chưa đăng nhập bao giờ).'}
+  $('cr-go').disabled=!crTarget;
+};
+$('cr-user').oninput=()=>{crTarget=null;$('cr-go').disabled=true};
 $('cr-go').onclick=async()=>{
-  const amt=Math.round(Number($('cr-amt').value)),note=$('cr-note').value.trim(),msg=$('cr-msg'),go=$('cr-go');
-  msg.className='cpmsg';msg.textContent='';
-  if(!creditTarget){msg.className='cpmsg bad';msg.textContent='Hãy bấm Tìm tài khoản trước.';return}
-  if(!Number.isFinite(amt)||amt<1000||amt>50000000){msg.className='cpmsg bad';msg.textContent='Số tiền phải từ 1.000 đến 50.000.000 đ.';return}
-  go.disabled=true;go.textContent='Đang cộng...';
+  if(!crTarget)return;
+  const amt=Math.round(Number($('cr-amt').value)),note=$('cr-note').value.trim(),msg=$('cr-msg'),btn=$('cr-go');
+  if(!Number.isFinite(amt)||amt<1000||amt>50000000){msg.className='cpmsg bad';msg.textContent='Số tiền phải từ 1.000đ đến 50.000.000đ.';return}
+  btn.disabled=true;
   try{
-    const j=await adminFetch('/admin-credit',{username:creditTarget.username,amount:amt,note});
-    msg.className='cpmsg ok';
-    msg.textContent=`Đã cộng +${fmtBal(amt)} cho ${creditTarget.username}. Số dư mới: ${fmtBal(j.balance)}.`;
+    const r=await adminFetch('/admin-credit',{username:crTarget.username,amount:amt,note});
+    msg.className='cpmsg ok';msg.textContent=`Đã cộng ${fmt(amt)} cho ${crTarget.username}. Số dư mới: ${fmtBal(r.balance)}`;
     $('cr-amt').value='';$('cr-note').value='';
     await loadAdminAll();
-    if(session&&session.username.toLowerCase()===creditTarget.username.toLowerCase())await refreshBalance();
-  }catch(ex){msg.className='cpmsg bad';msg.textContent=ex.message;go.disabled=false}
-  go.textContent='Cộng tiền';
+    renderTopMonthly();
+    renderTicker();
+    $('cr-find').click();
+  }catch(ex){msg.className='cpmsg bad';msg.textContent=ex.message}
+  btn.disabled=false;
 };
+function renderAdminCredits(){
+  put('cr-list',adData.credits.length?adData.credits.map(c=>`<div class="od-row"><div><b>${esc(c.username)}</b><small>${esc(c.note||'Cộng tiền')} · ${fmtTime(c.createdAt)}</small></div><b style="color:${Number(c.amount)>=0?'var(--green)':'var(--fire)'}">${Number(c.amount)>=0?'+':''}${fmt(c.amount)}</b></div>`).join(''):`<p class="dd-empty">Chưa có lịch sử cộng tiền.</p>`);
+}
 
-/* Gửi thông báo đến tài khoản khách */
-if($('nt-send'))$('nt-send').onclick=async()=>{
+/* Gửi thông báo đến tài khoản khách (lưu KV qua Worker để mọi máy khách đều nhận) */
+$('nt-send').onclick=async()=>{
   const target=$('nt-target').value;
-  const username=$('nt-user').value.trim();
-  const tag=($('nt-tag').value||'THÔNG BÁO').trim();
-  const title=($('nt-title').value||'Thông báo từ Admin').trim();
+  const targetUser=$('nt-user').value.trim();
+  const tag=($('nt-tag').value.trim()||'THÔNG BÁO').toUpperCase();
+  const title=$('nt-title').value.trim()||'Thông báo từ Admin';
   const body=$('nt-body').value.trim();
-  const msg=$('nt-msg');msg.className='cpmsg';msg.textContent='';
+  const msg=$('nt-msg'),btn=$('nt-send');
   if(!body){msg.className='cpmsg bad';msg.textContent='Vui lòng nhập nội dung thông báo.';return}
-  if(target==='user'&&!username){msg.className='cpmsg bad';msg.textContent='Vui lòng nhập tên đăng nhập khách.';return}
+  if(target==='user'&&!targetUser){msg.className='cpmsg bad';msg.textContent='Vui lòng nhập tên đăng nhập khách.';return}
+  btn.disabled=true;
   try{
-    await adminFetch('/admin-notify-send',{target,username,tag,title,body});
-    $('nt-body').value='';
+    await adminFetch('/admin-notice',{target,username:target==='user'?targetUser:'',tag,title,body});
     msg.className='cpmsg ok';
-    msg.textContent=target==='all'?'Đã gửi thông báo chung tới tất cả tài khoản khách.':'Đã gửi thông báo tới tài khoản '+username+'.';
+    msg.textContent=target==='all'?'Đã gửi thông báo đến tất cả tài khoản khách (chỉ hiện 1 lần).':`Đã gửi thông báo đến tài khoản ${targetUser} (chỉ hiện 1 lần).`;
+    $('nt-body').value='';
   }catch(ex){msg.className='cpmsg bad';msg.textContent=ex.message}
+  btn.disabled=false;
 };
-if($('nt-clear'))$('nt-clear').onclick=async()=>{
-  const msg=$('nt-msg');msg.className='cpmsg';msg.textContent='';
+$('nt-clear').onclick=async()=>{
+  const msg=$('nt-msg');
   try{
-    await adminFetch('/admin-notify-clear',{});
-    msg.className='cpmsg ok';msg.textContent='Đã xóa thông báo chung.';
+    await adminFetch('/admin-notice',{clear:true});
+    msg.className='cpmsg ok';msg.textContent='Đã xóa thông báo chung trên hệ thống.';
   }catch(ex){msg.className='cpmsg bad';msg.textContent=ex.message}
 };
 
-/* Xuất CSV đơn hàng */
-if($('ad-export-orders'))$('ad-export-orders').onclick=()=>{
-  if(!adData.orders.length){alert('Chưa có đơn hàng để xuất.');return}
-  const escCsv=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
-  const hdr=['ID','Account','Roblox','Service','Package','Quantity','Total','Status','Coupon','Discount','Note','CreatedAt'];
-  const rows=adData.orders.map(o=>[o.id,o.account,o.username,o.service,o.package,o.quantity||1,o.total||0,o.status,o.coupon||'',o.discount||0,o.note||'',fmtTime(o.createdAt)].map(escCsv).join(','));
-  const csv='\uFEFF'+[hdr.map(escCsv).join(','),...rows].join('\n');
-  const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});
-  const url=URL.createObjectURL(blob);
-  const a=document.createElement('a');a.href=url;a.download='don-hang-shoplaamcaythue.csv';a.click();
-  setTimeout(()=>URL.revokeObjectURL(url),1000);
-};
-
-/* Popup thông báo từ Admin (chỉ hiện 1 lần cho mỗi thông báo) */
+/* Hiển thị popup thông báo 1 lần cho tài khoản khách */
 let activeNoticeId='';
 function dismissNotice(){
-  if(activeNoticeId){
-    const seen=LS.get('bb_seen_notices',[]);
-    if(!seen.includes(activeNoticeId)){seen.push(activeNoticeId);LS.set('bb_seen_notices',seen.slice(-100))}
-    activeNoticeId='';
+  if(activeNoticeId&&session){
+    const seen=LS.get('bb_seen_notices_'+session.username.toLowerCase(),[]);
+    if(!seen.includes(activeNoticeId)){
+      seen.push(activeNoticeId);
+      LS.set('bb_seen_notices_'+session.username.toLowerCase(),seen.slice(-50));
+    }
   }
-  const m=$('noticeModal');if(m)m.classList.remove('show');
+  activeNoticeId='';
+  $('noticeModal').classList.remove('show');
+  document.body.style.overflow='';
 }
-if($('ntm-ok'))$('ntm-ok').onclick=dismissNotice;
-if($('ntm-x'))$('ntm-x').onclick=dismissNotice;
-if($('noticeModal'))$('noticeModal').addEventListener('click',e=>{if(e.target===$('noticeModal'))dismissNotice()});
+$('ntm-x').onclick=dismissNotice;
+$('ntm-ok').onclick=dismissNotice;
+$('noticeModal').addEventListener('click',e=>{if(e.target===$('noticeModal'))dismissNotice()});
 
-async function checkUserNotice(){
-  if(!session||!WORKER_URL)return;
+async function checkCustomerNotice(){
+  if(!session||!wk('/notice-check'))return;
   try{
-    const r=await fetch(wk('/my-notice'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({account:session.username})});
+    const r=await fetch(wk('/notice-check'),{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({account:session.username})
+    });
     const j=await r.json().catch(()=>({}));
-    if(!r.ok||!j.ok||!j.notice)return;
+    if(!r.ok||!j.ok||!j.notice||!j.notice.id)return;
     const n=j.notice;
-    const seen=LS.get('bb_seen_notices',[]);
+    const seen=LS.get('bb_seen_notices_'+session.username.toLowerCase(),[]);
     if(seen.includes(n.id))return;
     activeNoticeId=n.id;
     $('ntm-tag').textContent=n.tag||'THÔNG BÁO';
     $('ntm-title').textContent=n.title||'Thông báo từ Admin';
     $('ntm-body').textContent=n.body||'';
     $('noticeModal').classList.add('show');
+    document.body.style.overflow='hidden';
   }catch(e){}
 }
 
-document.querySelectorAll('#ad-tabs .chip[data-t]').forEach(b=>b.onclick=()=>{
-  document.querySelectorAll('#ad-tabs .chip[data-t]').forEach(x=>x.classList.toggle('on',x===b));
-  ['orders','tickets','coupons','users','credit','notify'].forEach(id=>{const el=$('ad-'+id);if(el)el.hidden=id!==b.dataset.t});
+$('ad-tabs').addEventListener('click',e=>{
+  const b=e.target.closest('[data-t]');
+  if(b){
+    $('ad-tabs').querySelectorAll('[data-t]').forEach(x=>x.classList.toggle('on',x===b));
+    ['orders','tickets','coupons','users','credit','notify'].forEach(k=>$('ad-'+k).hidden=k!==b.dataset.t);
+  }else if(e.target.closest('#ad-reload'))loadAdminAll();
 });
-$('ad-reload').onclick=loadAdminAll;
 $('ad-logout').onclick=()=>{adminToken='';try{sessionStorage.removeItem('bb_admin')}catch(e){}adminUI();location.hash='hero'};
 
-/* ========== ROUTER ========== */
-const sdState={id:'level',q:'',view:'grid'};
-function renderServiceDetail(id){
-  const svcObj=ALL_SERVICES.find(x=>x.id===id)||SERVICES[0];
-  sdState.id=svcObj.id;
-  $('sd-title').textContent=svcObj.name;
-  $('sd-sub').textContent=svcObj.desc||'Danh sách gói dịch vụ của shop';
+/* ========== TRANG CHI TIẾT DỊCH VỤ (#dich-vu-<id>) ========== */
+let curServiceId='',sdView='grid';
+
+function renderServiceDetail(svcId){
+  const s=ALL_SERVICES.find(x=>x.id===svcId);
+  if(!s){location.hash='pricing';return}
+  curServiceId=s.id;
+  const isGift=GIFT_IDS.has(s.id);
+  const impGrid=$('sd-imp-grid'),impVid=$('sd-imp-vid'),impList=$('sd-imp-list'),impFoot=$('sd-imp-foot');
+  if(impGrid&&impVid&&impList&&impFoot){
+    impVid.hidden=isGift;
+    impGrid.classList.toggle('is-single',isGift);
+    if(isGift){
+      impList.innerHTML=`
+        <li><b>KHÔNG CẦN MẬT KHẨU HAY MÃ DỰ PHÒNG</b> — chỉ cần nhập đúng Username Roblox nhận quà.</li>
+        <li>Gamepass, Trái Ác Quỷ vĩnh viễn sẽ được <b>duyệt từ 1–14 ngày</b>.</li>
+        <li>Vui lòng kiểm tra kỹ Username Roblox và đảm bảo tài khoản đủ điều kiện nhận Gift.</li>
+        <li>Có vấn đề hãy liên hệ shop để được hỗ trợ.</li>`;
+      impFoot.textContent='Thời gian duyệt đơn Gift: 1–14 ngày · Đặt đơn đồng nghĩa với việc bạn đã đọc và đồng ý với quy định trên.';
+    }else{
+      impList.innerHTML=`
+        <li><b>BẮT BUỘC CÓ MÃ DỰ PHÒNG (BACKUP CODE) HOẶC 2FA.</b></li>
+        <li>Không đăng nhập vào tài khoản trong lúc shop đang xử lý đơn.</li>
+        <li><b>KHÔNG ĐỔI MẬT KHẨU</b> khi shop đang xử lý đơn.</li>
+        <li>Vui lòng chờ shop hoàn thành đơn.</li>
+        <li>Có vấn đề hãy liên hệ shop để được hỗ trợ.</li>`;
+      impFoot.textContent='Thời gian hoàn thành: Đơn thông thường: 24–72h · Đặt đơn đồng nghĩa với việc bạn đã đọc và đồng ý với quy định trên.';
+    }
+  }
+  $('sd-title').textContent='Dịch vụ '+s.name;
+  $('sd-sub').textContent=s.desc;
   const calcBtn=$('sd-calc-btn');
   if(calcBtn){
-    calcBtn.hidden=!svcObj.calc;
+    calcBtn.hidden=!s.calc;
     calcBtn.onclick=()=>openCalc('beli');
   }
-  const q=sdState.q.trim().toLowerCase();
-  const list=svcObj.tiers.map((t,idx)=>({...t,idx})).filter(t=>!q||t.label.toLowerCase().includes(q));
-  $('sd-count').textContent=`${list.length} GÓI · Chạm vào gói để chọn`;
+  const q=($('sd-search')?.value||'').trim().toLowerCase();
+  const filtered=s.tiers.map((t,idx)=>({...t,idx})).filter(t=>!q||t.label.toLowerCase().includes(q));
+  $('sd-count').textContent=`${filtered.length} GÓI · Chạm vào gói để chọn`;
   const grid=$('sd-grid');
-  grid.classList.toggle('is-list',sdState.view==='list');
-  if(!list.length){
-    grid.innerHTML=`<p class="dd-empty" style="padding:18px">Không tìm thấy gói phù hợp.</p>`;
+  grid.classList.toggle('is-list',sdView==='list');
+  if(!filtered.length){
+    grid.innerHTML=`<p class="dd-empty" style="grid-column:1/-1;padding:18px 4px">Không tìm thấy gói nào khớp từ khóa.</p>`;
     return;
   }
-  const isGift=GIFT_IDS.has(svcObj.id);
-  grid.innerHTML=list.map(t=>`
-    <button type="button" class="pkg-card" data-sd-idx="${t.idx}">
-      <span class="pkg-badge">${isGift?'Gift':'Cày'}</span>
-      <div class="pkg-top">
-        <span class="pkg-gem">❖</span>
-        <div>
-          <div class="pkg-name">${esc(t.label)}</div>
-          <div class="pkg-note">${isGift?'Tặng trực tiếp qua Gift trong game':'Hỗ trợ 24/7 · Bảo mật RSA'}</div>
+  grid.innerHTML=filtered.map(t=>{
+    const stText=t.st||'Sẵn sàng';
+    const isPre=t.st==='Đặt trước';
+    return `<button type="button" class="pkg-card" data-sd-tier="${t.idx}">
+      <span class="pkg-badge${isPre?' is-preorder':''}">✓ ${esc(stText)}</span>
+      <div>
+        <div class="pkg-top">
+          <span class="pkg-gem" aria-hidden="true">❖</span>
+          <div>
+            <div class="pkg-name">${esc(t.label)}</div>
+            <div class="pkg-note">${esc(s.desc)}</div>
+          </div>
         </div>
       </div>
-      <div class="pkg-price">${money(t.price)} <small>/ gói</small></div>
-    </button>
-  `).join('');
+      <div class="pkg-price">${t.price===0?'Miễn phí':t.price.toLocaleString('vi-VN')}<small>đ</small></div>
+    </button>`;
+  }).join('');
 }
-if($('sd-search'))$('sd-search').oninput=e=>{sdState.q=e.target.value;renderServiceDetail(sdState.id)};
-document.querySelectorAll('[data-sdview]').forEach(b=>b.onclick=()=>{
-  sdState.view=b.dataset.sdview;
-  document.querySelectorAll('[data-sdview]').forEach(x=>x.classList.toggle('on',x===b));
-  renderServiceDetail(sdState.id);
+
+if($('sd-search'))$('sd-search').addEventListener('input',()=>{if(curServiceId)renderServiceDetail(curServiceId)});
+document.querySelectorAll('[data-sdview]').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    sdView=btn.dataset.sdview;
+    document.querySelectorAll('[data-sdview]').forEach(b=>b.classList.toggle('on',b===btn));
+    if(curServiceId)renderServiceDetail(curServiceId);
+  });
 });
 if($('sd-grid'))$('sd-grid').addEventListener('click',e=>{
-  const b=e.target.closest('[data-sd-idx]');if(!b)return;
-  const svcObj=ALL_SERVICES.find(x=>x.id===sdState.id);
-  if(svcObj&&svcObj.calc){
-    const tier=svcObj.tiers[+b.dataset.sdIdx];
-    if(tier&&tier.label.includes('Fragment'))openCalc('frag',parseFloat(tier.label)||2);
-    else openCalc('beli',parseFloat(tier&&tier.label)||5);
-    return;
+  const card=e.target.closest('[data-sd-tier]');
+  if(!card||!curServiceId)return;
+  const s=ALL_SERVICES.find(x=>x.id===curServiceId);
+  const tIdx=+card.dataset.sdTier;
+  if(s&&s.calc){
+    const rawItem=s.items[tIdx];
+    if(rawItem&&rawItem.tab){openCalc(rawItem.tab,rawItem.qty);return}
   }
-  openModal(sdState.id,+b.dataset.sdIdx);
+  openModal(curServiceId,tIdx);
 });
 
-const showView=h=>{
-  const svcMatch=h.match(/^#dich-vu-([a-z0-9-]+)$/i);
-  const isSvc=!!svcMatch;
-  const isPrice=h==='#bang-gia',isCard=h==='#nap-the',isBank=h==='#nap-ngan-hang',isAc=h==='#tai-khoan',isAd=h==='#quan-tri';
-  if(isAd&&!adminToken){openAuth('admin',true);return}
-  if((isCard||isAc)&&!session){needLogin(()=>showView(h),'Bạn cần đăng nhập để tiếp tục.');return}
-  $('view-home').hidden=isSvc||isPrice||isCard||isBank||isAc||isAd;
-  $('view-service').hidden=!isSvc;
-  $('view-price').hidden=!isPrice;
-  $('view-card').hidden=!isCard;
-  $('view-bank').hidden=!isBank;
-  $('view-account').hidden=!isAc;
-  $('view-admin').hidden=!isAd;
-  const v=$(isSvc?'view-service':isPrice?'view-price':isCard?'view-card':isBank?'view-bank':isAc?'view-account':isAd?'view-admin':'view-home');
-  v.classList.remove('view-in');void v.offsetWidth;v.classList.add('view-in');
-  if(isSvc){sdState.q='';if($('sd-search'))$('sd-search').value='';renderServiceDetail(svcMatch[1])}
-  if(isPrice)syncPosterMultiMarks();
-  else renderComboDock();
-  if(isCard){renderCardForm();renderCardHistory('')}
-  if(isAc){renderAccount();switchAcPanel('info')}
-  if(isAd)loadAdminAll();
-  if(session)checkUserNotice();
-  const el=!isSvc&&!isPrice&&!isCard&&!isBank&&!isAc&&!isAd&&h&&$(h.slice(1));
-  if(el)el.scrollIntoView({behavior:'smooth'});else scrollTo(0,0);
+/* ========== ROUTER (HOME / SERVICE / BANG-GIA / NAP-THE / NAP-NGAN-HANG / TAI-KHOAN / QUAN-TRI) ========== */
+const VIEWS={
+  home:$('view-home'),
+  service:$('view-service'),
+  price:$('view-price'),
+  card:$('view-card'),
+  bank:$('view-bank'),
+  account:$('view-account'),
+  admin:$('view-admin')
 };
-addEventListener('hashchange',()=>showView(location.hash));
-authUI();adminUI();
-if(session){refreshBalance();syncOrdersFromServer();checkUserNotice()}
-if(/^#(dich-vu-|bang-gia|nap-the|nap-ngan-hang|tai-khoan|quan-tri)/.test(location.hash))showView(location.hash);
+function showView(name){
+  Object.entries(VIEWS).forEach(([k,el])=>{if(el)el.hidden=k!==name});
+  const v=VIEWS[name];
+  if(v){v.classList.remove('view-in');void v.offsetWidth;v.classList.add('view-in')}
+  renderComboDock();
+}
 
-/* ========== FLOATING CHAT & SCROLL BAR ========== */
+function handleRoute(){
+  const h=location.hash||'';
+  if(h.startsWith('#dich-vu-')){
+    const svcId=h.slice('#dich-vu-'.length);
+    if($('sd-search'))$('sd-search').value='';
+    showView('service');
+    renderServiceDetail(svcId);
+    scrollTo({top:0,behavior:'instant'});
+    return;
+  }
+  if(h==='#bang-gia'){
+    showView('price');
+    document.querySelectorAll('#view-price .rev').forEach(el=>el.classList.add('in'));
+    scrollTo({top:0,behavior:'instant'});
+    return;
+  }
+  if(h==='#nap-the'){
+    if(!session){needLogin(()=>location.hash='nap-the','Bạn cần đăng nhập để nạp thẻ.');location.hash='hero';return}
+    showView('card');refreshBalance();renderCardHistory('');scrollTo({top:0,behavior:'instant'});return;
+  }
+  if(h==='#nap-ngan-hang'){
+    showView('bank');authUI();scrollTo({top:0,behavior:'instant'});return;
+  }
+  if(h==='#tai-khoan'){
+    if(!session){needLogin(()=>location.hash='tai-khoan','Bạn cần đăng nhập để xem tài khoản.');location.hash='hero';return}
+    showView('account');renderAccount();scrollTo({top:0,behavior:'instant'});return;
+  }
+  if(h==='#quan-tri'){
+    if(!adminToken){openAuth('admin',true);location.hash='hero';return}
+    showView('admin');loadAdminAll();scrollTo({top:0,behavior:'instant'});return;
+  }
+  showView('home');
+  if(h&&$(h.slice(1))){
+    const target=$(h.slice(1));
+    setTimeout(()=>target.scrollIntoView({behavior:'smooth'}),20);
+  }
+}
+addEventListener('hashchange',handleRoute);
+
+/* ========== NAVBAR SCROLL & FLOATING CHAT ========== */
+const navEl=document.querySelector('nav'),barEl=$('bar');
+addEventListener('scroll',()=>{
+  const y=scrollY,max=document.documentElement.scrollHeight-innerHeight;
+  if(navEl)navEl.classList.toggle('scrolled',y>12);
+  if(barEl&&max>0)barEl.style.transform=`scaleX(${Math.min(1,y/max)})`;
+},{passive:true});
+
 const fab=$('fab'),fabBtn=fab.querySelector('.fab-main');
-$('zalo').href=CONFIG.zalo;$('discord').href=CONFIG.discord;
 fabBtn.onclick=()=>{const o=fab.classList.toggle('open');fabBtn.setAttribute('aria-expanded',o)};
-document.addEventListener('click',e=>{if(!fab.contains(e.target)){fab.classList.remove('open');fabBtn.setAttribute('aria-expanded','false')}});
-const bar=$('bar'),nav=document.querySelector('nav'),links=[...document.querySelectorAll('.links a')];
-let ticking=false;
-addEventListener('scroll',()=>{if(ticking)return;ticking=true;requestAnimationFrame(()=>{
-  const h=document.documentElement.scrollHeight-innerHeight;
-  bar.style.transform='scaleX('+(h>0?scrollY/h:0)+')';
-  nav.classList.toggle('scrolled',scrollY>24);
-  const cur=links.find(a=>{const s=$(a.getAttribute('href').slice(1));if(!s)return false;const r=s.getBoundingClientRect();return r.top<=140&&r.bottom>140});
-  links.forEach(a=>a.classList.toggle('on',a===cur));ticking=false;
-})},{passive:true});
+$('zalo').href=CONFIG.zalo;$('zalo').target='_blank';$('zalo').rel='noopener';
+$('discord').href=CONFIG.discord;$('discord').target='_blank';$('discord').rel='noopener';
+document.addEventListener('click',e=>{if(fab.classList.contains('open')&&!fab.contains(e.target)){fab.classList.remove('open');fabBtn.setAttribute('aria-expanded',false)}});
+
+/* Khởi động */
+authUI();
+adminUI();
+handleRoute();
+if(session){refreshBalance();checkCustomerNotice()}
 </script>
 </body>
 </html>
